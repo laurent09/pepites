@@ -39,9 +39,9 @@ def txt_analyse(texte):
     except Exception as e:
         return f"Analyse impossible : {html.escape(str(e) or type(e).__name__, quote=False)}"
 
-def appel(method, timeout=20, **params):
+def appel(method, delai=20, **params):
     req = urllib.request.Request(f"https://api.telegram.org/bot{TOKEN}/{method}", data=urllib.parse.urlencode(params).encode())
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with urllib.request.urlopen(req, timeout=delai) as r:
         return json.load(r)
 
 def repondre(chat_id, texte, reply_to=None):
@@ -127,7 +127,7 @@ def main():
             p = {"timeout": 50, "allowed_updates": json.dumps(["message"])}
             if offset:
                 p["offset"] = offset
-            for u in appel("getUpdates", timeout=70, **p).get("result", []):
+            for u in appel("getUpdates", delai=70, **p).get("result", []):
                 offset = u["update_id"] + 1
                 if u.get("message"):
                     try:
@@ -135,7 +135,7 @@ def main():
                     except Exception as e:
                         print("commande :", type(e).__name__, e, flush=True)
         except Exception as e:
-            print("getUpdates :", type(e).__name__, flush=True)
+            print("getUpdates :", type(e).__name__, str(e)[:200], flush=True)
             time.sleep(10)
 
 if __name__ == "__main__":

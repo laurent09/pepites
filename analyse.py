@@ -96,8 +96,11 @@ def telegram_public(url, jeton):
         c = _json(base + "getChat?" + q, timeout=12).get("result") or {}
         info.update(titre=c.get("title"), genre=c.get("type"))
         info["membres"] = _json(base + "getChatMemberCount?" + q, timeout=12).get("result")
+    except urllib.error.HTTPError as e:
+        if e.code == 400:          # Telegram repond « chat not found »
+            info["introuvable"] = True
     except Exception:
-        info["introuvable"] = True
+        pass                       # Telegram ne repond pas : on ne conclut rien
     return info
 
 def copies(symbole, addr):
