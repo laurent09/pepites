@@ -71,7 +71,7 @@ def ilya(t):
 
 def txt_aide():
     return ("🤖 <b>Robot des pépites</b>\n"
-            "Il examine les nouveaux tokens Solana toutes les 10 minutes et publie ici ceux qui passent tous ses critères.\n\n"
+            "Il examine les nouveaux tokens Solana toutes les 5 minutes et publie ici ceux qui passent tous ses critères.\n\n"
             + "\n".join(f"/{c} — {html.escape(d)}" for c, d in COMMANDES))
 
 def txt_etat():

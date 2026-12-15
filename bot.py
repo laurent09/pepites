@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Robot Telegram des pepites.
-A chaque passage (toutes les 10 min) :
+A chaque passage (toutes les 5 min) :
   1. lance le scanner en mode alerte ;
   2. controle chaque nouveau candidat sur rugcheck : bloque les dangereux, publie les autres ;
   3. tient un journal : prix au moment de l'alerte, puis a 1 h, 6 h, 24 h, et le plus haut atteint ;

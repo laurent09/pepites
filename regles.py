@@ -24,7 +24,7 @@ def sections(c=None):
         out.append(("⏸ Robot en pause", ["Le robot ne publie plus rien tant qu'il n'est pas remis en marche dans les réglages."]))
 
     out.append(("1. Quels tokens sont examinés", [
-        "Toutes les 10 minutes, le robot prend les tokens Solana qui viennent de payer DexScreener "
+        "Toutes les 5 minutes, le robot prend les tokens Solana qui viennent de payer DexScreener "
         "(une fiche ou une mise en avant) : en général 30 à 40 tokens.",
         "Payer montre que l'équipe met de l'argent dans son projet.",
     ]))
@@ -85,9 +85,9 @@ def sections(c=None):
         det = [
             f"Le token doit gagner au moins {c['det_par_heure_min']:g} nouveaux détenteurs par heure.",
             "Mesure : le robot compte les portefeuilles qui détiennent le token (via Rugcheck) à chaque passage. "
-            "Il compare avec son comptage d'il y a 8 min à 3 h. La première fois qu'il voit un token, il attend le passage suivant "
+            "Il compare avec son comptage d'il y a 4 min à 3 h. La première fois qu'il voit un token, il attend le passage suivant "
             "(la moyenne depuis le lancement est faussée par les robots acheteurs des premières minutes).",
-            "Pas assez d'engouement : le token n'est PAS publié, mais il est re-mesuré au passage suivant (10 min plus tard). "
+            "Pas assez d'engouement : le token n'est PAS publié, mais il est re-mesuré au passage suivant (5 min plus tard). "
             "Il sera publié dès que l'engouement monte.",
             "C'est l'engouement réel (des gens qui achètent), pas seulement du bruit sur X/Twitter.",
         ]
@@ -122,7 +122,7 @@ def sections(c=None):
          "Commande /analyse suivie d'une adresse pour analyser n'importe quel token."
          if c["ana_actif"] else "Analyse complète sous chaque alerte : désactivée (la commande /analyse marche toujours)."),
         f"Chaque soir après {c['bilan_heure']:g} h, il envoie le bilan.",
-        (f"Alertes de sortie (toutes les 10 min, pendant {c['sortie_jours']:g} jours après l'alerte, en réponse à l'alerte) : "
+        (f"Alertes de sortie (toutes les 5 min, pendant {c['sortie_jours']:g} jours après l'alerte, en réponse à l'alerte) : "
          f"💰 à x{c['sortie_x']:g} (récupère ta mise), puis x5, x10, x50, x100 ; "
          f"📉 si le prix chute de {c['sortie_chute']:g} % ; ⚠️ s'il retombe de moitié après avoir atteint x{c['sortie_x']:g} ; "
          f"🚨 rug si la liquidité baisse de {c['sortie_rug']:g} %. Chaque message n'est envoyé qu'une fois."

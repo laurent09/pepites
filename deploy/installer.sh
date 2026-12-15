@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installe ou met a jour les pepites sur le VPS a partir du code deja present dans /opt/pepites (depot git).
-#  - robot (pepites.service + pepites.timer, toutes les 10 min, pas de port)
+#  - robot (pepites.service + pepites.timer, toutes les 5 min, pas de port)
 #  - commandes Telegram (pepites-tg.service)
 #  - tableau de bord web (pepites-web.service, port 3004+, https://pepite-lolo.duckdns.org)
 # Lance par l'amorce (premiere fois, a la main) puis par pepites-update (MAJ=1, automatique, sans question).
@@ -90,11 +90,11 @@ EOF
 
 cat > /etc/systemd/system/$APP.timer <<EOF
 [Unit]
-Description=Robot des pepites toutes les 10 minutes
+Description=Robot des pepites toutes les 5 minutes
 
 [Timer]
 OnBootSec=2min
-OnUnitActiveSec=10min
+OnUnitActiveSec=5min
 Persistent=true
 
 [Install]
@@ -107,7 +107,8 @@ if [ "$MAJ" != 1 ]; then
   set -a; . /etc/$APP.env; set +a
   sudo -u $APP --preserve-env=TELEGRAM_TOKEN,TELEGRAM_CHAT_ID python3 /opt/$APP/bot.py --test
 fi
-systemctl enable --now $APP.timer >/dev/null 2>&1
+systemctl enable $APP.timer >/dev/null 2>&1
+systemctl restart $APP.timer   # prend en compte un changement de rythme (ex. 10 min -> 5 min)
 if [ "$MAJ" != 1 ]; then
   systemctl start $APP.service || true
   echo
@@ -235,4 +236,4 @@ else
   echo " puis, sur la page, clique sur J'ai un code de creation."
 fi
 echo "================================================================"
-echo "== Termine : robot toutes les 10 minutes + tableau de bord en ligne. =="
+echo "== Termine : robot toutes les 5 minutes + tableau de bord en ligne. =="
