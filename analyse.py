@@ -104,7 +104,10 @@ def telegram_public(url, jeton):
     return info
 
 def copies(symbole, addr):
-    """Tokens Solana du meme symbole : combien, et celui-ci est-il le premier ?"""
+    """Tokens Solana du meme symbole. Le token « de reference » est celui qui a, de loin, le plus gros volume d'echanges
+    sur 24 h (toutes ses paires additionnees) : c'est lui que les gens achetent vraiment. On ne se fie pas a la liquidite
+    affichee, qui peut etre gonflee artificiellement. Un petit token du meme nom sorti avant lui et mort depuis n'en fait
+    pas une copie."""
     try:
         d = _json("https://api.dexscreener.com/latest/dex/search?q=" + urllib.parse.quote(symbole))
     except Exception:
@@ -113,15 +116,20 @@ def copies(symbole, addr):
     for p in d.get("pairs") or []:
         b = p.get("baseToken") or {}
         if p.get("chainId") == "solana" and (b.get("symbol") or "").lower() == symbole.lower():
-            t0 = p.get("pairCreatedAt") or 9e15
-            vus[b["address"]] = min(vus.get(b["address"], 9e15), t0)
-    if addr not in vus:
-        vus[addr] = 9e15
+            t0, vol = p.get("pairCreatedAt") or 9e15, (p.get("volume") or {}).get("h24") or 0
+            v = vus.setdefault(b["address"], {"t0": 9e15, "vol": 0})
+            v["t0"], v["vol"] = min(v["t0"], t0), v["vol"] + vol
+    vus.setdefault(addr, {"t0": 9e15, "vol": 0})
     moi = vus[addr]
-    avant = [t for a, t in vus.items() if a != addr and t < moi]
-    recents = [t for t in avant if moi - t < 30 * 86400 * 1000]   # sorti moins de 30 jours avant lui
-    return {"nombre": len(vus), "premier": not avant, "autres": len(vus) - 1,
-            "avant": len(avant), "avant_recents": len(recents)}
+    autres = {a: v for a, v in vus.items() if a != addr}
+    ref = max(vus, key=lambda a: vus[a]["vol"])
+    second = max((v["vol"] for a, v in vus.items() if a != ref), default=0)
+    domine = vus[ref]["vol"] >= 3 * max(second, 1000)       # nettement plus echange que tous les autres
+    avant = [v for v in autres.values() if v["t0"] < moi["t0"]]
+    recents = [v for v in avant if moi["t0"] - v["t0"] < 30 * 86400 * 1000]
+    return {"autres": len(autres), "premier": not avant, "avant": len(avant), "avant_recents": len(recents),
+            "reference": ref == addr and domine, "ref_ailleurs": ref != addr and domine,
+            "ref_plus_ancien": vus[ref]["t0"] < moi["t0"], "ref_vol": vus[ref]["vol"], "moi_vol": moi["vol"]}
 
 def analyser(addr, sec=None, det_rythme=None, jeton=None):
     import securite
@@ -171,18 +179,34 @@ def analyser(addr, sec=None, det_rythme=None, jeton=None):
         sections.append(("Vrai ou copie ?", ["recherche indisponible"]))
     elif cp["autres"] == 0:
         sections.append(("Vrai ou copie ?", ["Aucun autre token Solana avec ce nom trouvé."]))
+    elif cp["reference"]:
+        t = (f"C'est le token PRINCIPAL de ce nom : de loin le plus échangé parmi les {cp['autres'] + 1} tokens qui portent ce nom"
+             + (" (et c'est le premier)." if cp["premier"] else ". Les autres sont des petites copies ou des tokens morts."))
+        sections.append(("Vrai ou copie ?", [t]))
+        forts.append("c'est le token principal de ce nom")
+        points += 1
+    elif cp["ref_ailleurs"] and cp["ref_plus_ancien"]:
+        sections.append(("Vrai ou copie ?", [f"⚠️ Un token du même nom, plus ancien et bien plus échangé (volume 24 h ${cp['ref_vol']:,.0f}), existe déjà : "
+                                             "celui-ci est probablement une copie qui profite de son succès."]))
+        faibles.append("probablement une copie d'un token plus gros")
+        points -= 2
+    elif cp["ref_ailleurs"]:
+        sections.append(("Vrai ou copie ?", [f"⚠️ Un token du même nom, plus récent, est devenu bien plus échangé (volume 24 h ${cp['ref_vol']:,.0f}) : "
+                                             "c'est lui que les gens achètent, pas celui-ci."]))
+        faibles.append("un autre token du même nom est bien plus gros")
+        points -= 1
     elif cp["premier"]:
-        sections.append(("Vrai ou copie ?", [f"C'est le PREMIER token de ce nom ({cp['autres']} copie(s) apparue(s) après)."]))
+        sections.append(("Vrai ou copie ?", [f"C'est le PREMIER token de ce nom ({cp['autres']} autre(s) apparu(s) après, de taille proche)."]))
         forts.append("c'est l'original (le premier de ce nom)")
         points += 1
     elif cp["avant_recents"]:
-        sections.append(("Vrai ou copie ?", [f"⚠️ {cp['avant_recents']} token(s) du même nom sorti(s) PEU AVANT lui (moins de 30 jours) : "
-                                             "celui-ci est probablement une copie qui profite du succès de l'autre."]))
-        faibles.append("probablement une copie d'un token sorti peu avant")
-        points -= 2
+        sections.append(("Vrai ou copie ?", [f"⚠️ {cp['avant_recents']} token(s) du même nom et de taille proche sont sortis peu avant lui : "
+                                             "difficile de savoir lequel est le vrai."]))
+        faibles.append("plusieurs tokens du même nom, de taille proche")
+        points -= 1
     else:
         sections.append(("Vrai ou copie ?", [f"Le nom avait déjà servi il y a longtemps ({cp['avant']} ancien(s) token(s)), "
-                                             f"mais c'est le premier de ce nom ce mois-ci ({cp['autres'] - cp['avant']} copie(s) après lui)."]))
+                                             f"mais c'est le premier de ce nom ce mois-ci."]))
 
     # 3. Site web
     sites = [w.get("url") for w in info.get("websites") or [] if w.get("url")]

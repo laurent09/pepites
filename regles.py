@@ -60,7 +60,22 @@ def sections(c=None):
         lan = ["catégorie désactivée"]
     out.append(("2b. Catégorie « lancé » (ceux qui décollent déjà)", lan))
 
-    out.append(("2c. Pour les deux catégories (anti-manipulation)", [
+    if c["reveil_actif"]:
+        rev = [
+            "Sources : les tokens « en tendance » de la dernière heure (GeckoTerminal), et les vieux tokens de la mode du moment.",
+            f"Le token a au moins {c['reveil_age_min_j']:g} jours",
+            f"market cap entre {usd(c['reveil_mc_min'])} et {usd(c['reveil_mc_max'])}, liquidité d'au moins {usd(c['reveil_liq_min'])}",
+            f"au moins {usd(c['reveil_vol1h_min'])} échangés dans la dernière heure, soit {c['reveil_pic']:g} fois une heure normale ou plus",
+            f"prix en hausse d'au moins {c['reveil_hausse_1h']:g} % sur 1 h, et plus d'achats que de ventes sur 1 h",
+            "🔥 Mode du moment : quand un mot (ex. « looksmax ») est porté par un token en forte hausse ET par au moins "
+            "5 nouveaux tokens créés en 24 h, c'est la mode. L'alerte l'indique. Les copies du jour ne sont pas publiées : "
+            "on cherche le vrai token, le plus ancien et le plus échangé.",
+        ]
+    else:
+        rev = ["catégorie désactivée"]
+    out.append(("2b bis. Catégorie « réveil » (vieux token qui repart d'un coup)", rev))
+
+    out.append(("2c. Pour toutes les catégories (anti-manipulation)", [
         f"market cap / liquidité : {c['mc_liq_max']:g} maximum (au-delà, quelques achats suffisent à faire bouger le prix)",
         f"volume / liquidité : {c['vol_liq_max']:g} maximum (au-delà, le volume est probablement faux)",
         "Il suffit d'un seul critère raté pour que le token soit refusé.",
@@ -119,13 +134,21 @@ def sections(c=None):
     ]))
     return out
 
-def telegram(c=None):
+def telegram(c=None, maxi=3800):
+    """Texte pour Telegram, decoupe en plusieurs messages (limite de Telegram : 4096 caracteres)
+    sans jamais couper une section en deux. Renvoie une liste de messages."""
     e = lambda v: html.escape(v, quote=False)
-    lignes = ["🔎 <b>COMMENT LE ROBOT CHOISIT UN TOKEN</b>", "<i>(réglages actuels)</i>"]
+    messages, cur = [], "🔎 <b>COMMENT LE ROBOT CHOISIT UN TOKEN</b>\n<i>(réglages actuels)</i>"
     for titre, l in sections(c):
-        lignes.append(f"\n<b>{e(titre)}</b>")
-        lignes += [e(x) if x.startswith("•") or x.endswith(":") else "• " + e(x) for x in l]
-    return "\n".join(lignes)
+        bloc = f"\n\n<b>{e(titre)}</b>\n" + "\n".join(
+            e(x) if x.startswith("•") or x.endswith(":") else "• " + e(x) for x in l)
+        if len(cur) + len(bloc) > maxi:
+            messages.append(cur)
+            cur = bloc.lstrip("\n")
+        else:
+            cur += bloc
+    messages.append(cur)
+    return messages
 
 if __name__ == "__main__":
-    print(telegram())
+    print("\n\n----------\n\n".join(telegram()))

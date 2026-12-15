@@ -6,15 +6,68 @@ Chaque token examine recoit un verdict : "TOT (<100k)", "LANCE" ou None, avec le
 Les seuils viennent des reglages (reglages.py). Ce n'est PAS un conseil d'achat : c'est un filtre.
 Usage : scanner.py          -> les tokens qui passent
         scanner.py --tout   -> tous les tokens examines, avec les raisons des refus"""
-import json, sys, time, urllib.request
+import json, re, sys, time, urllib.parse, urllib.request
 import reglages
 
 API = "https://api.dexscreener.com"
+GECKO = "https://api.geckoterminal.com/api/v2"
+MOTS_VIDES = {"coin", "token", "official", "solana", "pump", "meme", "the", "this", "that", "with", "inu"}
 
 def get(path):
     req = urllib.request.Request(API + path, headers={"User-Agent": "pepites-scanner/1.0 (script perso)", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.load(r)
+
+def gecko_tendance():
+    """Tokens Solana « en tendance » sur la derniere heure selon GeckoTerminal (API publique gratuite), y compris
+    les vieux tokens qui se reveillent. Renvoie [(adresse, nom, hausse_1h)] ; [] si le service ne repond pas."""
+    req = urllib.request.Request(GECKO + "/networks/solana/trending_pools?duration=1h",
+                                 headers={"User-Agent": "pepites-scanner/1.0 (script perso)", "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            d = json.load(r)
+    except Exception:
+        return []
+    out = []
+    for p in d.get("data") or []:
+        a = p.get("attributes") or {}
+        tid = ((((p.get("relationships") or {}).get("base_token") or {}).get("data") or {}).get("id") or "")
+        if tid.startswith("solana_"):
+            try:
+                h1 = float((a.get("price_change_percentage") or {}).get("h1") or 0)
+            except ValueError:
+                h1 = 0
+            out.append((tid[7:], (a.get("name") or "").split(" / ")[0], h1))
+    return out
+
+def mots(texte):
+    return {m for m in re.findall(r"[a-z]{4,}", (texte or "").lower()) if m not in MOTS_VIDES}
+
+def modes_du_moment(tendance, maxi=3):
+    """La « mode du moment » : un mot (ex. looksmax) porte par un token en forte hausse ET par beaucoup de nouveaux
+    tokens crees dans les dernieres 24 h (les copieurs suivent toujours la mode). Renvoie ({mot: nb_nouveaux}, paires)."""
+    modes, paires, essais = {}, [], 0
+    now = time.time() * 1000
+    for _, nom, h1 in sorted(tendance, key=lambda x: -x[2]):
+        if h1 < 20 or essais >= maxi:
+            continue
+        for mot in sorted(mots(nom), key=len, reverse=True)[:1]:
+            if mot in modes:
+                continue
+            essais += 1
+            try:
+                res = get("/latest/dex/search?q=" + urllib.parse.quote(mot)).get("pairs") or []
+            except Exception:
+                continue
+            res = [x for x in res if x.get("chainId") == "solana"]
+            nouveaux = {x["baseToken"]["address"] for x in res
+                        if mot in (x["baseToken"].get("name", "") + " " + x["baseToken"].get("symbol", "")).lower()
+                        and now - (x.get("pairCreatedAt") or 0) < 24 * 3.6e6}
+            if len(nouveaux) >= 5:
+                modes[mot] = len(nouveaux)
+                paires += res
+            time.sleep(0.3)
+    return modes, paires
 
 def fmt_usd(v):
     return f"{v/1e6:.1f} M$" if v >= 1e6 else f"{v/1e3:.0f} k$"
@@ -49,6 +102,20 @@ def eval_lance(t, c):
     if c["lance_hausse_1h"] and (t["h1p"] or 0) <= 0: r.append(f"prix pas en hausse sur 1 h ({t['h1p']} %)")
     return r
 
+def eval_reveil(t, c):
+    """Vieux token qui repart d'un coup : gros volume sur la derniere heure par rapport a d'habitude, prix en hausse."""
+    r = []
+    if not c["reveil_actif"]: return ["catégorie désactivée"]
+    if t["age_h"] < c["reveil_age_min_j"] * 24: r.append(f"trop jeune pour un réveil ({t['age_h'] / 24:.1f} j < {c['reveil_age_min_j']:g} j)")
+    if not (c["reveil_mc_min"] <= t["mc"] <= c["reveil_mc_max"]): r.append(f"market cap {fmt_usd(t['mc'])} hors de {fmt_usd(c['reveil_mc_min'])}–{fmt_usd(c['reveil_mc_max'])}")
+    if t["liq"] < c["reveil_liq_min"]: r.append(f"liquidité {fmt_usd(t['liq'])} < {fmt_usd(c['reveil_liq_min'])}")
+    if t["vh1"] < c["reveil_vol1h_min"]: r.append(f"volume 1 h {fmt_usd(t['vh1'])} < {fmt_usd(c['reveil_vol1h_min'])}")
+    normal = t["vol"] / 24 if t["vol"] else 0
+    if normal and t["vh1"] < c["reveil_pic"] * normal: r.append(f"volume 1 h seulement x{t['vh1'] / normal:.1f} une heure normale (< x{c['reveil_pic']:g})")
+    if (t["h1p"] or 0) < c["reveil_hausse_1h"]: r.append(f"hausse 1 h {t['h1p']} % < {c['reveil_hausse_1h']:g} %")
+    if t["h1b"] <= t["h1s"]: r.append("plus de ventes que d'achats sur la dernière heure")
+    return r
+
 def eval_commun(t, c):
     r = []
     if t["liq"] and t["mc"] / t["liq"] > c["mc_liq_max"]: r.append(f"market cap / liquidité = {t['mc'] / t['liq']:.0f} (> {c['mc_liq_max']:g}) : facile à manipuler")
@@ -64,12 +131,26 @@ def scan(cfg=None):
         for x in get(ep):
             if x.get("chainId") == "solana":
                 addrs.add(x["tokenAddress"])
-    pairs, addrs = [], list(addrs)
+    modes, pairs = {}, []
+    if c["reveil_actif"]:   # les tokens en tendance (GeckoTerminal) + ceux de la mode du moment
+        tendance = gecko_tendance()
+        addrs.update(a for a, _, _ in tendance)
+        try:
+            modes, pairs = modes_du_moment(tendance)
+        except Exception:
+            modes, pairs = {}, []
+        # de la recherche « mode du moment », on ne garde que les vieux tokens (candidats au reveil),
+        # pas les dizaines de copies creees aujourd'hui
+        ilya = time.time() * 1000 - c["reveil_age_min_j"] * 86400 * 1000
+        pairs = [p for p in pairs if (p.get("pairCreatedAt") or 9e15) <= ilya]
+    addrs = list(addrs)
     for i in range(0, len(addrs), 30):
         pairs += get("/tokens/v1/solana/" + ",".join(addrs[i:i + 30]))
         time.sleep(0.3)
     best = {}
     for p in pairs:   # on garde la paire la plus liquide de chaque token
+        if p.get("chainId", "solana") != "solana" or not (p.get("baseToken") or {}).get("address"):
+            continue
         a = p["baseToken"]["address"]
         if a not in best or ((p.get("liquidity") or {}).get("usd") or 0) > ((best[a].get("liquidity") or {}).get("usd") or 0):
             best[a] = p
@@ -86,20 +167,26 @@ def scan(cfg=None):
             "b": (tx.get("h24") or {}).get("buys", 0), "s": (tx.get("h24") or {}).get("sells", 0),
             "h1b": (tx.get("h1") or {}).get("buys", 0), "h1s": (tx.get("h1") or {}).get("sells", 0),
             "h1p": (p.get("priceChange") or {}).get("h1"), "h24p": (p.get("priceChange") or {}).get("h24"),
+            "vh1": (p.get("volume") or {}).get("h1") or 0,
             "socials": [x.get("type") for x in info.get("socials", [])], "site": bool(info.get("websites")),
         }
+        les_mots = mots(t["name"] + " " + t["symbol"])
+        mode = max(((m, n) for m, n in modes.items() if m in les_mots or any(m in x for x in les_mots)),
+                   key=lambda x: x[1], default=None)
+        if mode:
+            t["mode"] = {"mot": mode[0], "nouveaux": mode[1]}
         commun = eval_commun(t, c)
-        rt, rl = eval_tot(t, c), eval_lance(t, c)
-        if not commun and not rt:
-            t["tag"], t["raisons"] = "TOT (<100k)", []
-        elif not commun and not rl:
-            t["tag"], t["raisons"] = "LANCE", []
+        refus = {"tôt": eval_tot(t, c), "lancé": eval_lance(t, c), "réveil": eval_reveil(t, c)}
+        tags = {"tôt": "TOT (<100k)", "lancé": "LANCE", "réveil": "REVEIL"}
+        ok = [k for k, r in refus.items() if not r]
+        if not commun and ok:
+            t["tag"], t["raisons"] = tags[ok[0]], []
         else:
             t["tag"] = None
             # on montre les raisons de la categorie la plus proche (celle qui a le moins de refus)
-            proche = rt if len(rt) <= len(rl) else rl
-            t["raisons"] = commun + proche
-            t["proche"] = "tôt" if proche is rt else "lancé"
+            proche = min(refus, key=lambda k: len(refus[k]))
+            t["raisons"] = commun + refus[proche]
+            t["proche"] = proche
         out.append(t)
     out.sort(key=lambda t: (t["tag"] is None, len(t["raisons"]), -t["vol"]))
     return out

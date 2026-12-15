@@ -62,8 +62,16 @@ def ligne_securite(sec):
 
 def fmt(t, sec):
     e = html.escape
-    return (f"🚨 <b>ALERTE PÉPITE</b> — <b>{e(t['symbol'])}</b> [{e(t['tag'])}]\n"
-            f"Âge {t['age_h']:.1f} h · MC ${t['mc']:,.0f} · Liq ${t['liq']:,.0f}\n"
+    age = f"{t['age_h']:.1f} h" if t["age_h"] < 48 else f"{t['age_h'] / 24:.0f} jours"
+    titre = ("⏰ <b>RÉVEIL</b> — vieux token qui repart d'un coup" if t["tag"] == "REVEIL" else "🚨 <b>ALERTE PÉPITE</b>")
+    reveil = ""
+    if t["tag"] == "REVEIL" and t.get("vol"):
+        reveil = (f"Volume de la dernière heure : ${t.get('vh1', 0):,.0f}, soit x{t.get('vh1', 0) / (t['vol'] / 24):.0f} "
+                  "une heure normale\n")
+    mode = (f"🔥 Mode du moment : « {e(t['mode']['mot'])} » ({t['mode']['nouveaux']} nouveaux tokens sur ce thème en 24 h)\n"
+            if t.get("mode") else "")
+    return (f"{titre} — <b>{e(t['symbol'])}</b> [{e(t['tag'])}]\n"
+            f"Âge {age} · MC ${t['mc']:,.0f} · Liq ${t['liq']:,.0f}\n" + reveil + mode +
             f"Achats/ventes 24 h : {t['b']}/{t['s']} · 1 h : {t['h1p']}% · 24 h : {t['h24p']}%\n"
             f"Réseaux : {e(', '.join(t['socials']) + (', site' if t['site'] else ''))}\n"
             f"{ligne_securite(sec)}\n"

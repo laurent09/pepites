@@ -26,6 +26,14 @@ SCHEMA = {
     "lance_vol_min":      (200000, 0, 1e10, "Volume 24 h minimum ($)", "Tokens lancés"),
     "lance_tx_min":       (2000, 0, 1e7, "Transactions minimum sur 24 h", "Tokens lancés"),
     "lance_hausse_1h":    (True, None, None, "Exiger un prix en hausse sur 1 h", "Tokens lancés"),
+    "reveil_actif":       (True, None, None, "Alertes « réveil » (vieux token qui repart d'un coup)", "Réveil (vieux tokens)"),
+    "reveil_age_min_j":   (7, 1, 3650, "Âge minimum (jours)", "Réveil (vieux tokens)"),
+    "reveil_mc_min":      (100000, 10000, 1e9, "Market cap minimum ($)", "Réveil (vieux tokens)"),
+    "reveil_mc_max":      (50000000, 100000, 1e10, "Market cap maximum ($)", "Réveil (vieux tokens)"),
+    "reveil_liq_min":     (30000, 0, 1e8, "Liquidité minimum ($)", "Réveil (vieux tokens)"),
+    "reveil_vol1h_min":   (100000, 0, 1e9, "Volume de la dernière heure minimum ($)", "Réveil (vieux tokens)"),
+    "reveil_pic":         (8, 2, 100, "Volume de la dernière heure ≥ … fois une heure normale", "Réveil (vieux tokens)"),
+    "reveil_hausse_1h":   (20, 0, 10000, "Hausse du prix sur 1 h minimum (%)", "Réveil (vieux tokens)"),
     "mc_liq_max":         (40, 2, 1000, "Market cap / liquidité maximum (au-delà : trop facile à manipuler)", "Tous"),
     "vol_liq_max":        (50, 2, 10000, "Volume / liquidité maximum (au-delà : faux volume de robots)", "Tous"),
     "sec_actif":          (True, None, None, "Contrôle de sécurité rugcheck", "Sécurité"),
@@ -81,6 +89,8 @@ def valider(donnees):
         erreurs.append("Tokens tôt : le market cap minimum doit être inférieur au maximum")
     if cfg["lance_mc_min"] >= cfg["lance_mc_max"]:
         erreurs.append("Tokens lancés : le market cap minimum doit être inférieur au maximum")
+    if cfg["reveil_mc_min"] >= cfg["reveil_mc_max"]:
+        erreurs.append("Réveil : le market cap minimum doit être inférieur au maximum")
     return cfg, erreurs
 
 def enregistrer(cfg):

@@ -127,7 +127,8 @@ def traiter(msg, debut):
         t = txt_analyse(texte)
     else:
         t = bot.bilan(bot.lire(bot.JOURNAL, []), time.time() - 7 * 86400)
-    repondre(chat["id"], t, msg.get("message_id"))
+    for i, morceau in enumerate(t if isinstance(t, list) else [t]):   # /regles peut faire plusieurs messages
+        repondre(chat["id"], morceau, msg.get("message_id") if i == 0 else None)
 
 def main():
     if not TOKEN:
@@ -156,6 +157,6 @@ def main():
 
 if __name__ == "__main__":
     if "--test" in sys.argv:
-        print(txt_aide(), "\n\n", regles.telegram(), "\n\n", txt_etat(), sep="")
+        print(txt_aide(), "\n\n", "\n\n".join(regles.telegram()), "\n\n", txt_etat(), sep="")
     else:
         main()
