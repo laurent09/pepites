@@ -1,0 +1,83 @@
+"""Reglages du robot des pepites : valeurs par defaut, lecture et enregistrement.
+Les reglages sont dans <PEPITES_DIR>/reglages.json, modifiables depuis le tableau de bord."""
+import json, os
+
+DIR = os.environ.get("PEPITES_DIR", "/var/lib/pepites")
+FICHIER = os.path.join(DIR, "reglages.json")
+
+# cle: (defaut, minimum, maximum, libelle, groupe)
+SCHEMA = {
+    "actif":              (True, None, None, "Robot actif (décocher = pause, plus aucune alerte)", "Général"),
+    "bilan_heure":        (20, 0, 23, "Heure du bilan quotidien (heure de Paris)", "Général"),
+    "tot_actif":          (True, None, None, "Alertes « tôt » (moins de 100 k$)", "Tokens tôt"),
+    "tot_age_max_h":      (6, 0.5, 48, "Âge maximum (heures)", "Tokens tôt"),
+    "tot_mc_min":         (15000, 1000, 1e7, "Market cap minimum ($)", "Tokens tôt"),
+    "tot_mc_max":         (100000, 5000, 1e8, "Market cap maximum ($)", "Tokens tôt"),
+    "tot_liq_min":        (10000, 0, 1e7, "Liquidité minimum ($)", "Tokens tôt"),
+    "tot_tx_min":         (300, 0, 1e6, "Transactions minimum sur 24 h", "Tokens tôt"),
+    "tot_ratio_achats":   (1.2, 0.5, 5, "Achats / ventes minimum (1.2 = 20 % d'achats en plus)", "Tokens tôt"),
+    "tot_hausse_1h":      (True, None, None, "Exiger un prix en hausse sur 1 h", "Tokens tôt"),
+    "tot_x_et_tg":        (True, None, None, "Exiger un compte X + un Telegram ou un site", "Tokens tôt"),
+    "lance_actif":        (True, None, None, "Alertes « lancé » (déjà gros)", "Tokens lancés"),
+    "lance_age_max_h":    (24, 1, 168, "Âge maximum (heures)", "Tokens lancés"),
+    "lance_mc_min":       (300000, 10000, 1e9, "Market cap minimum ($)", "Tokens lancés"),
+    "lance_mc_max":       (20000000, 100000, 1e10, "Market cap maximum ($)", "Tokens lancés"),
+    "lance_liq_min":      (30000, 0, 1e8, "Liquidité minimum ($)", "Tokens lancés"),
+    "lance_vol_min":      (200000, 0, 1e10, "Volume 24 h minimum ($)", "Tokens lancés"),
+    "lance_tx_min":       (2000, 0, 1e7, "Transactions minimum sur 24 h", "Tokens lancés"),
+    "lance_hausse_1h":    (True, None, None, "Exiger un prix en hausse sur 1 h", "Tokens lancés"),
+    "mc_liq_max":         (40, 2, 1000, "Market cap / liquidité maximum (au-delà : trop facile à manipuler)", "Tous"),
+    "vol_liq_max":        (50, 2, 10000, "Volume / liquidité maximum (au-delà : faux volume de robots)", "Tous"),
+    "sec_actif":          (True, None, None, "Contrôle de sécurité rugcheck", "Sécurité"),
+    "sec_top10_max":      (30, 5, 100, "Top 10 détenteurs maximum (%)", "Sécurité"),
+    "sec_max1":           (10, 1, 100, "Un seul portefeuille maximum (%)", "Sécurité"),
+    "sec_createur_max":   (10, 0, 100, "Part du créateur maximum (%)", "Sécurité"),
+    "sec_inities_alerte": (20, 0, 100, "Réseaux d'initiés : avertir au-delà de (%)", "Sécurité"),
+    "sec_bloquer_si_indispo": (False, None, None, "Bloquer si rugcheck ne répond pas", "Sécurité"),
+    "det_actif":          (True, None, None, "Exiger une forte hausse du nombre de détenteurs", "Engouement"),
+    "det_par_heure_min":  (100, 0, 100000, "Nouveaux détenteurs par heure minimum", "Engouement"),
+    "ana_actif":          (True, None, None, "Envoyer l'analyse complète sous chaque alerte", "Analyse complète"),
+}
+
+def defauts():
+    return {k: v[0] for k, v in SCHEMA.items()}
+
+def lire():
+    cfg = defauts()
+    try:
+        with open(FICHIER) as f:
+            cfg.update({k: v for k, v in json.load(f).items() if k in SCHEMA})
+    except (FileNotFoundError, ValueError):
+        pass
+    return cfg
+
+def valider(donnees):
+    """Renvoie (reglages propres, erreurs). Ne garde que les cles connues, dans les bornes."""
+    cfg, erreurs = lire(), []
+    for k, v in donnees.items():
+        if k not in SCHEMA:
+            continue
+        defaut, mini, maxi, libelle, groupe = SCHEMA[k]
+        libelle = f"{groupe} — {libelle}"
+        if isinstance(defaut, bool):
+            cfg[k] = bool(v)
+            continue
+        try:
+            n = float(v)
+        except (TypeError, ValueError):
+            erreurs.append(f"{libelle} : nombre attendu")
+            continue
+        if n < mini or n > maxi:
+            erreurs.append(f"{libelle} : entre {mini:g} et {maxi:g}")
+            continue
+        cfg[k] = int(n) if isinstance(defaut, int) and n == int(n) else n
+    if cfg["tot_mc_min"] >= cfg["tot_mc_max"]:
+        erreurs.append("Tokens tôt : le market cap minimum doit être inférieur au maximum")
+    if cfg["lance_mc_min"] >= cfg["lance_mc_max"]:
+        erreurs.append("Tokens lancés : le market cap minimum doit être inférieur au maximum")
+    return cfg, erreurs
+
+def enregistrer(cfg):
+    with open(FICHIER + ".tmp", "w") as f:
+        json.dump(cfg, f, indent=1)
+    os.replace(FICHIER + ".tmp", FICHIER)

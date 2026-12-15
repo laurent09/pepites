@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Explication, en francais simple, de la facon dont le robot valide un token.
+Le texte est fabrique a partir des reglages ACTUELS : il suit tout changement fait dans le tableau de bord.
+Utilise par la commande Telegram /regles et par l'onglet « Comment ça marche » du tableau de bord."""
+import html
+import reglages
+
+def usd(v):
+    v = float(v)
+    if v >= 1e6:
+        return f"{v / 1e6:g} M$"
+    if v >= 1e3:
+        return f"{v / 1e3:g} k$"
+    return f"{v:g} $"
+
+def h(v):
+    return f"{float(v):g} h"
+
+def sections(c=None):
+    """Liste de (titre, [lignes]) decrivant le parcours d'un token avec les reglages actuels."""
+    c = c or reglages.lire()
+    out = []
+    if not c["actif"]:
+        out.append(("⏸ Robot en pause", ["Le robot ne publie plus rien tant qu'il n'est pas remis en marche dans les réglages."]))
+
+    out.append(("1. Quels tokens sont examinés", [
+        "Toutes les 10 minutes, le robot prend les tokens Solana qui viennent de payer DexScreener "
+        "(une fiche ou une mise en avant) : en général 30 à 40 tokens.",
+        "Payer montre que l'équipe met de l'argent dans son projet.",
+    ]))
+
+    if c["tot_actif"]:
+        tot = [
+            f"créé il y a {h(c['tot_age_max_h'])} maximum",
+            f"market cap entre {usd(c['tot_mc_min'])} et {usd(c['tot_mc_max'])}",
+            f"liquidité d'au moins {usd(c['tot_liq_min'])}",
+            f"au moins {c['tot_tx_min']:g} transactions sur 24 h",
+            f"au moins {c['tot_ratio_achats']:g} achat pour 1 vente sur 24 h",
+            "plus d'achats que de ventes sur la dernière heure",
+        ]
+        if c["tot_hausse_1h"]:
+            tot.append("prix en hausse sur 1 h")
+        tot.append("un compte X + un Telegram ou un site" if c["tot_x_et_tg"] else "au moins un réseau social")
+    else:
+        tot = ["catégorie désactivée"]
+    out.append(("2a. Catégorie « tôt » (les petits)", tot))
+
+    if c["lance_actif"]:
+        lan = [
+            f"créé il y a {h(c['lance_age_max_h'])} maximum",
+            f"market cap entre {usd(c['lance_mc_min'])} et {usd(c['lance_mc_max'])}",
+            f"liquidité d'au moins {usd(c['lance_liq_min'])}",
+            f"volume d'au moins {usd(c['lance_vol_min'])} sur 24 h",
+            f"au moins {c['lance_tx_min']:g} transactions sur 24 h",
+            "plus d'achats que de ventes, sur 24 h et sur la dernière heure",
+        ]
+        if c["lance_hausse_1h"]:
+            lan.append("prix en hausse sur 1 h")
+    else:
+        lan = ["catégorie désactivée"]
+    out.append(("2b. Catégorie « lancé » (ceux qui décollent déjà)", lan))
+
+    out.append(("2c. Pour les deux catégories (anti-manipulation)", [
+        f"market cap / liquidité : {c['mc_liq_max']:g} maximum (au-delà, quelques achats suffisent à faire bouger le prix)",
+        f"volume / liquidité : {c['vol_liq_max']:g} maximum (au-delà, le volume est probablement faux)",
+        "Il suffit d'un seul critère raté pour que le token soit refusé.",
+    ]))
+
+    if c["det_actif"]:
+        det = [
+            f"Le token doit gagner au moins {c['det_par_heure_min']:g} nouveaux détenteurs par heure.",
+            "Mesure : le robot compte les portefeuilles qui détiennent le token (via Rugcheck) à chaque passage. "
+            "Il compare avec son comptage d'il y a 8 min à 3 h. La première fois qu'il voit un token, il attend le passage suivant "
+            "(la moyenne depuis le lancement est faussée par les robots acheteurs des premières minutes).",
+            "Pas assez d'engouement : le token n'est PAS publié, mais il est re-mesuré au passage suivant (10 min plus tard). "
+            "Il sera publié dès que l'engouement monte.",
+            "C'est l'engouement réel (des gens qui achètent), pas seulement du bruit sur X/Twitter.",
+        ]
+    else:
+        det = ["Désactivé : le nombre de nouveaux détenteurs n'est pas exigé."]
+    out.append(("2d. Engouement (hausse des détenteurs)", det))
+
+    if c["sec_actif"]:
+        sec = [
+            "Le token est BLOQUÉ (pas publié) si :",
+            "• il est déjà signalé comme arnaque",
+            "• le créateur peut fabriquer de nouveaux tokens ou geler les portefeuilles",
+            f"• les 10 plus gros portefeuilles ont plus de {c['sec_top10_max']:g} % des tokens",
+            f"• un seul portefeuille a plus de {c['sec_max1']:g} %",
+            f"• le créateur garde plus de {c['sec_createur_max']:g} %",
+            "• Rugcheck signale un danger grave",
+            f"Simple avertissement ⚠️ (publié quand même) : risques moins graves de Rugcheck "
+            f"(ex. « Copycat token » = un token du même nom existait déjà), initiés à {c['sec_inities_alerte']:g} % ou plus, "
+            "créateur entre 5 % et la limite.",
+            "Si Rugcheck ne répond pas : " + ("le token est bloqué." if c["sec_bloquer_si_indispo"]
+                                              else "le token est publié avec la mention « Rugcheck indisponible »."),
+        ]
+    else:
+        sec = ["⚠️ Contrôle de sécurité désactivé : les tokens sont publiés sans vérification Rugcheck."]
+    out.append(("3. Sécurité (Rugcheck)", sec))
+
+    out.append(("4. Publication et suivi", [
+        "Chaque token n'est publié qu'une fois (pas de nouvelle alerte avant 3 jours).",
+        "Le robot note le prix au moment de l'alerte, puis 1 h, 6 h et 24 h après, et le plus haut atteint.",
+        ("Sous chaque alerte, il envoie une ANALYSE COMPLÈTE avec une note sur 10 : vrai token ou copie, vrai site web ou faux, "
+         "compte X du projet ou simple tweet, taille du Telegram, sécurité, marché. Elle est aussi sur le tableau de bord. "
+         "Commande /analyse suivie d'une adresse pour analyser n'importe quel token."
+         if c["ana_actif"] else "Analyse complète sous chaque alerte : désactivée (la commande /analyse marche toujours)."),
+        f"Chaque soir après {c['bilan_heure']:g} h, il envoie le bilan.",
+        "Ces critères écartent les pires tokens, ils ne garantissent pas une hausse. Petite mise, et récupère ta mise à x2.",
+    ]))
+    return out
+
+def telegram(c=None):
+    e = lambda v: html.escape(v, quote=False)
+    lignes = ["🔎 <b>COMMENT LE ROBOT CHOISIT UN TOKEN</b>", "<i>(réglages actuels)</i>"]
+    for titre, l in sections(c):
+        lignes.append(f"\n<b>{e(titre)}</b>")
+        lignes += [e(x) if x.startswith("•") or x.endswith(":") else "• " + e(x) for x in l]
+    return "\n".join(lignes)
+
+if __name__ == "__main__":
+    print(telegram())

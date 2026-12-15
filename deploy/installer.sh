@@ -1,0 +1,210 @@
+#!/bin/bash
+# Installe ou met a jour les pepites sur le VPS a partir du code deja present dans /opt/pepites (depot git).
+#  - robot (pepites.service + pepites.timer, toutes les 10 min, pas de port)
+#  - commandes Telegram (pepites-tg.service)
+#  - tableau de bord web (pepites-web.service, port 3004+, https://pepite-lolo.duckdns.org)
+# Lance par l'amorce (premiere fois, a la main) puis par pepites-update (MAJ=1, automatique, sans question).
+# Ne touche qu'aux fichiers des pepites (regle du serveur : chaque appli chez elle).
+set -euo pipefail
+APP=pepites
+PORT=3004
+ADRESSE=pepite-lolo.duckdns.org
+MAJ=${MAJ:-0}
+[ "$MAJ" = 1 ] || echo "== Installation des pepites (robot + tableau de bord) =="
+id -u $APP >/dev/null 2>&1 || useradd --system --home /var/lib/$APP --shell /usr/sbin/nologin $APP
+mkdir -p /var/lib/$APP
+chown $APP:$APP /var/lib/$APP
+# Verifie que le code se lit sans erreur avant de redemarrer quoi que ce soit
+python3 -m py_compile /opt/$APP/*.py || { echo "ERREUR : le code a une faute, on ne redemarre rien."; exit 1; }
+chmod -R a+rX /opt/$APP
+# ancienne version : le dossier des donnees s'appelle maintenant PEPITES_DIR
+[ -s /etc/$APP.env ] && ! grep -q PEPITES_DIR /etc/$APP.env && echo "PEPITES_DIR=/var/lib/$APP" >> /etc/$APP.env
+
+if [ ! -s /etc/$APP.env ]; then
+  [ "$MAJ" = 1 ] && { echo "Fichier /etc/$APP.env manquant : relance l'installation a la main."; exit 1; }
+  echo
+  echo "Colle le jeton de ton robot (donne par @BotFather), puis Entree."
+  echo "(Rien ne s'affiche quand tu colles : c'est normal, c'est secret.)"
+  read -rs TOKEN < /dev/tty; echo
+  [ -n "$TOKEN" ] || { echo "Jeton vide, on arrete."; exit 1; }
+  echo
+  echo "Maintenant, dans Telegram : ajoute le robot a ton groupe, puis ecris /start dans le groupe."
+  read -rp "Quand c'est fait, appuie sur Entree... " _ < /dev/tty
+  CHATS=$(TELEGRAM_TOKEN="$TOKEN" python3 /opt/$APP/bot.py --chats | grep -E ' (group|supergroup|channel) : ' || true)
+  if [ -z "$CHATS" ]; then
+    echo "Je ne vois aucun groupe. Verifie que le robot est bien dans le groupe et que tu as ecrit /start, puis relance l'installation."
+    exit 1
+  fi
+  echo "Groupes trouves :"; echo "$CHATS" | nl
+  N=$(echo "$CHATS" | wc -l)
+  CHOIX=1
+  if [ "$N" -gt 1 ]; then read -rp "Numero du groupe a utiliser : " CHOIX < /dev/tty; fi
+  CHAT_ID=$(echo "$CHATS" | sed -n "${CHOIX}p" | cut -d' ' -f1)
+  umask 077
+  printf 'TELEGRAM_TOKEN=%s\nTELEGRAM_CHAT_ID=%s\nPEPITES_DIR=/var/lib/%s\n' "$TOKEN" "$CHAT_ID" "$APP" > /etc/$APP.env
+  chmod 600 /etc/$APP.env
+  unset TOKEN
+fi
+
+cat > /etc/systemd/system/$APP.service <<EOF
+[Unit]
+Description=Robot Telegram des pepites (un passage)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=$APP
+EnvironmentFile=/etc/$APP.env
+WorkingDirectory=/opt/$APP
+ExecStart=/usr/bin/python3 /opt/$APP/bot.py
+TimeoutStartSec=900
+EOF
+
+cat > /etc/systemd/system/$APP.timer <<EOF
+[Unit]
+Description=Robot des pepites toutes les 10 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+
+systemctl daemon-reload
+if [ "$MAJ" != 1 ]; then
+  echo "Envoi d'un message d'essai dans le groupe..."
+  set -a; . /etc/$APP.env; set +a
+  sudo -u $APP --preserve-env=TELEGRAM_TOKEN,TELEGRAM_CHAT_ID python3 /opt/$APP/bot.py --test
+fi
+systemctl enable --now $APP.timer >/dev/null 2>&1
+if [ "$MAJ" != 1 ]; then
+  systemctl start $APP.service || true
+  echo
+  journalctl -u $APP -n 5 --no-pager || true
+  echo
+fi
+
+# ---------- Commandes Telegram (/analyse, /regles, /etat, /bilan, /aide) ----------
+cat > /etc/systemd/system/$APP-tg.service <<EOF
+[Unit]
+Description=Commandes Telegram du robot des pepites
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=$APP
+EnvironmentFile=/etc/$APP.env
+WorkingDirectory=/opt/$APP
+ExecStart=/usr/bin/python3 /opt/$APP/ecoute.py
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadOnlyPaths=/var/lib/$APP
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload
+systemctl enable $APP-tg.service >/dev/null 2>&1
+systemctl restart $APP-tg.service
+sleep 3
+if systemctl is-active --quiet $APP-tg.service; then echo "Commandes Telegram : en marche (/analyse, /regles, /etat, /bilan, /aide)."; else echo "ATTENTION : les commandes Telegram ne demarrent pas."; journalctl -u $APP-tg -n 15 --no-pager; fi
+
+# ---------- Tableau de bord web ----------
+systemctl stop $APP-web.service 2>/dev/null || true
+while ss -ltn "sport = :$PORT" | grep -q LISTEN; do
+  echo "Le port $PORT est deja pris par une autre appli, on essaie le suivant."
+  PORT=$((PORT+1))
+  [ $PORT -le 3020 ] || { echo "Aucun port libre trouve."; exit 1; }
+done
+cat > /etc/systemd/system/$APP-web.service <<EOF
+[Unit]
+Description=Tableau de bord des pepites (port $PORT)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=$APP
+Environment=PEPITES_DIR=/var/lib/$APP
+WorkingDirectory=/opt/$APP
+ExecStart=/usr/bin/python3 /opt/$APP/web.py $PORT
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/$APP
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload
+systemctl enable $APP-web.service >/dev/null 2>&1
+systemctl restart $APP-web.service
+sleep 2
+if PAGE=$(curl -fsS http://127.0.0.1:$PORT/) && [[ "$PAGE" == *"tableau de bord"* ]]; then echo "Tableau de bord : demarre sur le port $PORT."; else echo "ATTENTION : le tableau de bord ne repond pas."; journalctl -u $APP-web -n 20 --no-pager; exit 1; fi
+
+if [ "$MAJ" = 1 ]; then
+  SITE=/etc/caddy/sites/$APP.caddy
+  if [ -f $SITE ] && ! grep -q "127.0.0.1:$PORT" $SITE; then   # le port a change : on suit
+    cp $SITE /tmp/$APP.caddy.avant
+    sed -i "s/127\.0\.0\.1:[0-9]*/127.0.0.1:$PORT/" $SITE
+    if caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1; then systemctl reload caddy; else cp /tmp/$APP.caddy.avant $SITE; fi
+  fi
+  echo "== Mise a jour terminee =="
+  exit 0
+fi
+echo "Verification de l'adresse $ADRESSE ..."
+IP_ADR=$(getent ahostsv4 $ADRESSE | awk 'NR==1{print $1}' || true)
+echo "  l'adresse pointe vers : ${IP_ADR:-rien}"
+if [ "$IP_ADR" != "57.131.201.112" ]; then
+  echo "  ATTENTION : $ADRESSE ne pointe pas (encore) vers ce serveur (57.131.201.112)."
+  echo "  Va sur duckdns.org, cree le nom pepite-lolo avec l'adresse 57.131.201.112, puis relance cette ligne."
+  echo "  (Le robot Telegram, lui, est deja installe et tourne.)"
+  exit 1
+fi
+
+SITE=/etc/caddy/sites/$APP.caddy
+# Le mot de passe est maintenant gere par le tableau de bord lui-meme (comptes patron / lecteur) :
+# le fichier d'adresse ne contient plus de mot de passe.
+printf '%s {\n\tencode gzip\n\treverse_proxy 127.0.0.1:%s\n}\n' "$ADRESSE" "$PORT" > $SITE
+chmod 644 $SITE
+if caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1; then
+  systemctl reload caddy
+  echo "Caddy recharge."
+else
+  echo "ERREUR dans la configuration de Caddy : on retire le fichier des pepites pour ne rien casser."
+  caddy validate --config /etc/caddy/Caddyfile 2>&1 | tail -5
+  rm -f $SITE
+  exit 1
+fi
+
+COMPTES=$(sudo -u $APP env PEPITES_DIR=/var/lib/$APP python3 /opt/$APP/comptes.py --liste)
+echo
+echo "================================================================"
+echo " Tableau de bord : https://$ADRESSE"
+if [ -z "$COMPTES" ]; then
+  CODE=$(sudo -u $APP env PEPITES_DIR=/var/lib/$APP python3 /opt/$APP/comptes.py --code)
+  echo
+  echo " CODE DE CREATION : $CODE"
+  echo
+  echo " Ouvre l'adresse et tape ce code dans la page."
+  echo " Tu choisis toi-meme ton identifiant et ton mot de passe."
+  echo " Le code ne sert qu'une fois et expire dans 24 h."
+else
+  echo " Comptes deja crees :"
+  echo "$COMPTES" | sed 's/^/   - /'
+  echo " Mot de passe patron oublie ? Lance :"
+  echo "   sudo -u $APP env PEPITES_DIR=/var/lib/$APP python3 /opt/$APP/comptes.py --code"
+  echo " puis, sur la page, clique sur J'ai un code de creation."
+fi
+echo "================================================================"
+echo "== Termine : robot toutes les 10 minutes + tableau de bord en ligne. =="
