@@ -37,6 +37,11 @@ SCHEMA = {
     "det_actif":          (True, None, None, "Exiger une forte hausse du nombre de détenteurs", "Engouement"),
     "det_par_heure_min":  (100, 0, 100000, "Nouveaux détenteurs par heure minimum", "Engouement"),
     "ana_actif":          (True, None, None, "Envoyer l'analyse complète sous chaque alerte", "Analyse complète"),
+    "sortie_actif":       (True, None, None, "Prévenir quand il faut penser à sortir (x2, chute, rug)", "Alertes de sortie"),
+    "sortie_x":           (2, 1.2, 100, "Premier palier de gain : prévenir à x…", "Alertes de sortie"),
+    "sortie_chute":       (50, 10, 95, "Prévenir si le prix chute de … % depuis l'alerte", "Alertes de sortie"),
+    "sortie_rug":         (70, 30, 100, "Rug : prévenir si la liquidité baisse de … %", "Alertes de sortie"),
+    "sortie_jours":       (3, 1, 14, "Surveiller les tokens publiés pendant … jours", "Alertes de sortie"),
 }
 
 def defauts():

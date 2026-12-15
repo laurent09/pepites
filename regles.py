@@ -107,6 +107,11 @@ def sections(c=None):
          "Commande /analyse suivie d'une adresse pour analyser n'importe quel token."
          if c["ana_actif"] else "Analyse complète sous chaque alerte : désactivée (la commande /analyse marche toujours)."),
         f"Chaque soir après {c['bilan_heure']:g} h, il envoie le bilan.",
+        (f"Alertes de sortie (toutes les 10 min, pendant {c['sortie_jours']:g} jours après l'alerte, en réponse à l'alerte) : "
+         f"💰 à x{c['sortie_x']:g} (récupère ta mise), puis x5, x10, x50, x100 ; "
+         f"📉 si le prix chute de {c['sortie_chute']:g} % ; ⚠️ s'il retombe de moitié après avoir atteint x{c['sortie_x']:g} ; "
+         f"🚨 rug si la liquidité baisse de {c['sortie_rug']:g} %. Chaque message n'est envoyé qu'une fois."
+         if c["sortie_actif"] else "Alertes de sortie : désactivées."),
         "Ces critères écartent les pires tokens, ils ne garantissent pas une hausse. Petite mise, et récupère ta mise à x2.",
     ]))
     return out

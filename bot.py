@@ -73,27 +73,102 @@ def fmt(t, sec):
             f"<code>{e(t['addr'])}</code>\n"
             f"<i>Pas une garantie : vérifie Bubblemaps, petite mise, récupère ta mise à x2.</i>")
 
-def prix_actuels(addrs):
-    """Prix USD actuel de chaque token (paire la plus liquide). 0 si le token n'a plus de marche."""
-    prix = {a: 0.0 for a in addrs}
-    liq = {}
+def marches(addrs):
+    """Prix USD et liquidite actuels de chaque token (paire la plus liquide). Absent = plus aucun marche."""
+    res = {}
     addrs = list(addrs)
     for i in range(0, len(addrs), 30):
         for p in scanner.get("/tokens/v1/solana/" + ",".join(addrs[i:i + 30])):
             a, l = p["baseToken"]["address"], (p.get("liquidity") or {}).get("usd") or 0
-            if a in prix and l >= liq.get(a, -1):
-                liq[a], prix[a] = l, float(p.get("priceUsd") or 0)
+            if a in addrs and l >= res.get(a, (0, -1))[1]:
+                res[a] = (float(p.get("priceUsd") or 0), l)
         time.sleep(0.3)
-    return prix
+    return res
 
-def suivre(journal, now):
-    """Met a jour les prix des tokens suivis depuis moins de 24 h."""
-    actifs = [j for j in journal if not j.get("fini")]
-    if not actifs:
+def prix_actuels(addrs):
+    """Prix USD actuel de chaque token. 0 si le token n'a plus de marche."""
+    m = marches(addrs)
+    return {a: m.get(a, (0.0, 0))[0] for a in addrs}
+
+def fmt_sortie(j, genre, v, liq, cfg):
+    e = html.escape
+    nom = f"<b>{e(j['symbol'])}</b>"
+    if genre == "rug":
+        t = (f"🚨 <b>RUG PROBABLE — {e(j['symbol'])}</b>\nLa liquidité est passée de ${j['liq0']:,.0f} à ${liq:,.0f} "
+             f"(−{100 * (1 - liq / j['liq0']):.0f} %). Le créateur retire sans doute l'argent.\n"
+             "👉 Si tu en as encore : vends tout de suite si c'est encore possible.")
+    elif genre == "chute":
+        t = (f"📉 <b>CHUTE — {e(j['symbol'])}</b> : x{v:.2f} depuis l'alerte (−{100 * (1 - v):.0f} %).\n"
+             "👉 Décide maintenant : couper la perte, ou garder une petite mise en sachant qu'elle peut aller à zéro.")
+    elif genre == "retombe":
+        t = (f"⚠️ <b>ÇA RETOMBE — {e(j['symbol'])}</b> : il était monté à x{j['pmax'] / j['p0']:.1f}, "
+             f"il est revenu à x{v:.2f}.\n👉 Si tu n'as pas encore encaissé, c'est le moment de sécuriser le reste.")
+    else:
+        t = (f"💰 <b>x{genre:g} ATTEINT — {e(j['symbol'])}</b> : x{v:.2f} depuis l'alerte.\n"
+             + ("👉 Récupère ta mise (vends au moins la moitié) : le reste est du bonus."
+                if genre == cfg["sortie_x"] else "👉 Sécurise encore une partie des gains."))
+    m = int((time.time() - j["t0"]) / 60)
+    depuis = f"{m} min" if m < 60 else f"{m // 60} h {m % 60:02d}" if m < 48 * 60 else f"{m // 1440} jours"
+    return (t + f"\n<i>Alerte de départ il y a {depuis} · </i>"
+            f"<a href=\"{e(j.get('url') or '')}\">DexScreener</a>")
+
+def sorties(journal, now, cfg, res):
+    """Messages de sortie : chaque type une seule fois par alerte, pour les tokens publies."""
+    if not cfg["sortie_actif"]:
         return
-    prix = prix_actuels({j["addr"] for j in actifs})
+    for j in journal:
+        # "liq0" n'existe que pour les alertes publiees depuis l'arrivee des alertes de sortie :
+        # les plus anciennes ne recoivent pas de messages en rafale le jour de la mise a jour.
+        if (not j.get("publie") or "liq0" not in j or now - j["t0"] > cfg["sortie_jours"] * 86400
+                or j["addr"] not in res):
+            continue
+        p, liq = res[j["addr"]]
+        faits = j.setdefault("sorties", [])
+        deja = {s["genre"] for s in faits}
+        v = p / j["p0"] if j["p0"] else 0
+        envoyer = []
+        if j.get("liq0") and liq < j["liq0"] * (1 - cfg["sortie_rug"] / 100) and "rug" not in deja:
+            envoyer.append("rug")
+        else:
+            paliers = [cfg["sortie_x"]] + [m for m in (5, 10, 50, 100) if m > cfg["sortie_x"]]
+            atteints = [m for m in paliers if v >= m and str(m) not in deja]
+            if atteints:
+                envoyer.append(max(atteints))          # seulement le plus haut palier atteint
+                deja.update(str(m) for m in atteints)
+                faits.extend({"genre": str(m), "t": now, "x": round(v, 2), "muet": True}
+                             for m in atteints if m != max(atteints))
+            if v <= 1 - cfg["sortie_chute"] / 100 and "chute" not in deja and "rug" not in deja:
+                envoyer.append("chute")
+            if (j.get("pmax", 0) >= cfg["sortie_x"] * j["p0"] and p <= 0.5 * j["pmax"]
+                    and "retombe" not in deja and "rug" not in deja):
+                envoyer.append("retombe")
+        for g in envoyer:
+            genre = g
+            try:
+                send(fmt_sortie(j, genre, v, liq, cfg), j.get("msg"))
+                time.sleep(1)
+            except Exception as e:
+                print(f"sortie {j['symbol']} : {type(e).__name__}")
+                continue
+            faits.append({"genre": str(genre), "t": now, "x": round(v, 2)})
+            print(f"SORTIE {j['symbol']} : {genre} (x{v:.2f})")
+
+def suivre(journal, now, cfg=None):
+    """Met a jour les prix des tokens suivis depuis moins de 24 h, et envoie les alertes de sortie."""
+    cfg = cfg or reglages.lire()
+    garde = cfg["sortie_jours"] * 86400 if cfg["sortie_actif"] else 0
+    actifs = [j for j in journal if not j.get("fini")]
+    a_surveiller = [j for j in journal if j.get("publie") and now - j["t0"] <= garde]
+    if not actifs and not a_surveiller:
+        return
+    res = marches({j["addr"] for j in actifs + a_surveiller})
+    prix = {a: v[0] for a, v in res.items()}
+    for j in a_surveiller:
+        if j["addr"] in prix:
+            j["pmax"] = max(j.get("pmax", j["p0"]), prix[j["addr"]])
+    sorties(journal, now, cfg, res)
     for j in actifs:
-        p, age = prix[j["addr"]], now - j["t0"]
+        p, age = prix.get(j["addr"], 0.0), now - j["t0"]
         j["pmax"] = max(j.get("pmax", j["p0"]), p)
         for cle, sec in (("p1h", 3600), ("p6h", 6 * 3600), ("p24h", SUIVI)):
             if j.get(cle) is None and age >= sec:
@@ -205,13 +280,14 @@ def main():
                     print(f"BLOQUE {t['symbol']} : {'; '.join(sec['bloque'])}")
                 else:
                     r = send(fmt(t, sec))
+                    t["msg"] = ((r or {}).get("result") or {}).get("message_id")
                     passage["publies"] += 1
                     time.sleep(1)
                     if cfg["ana_actif"]:
                         try:
                             ana = analyse.analyser(t["addr"], sec, t.get("det_rythme"), TOKEN)
                             t["analyse"] = ana
-                            send(analyse.telegram(ana), ((r or {}).get("result") or {}).get("message_id"))
+                            send(analyse.telegram(ana), t["msg"])
                             time.sleep(1)
                         except Exception as e:
                             print(f"analyse {t['symbol']} : {type(e).__name__} {e}")
@@ -219,13 +295,14 @@ def main():
                 journal.append({"addr": t["addr"], "symbol": t["symbol"], "tag": t["tag"], "t0": now, "p0": t["price"],
                                 "mc0": t["mc"], "url": t["url"], "publie": sec["ok"] is not False, "bloque": sec["bloque"],
                                 "alertes": sec["alertes"], "infos": sec["infos"], "det_rythme": t.get("det_rythme"), "analyse": t.get("analyse"), "pmax": t["price"],
+                                "liq0": t["liq"], "msg": t.get("msg"),
                                 "p1h": None, "p6h": None, "p24h": None})
         # Derniere analyse complete, pour le tableau de bord
         ecrire(ANALYSE, {"t": now, "tokens": tous})
     journal = [j for j in journal if j["p0"]]   # sans prix de depart, pas de mesure possible
 
     try:
-        suivre(journal, now)
+        suivre(journal, now, cfg)
     except Exception as e:
         passage["erreur"] = (passage["erreur"] or "") + f" suivi des prix : {type(e).__name__}"
 
