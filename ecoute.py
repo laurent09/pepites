@@ -12,13 +12,27 @@ import analyse, bot, regles, reglages
 
 TOKEN, CHAT = bot.TOKEN, str(bot.CHAT)
 COMMANDES = [("analyse", "Analyse complète d'un token : /analyse adresse"),
+             ("passage", "Lancer un passage du robot maintenant"),
              ("regles", "Comment le robot choisit un token"),
              ("etat", "Le robot tourne-t-il ? Dernières alertes"),
              ("bilan", "Résultats des alertes sur 7 jours"),
              ("aide", "Liste des commandes")]
 ALIAS = {"start": "aide", "help": "aide", "aide": "aide", "regles": "regles", "règles": "regles", "criteres": "regles",
          "comment": "regles", "fonctionnement": "regles", "etat": "etat", "état": "etat", "statut": "etat", "bilan": "bilan",
-         "analyse": "analyse", "analyser": "analyse", "a": "analyse"}
+         "analyse": "analyse", "analyser": "analyse", "a": "analyse",
+         "passage": "passage", "scan": "passage", "go": "passage"}
+
+def txt_passage():
+    f = os.path.join(bot.DIR, "demandes", "passage")
+    if os.path.exists(f):
+        return "⏳ Un passage est déjà demandé, résultat dans une minute environ."
+    try:
+        with open(f, "w") as fh:
+            fh.write(str(time.time()))
+    except OSError as e:
+        return f"Impossible de lancer le passage ({type(e).__name__}). La prochaine mise à jour du serveur réglera ça."
+    return ("▶️ C'est parti : le robot fait un passage maintenant. "
+            "S'il trouve une pépite, l'alerte arrive ici dans une minute environ. Le tableau épinglé est mis à jour aussi.")
 DERNIERE_ANALYSE = [0.0]
 
 def adresse(texte):
@@ -107,6 +121,8 @@ def traiter(msg, debut):
         t = regles.telegram()
     elif cmd == "etat":
         t = txt_etat()
+    elif cmd == "passage":
+        t = txt_passage()
     elif cmd == "analyse":
         t = txt_analyse(texte)
     else:

@@ -49,6 +49,29 @@ def noter_echec(ip):
     with _echecs_verrou:
         ECHECS.setdefault(ip, []).append(time.time())
 
+DEMANDES = os.path.join(DIR, "demandes")
+
+def demander(action):
+    """Depose une demande (passage du robot, mise a jour) que systemd execute. False si deja en attente."""
+    f = os.path.join(DEMANDES, action)
+    if os.path.exists(f):
+        return False
+    with open(f, "w") as fh:
+        fh.write(str(time.time()))
+    return True
+
+def serveur():
+    etat = lire("etat.json", {})
+    return {"maj": lire("maj.json", None), "tableau_pin_erreur": etat.get("tableau_pin_erreur"),
+            "attente": {a: os.path.exists(os.path.join(DEMANDES, a)) for a in ("passage", "maj")}}
+
+def sante():
+    p = (lire("passages.json", []) or [None])[-1] or {}
+    m = lire("maj.json", None) or {}
+    return {"version": m.get("version"), "maj_ok": m.get("ok"), "maj_t": m.get("t"), "maj_verifie": m.get("verifie"),
+            "passage_t": p.get("t"), "passage_erreur": bool(p.get("erreur")), "pause": p.get("pause"),
+            "tableau_epingle": not serveur()["tableau_pin_erreur"]}
+
 VERROU_ANALYSE, DERNIERE_ANALYSE = threading.Lock(), [0.0]
 
 def analyse_adresse(texte):
@@ -97,6 +120,8 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path in ("/", "/index.html"):
             return self.envoyer(200, PAGE, "text/html; charset=utf-8")
+        if self.path == "/api/sante":   # public et minimal : permet de verifier que tout tourne, sans connexion
+            return self.envoyer(200, sante())
         moi = comptes.session(self.jeton())
         if not moi:
             return self.non_connecte()
@@ -116,6 +141,7 @@ class H(BaseHTTPRequestHandler):
                 "passages": lire("passages.json", [])[-150:][::-1],
                 "stats": stats(journal),
                 "bilan": bot.bilan(journal, 0),
+                "serveur": serveur(),
             })
         if self.path == "/api/utilisateurs":
             if role != "patron":
@@ -196,6 +222,11 @@ class H(BaseHTTPRequestHandler):
         # ----- reserve au patron -----
         if role != "patron":
             return self.envoyer(403, {"erreur": "Ton compte peut regarder mais pas modifier."})
+        if self.path == "/api/action":
+            action = donnees.get("action")
+            if action not in ("passage", "maj"):
+                return self.envoyer(400, {"erreur": "action inconnue"})
+            return self.envoyer(200, {"ok": True, "deja": not demander(action)})
         if self.path == "/api/reglages":
             if donnees.get("reinitialiser"):
                 cfg, erreurs = reglages.defauts(), []
@@ -279,7 +310,7 @@ p.note{color:var(--mut);font-size:13px}
 <header><h1>💎 Pépites — tableau de bord</h1>
 <nav id="nav"><button data-s="accueil" class="on">Accueil</button><button data-s="analyse">Analyse</button><button data-s="alertes">Alertes</button><button data-s="passages">Passages</button><button data-s="regles">Comment ça marche</button><button data-s="reglages">Réglages</button><button data-s="compte">Compte</button></nav></header>
 <main>
-<section id="accueil" class="on"><div id="etatRobot"></div><div class="grid" id="kpis"></div><h3>Bilan des alertes terminées</h3><pre class="bilan" id="bilan"></pre></section>
+<section id="accueil" class="on"><div id="etatRobot"></div><div class="tok" id="serveur"></div><div class="grid" id="kpis"></div><h3>Bilan des alertes terminées</h3><pre class="bilan" id="bilan"></pre></section>
 <section id="analyse"><div class="tok"><h3>🔬 Analyse complète d'un token</h3><p class="note">Colle l'adresse d'un token ou son lien DexScreener.</p><div class="bar"><input id="anaAddr" placeholder="Adresse ou lien DexScreener" style="flex:1;min-width:0"><button class="btn" id="anaBtn">Analyser</button></div><div id="anaRes"></div></div>
 <div class="bar"><button class="btn" id="scanBtn">Scanner maintenant</button><span class="mut" id="scanInfo"></span></div>
 <div class="filtres" id="filtreA"><button data-f="tous" class="on">Tous</button><button data-f="ok">Retenus</button><button data-f="ko">Refusés</button></div>
@@ -333,6 +364,14 @@ document.addEventListener('click',e=>{const m=e.target.closest('[data-umdp]'),s=
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.s).classList.add('on')});
 function filtres(id,set){document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll(id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');set(b.dataset.f)})}
 filtres('#filtreA',f=>{fA=f;rA()});filtres('#filtreJ',f=>{fJ=f;rJ()});
+function rServeur(){const s=D.serveur||{},m=s.maj,a=s.attente||{};
+ let h='<h3>📱 Serveur</h3>';
+ h+=m?`<p>${m.ok===false?'<span class="neg">⚠️ '+E(m.message||'Dernière mise à jour en échec')+'</span>':'✅ Version installée : <b>'+E((m.version||'').split(' ')[0])+'</b>'}<br><span class="mut">${E((m.version||'').split(' ').slice(1).join(' '))}</span><br><span class="mut">Installée ${m.t?ilya(m.t):'?'} · GitHub vérifié ${m.verifie?ilya(m.verifie):'?'}</span></p>`:'<p class="mut">Mise à jour automatique : pas encore d\'information (elle apparaît après la prochaine vérification, 5 minutes au plus).</p>';
+ if(s.tableau_pin_erreur)h+=`<p class="neg">📌 Le message « Pépites en cours » n'a pas pu être épinglé : ${E(s.tableau_pin_erreur)}. Donne au robot le droit « Épingler des messages » dans le groupe.</p>`;
+ if(patron())h+=`<div class="bar"><button class="btn" data-action="passage" ${a.passage?'disabled':''}>${a.passage?'Passage demandé…':'▶️ Lancer un passage maintenant'}</button><button class="btn" data-action="maj" ${a.maj?'disabled':''}>${a.maj?'Mise à jour demandée…':'⬇️ Installer la mise à jour maintenant'}</button></div><p class="note" id="msgAction">Le robot passe tout seul toutes les 10 min et les mises à jour s'installent toutes seules en 5 min : ces boutons servent seulement à ne pas attendre.</p>`;
+ $('#serveur').innerHTML=h}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b)return;b.disabled=true;
+ try{const r=await api('/api/action',{action:b.dataset.action});$('#msgAction').textContent=r.deja?'Déjà demandé, c\'est en cours.':(b.dataset.action==='passage'?'C\'est parti : résultat dans une minute environ (onglets Passages et Alertes, et sur Telegram).':'C\'est parti : s\'il y a du nouveau sur GitHub, il est installé dans la minute.');setTimeout(()=>charger(),60000)}catch(x){$('#msgAction').textContent=x.erreur||'Erreur'}});
 function rAccueil(){const s=D.stats,p=D.passages[0],r=D.reglages;
  let etat=!r.actif?'<div class="msg ko">⏸ Le robot est en pause (Réglages → Robot actif).</div>':!p?'<div class="msg ko">Le robot n\'a encore fait aucun passage.</div>':p.erreur?`<div class="msg ko">⚠️ Dernier passage ${ilya(p.t)} en erreur : ${E(p.erreur)}</div>`:(Date.now()/1000-p.t>1800?`<div class="msg ko">⚠️ Aucun passage depuis ${ilya(p.t)} : le robot est peut-être arrêté.</div>`:`<div class="msg ok">✅ Robot en marche — dernier passage ${ilya(p.t)} (${p.examines} tokens examinés, ${p.candidats} retenu${p.candidats>1?'s':''}).</div>`);
  $('#etatRobot').innerHTML=etat;
@@ -370,7 +409,7 @@ let formPret=false;async function charger(){const premier=!D;D=await api('/api/e
  $('#moiNom').textContent=D.moi.nom;$('#moiRole').textContent=D.moi.role;$('#moiRole').className='tag '+(patron()?'ok':'');
  $('#blocUsers').classList.toggle('cache',!patron());['#saveR','#resetR'].forEach(i=>$(i).classList.toggle('cache',!patron()));
  if(!patron())$('#msgR').innerHTML='<div class="msg ko">👀 Lecture seule : tu vois les réglages mais tu ne peux pas les changer.</div>';$('#noteR').textContent=patron()?'Les nouveaux réglages s\'appliquent au prochain passage du robot (moins de 10 minutes).':'Lecture seule : ton compte peut voir les réglages mais pas les changer.';
- rAccueil();rA();rJ();rP();rRg();if(!formPret){rR();formPret=true}if(premier)chargerU()}
+ rAccueil();rServeur();rA();rJ();rP();rRg();if(!formPret){rR();formPret=true}if(premier)chargerU()}
 $('#anaBtn').onclick=async()=>{const b=$('#anaBtn'),d=$('#anaRes');b.disabled=true;d.innerHTML='<p class="note">Analyse en cours (10 à 30 secondes)…</p>';
  try{d.innerHTML=carteAna(await api('/api/analyse',{addr:$('#anaAddr').value}))}catch(x){d.innerHTML=`<p class="neg">${E(x.erreur||'Erreur')}</p>`}b.disabled=false};
 $('#scanBtn').onclick=async()=>{const b=$('#scanBtn');b.disabled=true;b.textContent='Analyse en cours…';try{scanLive=await api('/api/scanner',{});rA()}catch(e){$('#scanInfo').textContent=e.erreur||'Erreur'}b.disabled=false;b.textContent='Scanner maintenant'};

@@ -12,8 +12,35 @@ ADRESSE=pepite-lolo.duckdns.org
 MAJ=${MAJ:-0}
 [ "$MAJ" = 1 ] || echo "== Installation des pepites (robot + tableau de bord) =="
 id -u $APP >/dev/null 2>&1 || useradd --system --home /var/lib/$APP --shell /usr/sbin/nologin $APP
-mkdir -p /var/lib/$APP
-chown $APP:$APP /var/lib/$APP
+mkdir -p /var/lib/$APP /var/lib/$APP/demandes
+chown $APP:$APP /var/lib/$APP /var/lib/$APP/demandes
+
+# Demandes depuis le telephone (tableau de bord, Telegram) : le tableau de bord depose un fichier dans
+# /var/lib/pepites/demandes, systemd le voit et lance le service correspondant. Aucun droit en plus pour l'appli.
+for D in passage:$APP.service maj:$APP-update.service; do
+  NOM=${D%%:*}; CIBLE=${D#*:}
+  cat > /etc/systemd/system/$APP-demande-$NOM.path <<UNIT
+[Unit]
+Description=Pepites : demande « $NOM » depuis le telephone
+
+[Path]
+PathExists=/var/lib/$APP/demandes/$NOM
+Unit=$APP-demande-$NOM.service
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+  cat > /etc/systemd/system/$APP-demande-$NOM.service <<UNIT
+[Unit]
+Description=Pepites : execute la demande « $NOM »
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'rm -f /var/lib/$APP/demandes/$NOM; systemctl start --no-block $CIBLE'
+UNIT
+done
+systemctl daemon-reload
+systemctl enable --now $APP-demande-passage.path $APP-demande-maj.path >/dev/null 2>&1 || true
 # Verifie que le code se lit sans erreur avant de redemarrer quoi que ce soit
 python3 -m py_compile /opt/$APP/*.py || { echo "ERREUR : le code a une faute, on ne redemarre rien."; exit 1; }
 chmod -R a+rX /opt/$APP
@@ -105,6 +132,7 @@ RestartSec=10
 NoNewPrivileges=true
 ProtectSystem=strict
 ReadOnlyPaths=/var/lib/$APP
+ReadWritePaths=/var/lib/$APP/demandes
 ProtectHome=true
 PrivateTmp=true
 
@@ -115,7 +143,7 @@ systemctl daemon-reload
 systemctl enable $APP-tg.service >/dev/null 2>&1
 systemctl restart $APP-tg.service
 sleep 3
-if systemctl is-active --quiet $APP-tg.service; then echo "Commandes Telegram : en marche (/analyse, /regles, /etat, /bilan, /aide)."; else echo "ATTENTION : les commandes Telegram ne demarrent pas."; journalctl -u $APP-tg -n 15 --no-pager; fi
+if systemctl is-active --quiet $APP-tg.service; then echo "Commandes Telegram : en marche (/analyse, /passage, /regles, /etat, /bilan, /aide)."; else echo "ATTENTION : les commandes Telegram ne demarrent pas."; journalctl -u $APP-tg -n 15 --no-pager; fi
 
 # ---------- Tableau de bord web ----------
 systemctl stop $APP-web.service 2>/dev/null || true
