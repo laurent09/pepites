@@ -8,7 +8,7 @@ A chaque passage (toutes les 10 min) :
 Les tokens bloques sont aussi suivis dans le journal, pour verifier que le blocage avait raison.
 Usage : bot.py | bot.py --chats | bot.py --test | bot.py --bilan (affiche le bilan sans le publier)
 Reglages : TELEGRAM_TOKEN, TELEGRAM_CHAT_ID, PEPITES_DIR (defaut /var/lib/pepites)."""
-import html, json, os, statistics, sys, time, urllib.parse, urllib.request
+import html, json, os, statistics, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 import analyse, engouement, scanner, securite, reglages
 
@@ -153,10 +153,90 @@ def sorties(journal, now, cfg, res):
             faits.append({"genre": str(genre), "t": now, "x": round(v, 2)})
             print(f"SORTIE {j['symbol']} : {genre} (x{v:.2f})")
 
+CHIFFRES = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟"]
+
+def en_cours(journal, now, cfg):
+    """Tokens publies encore vivants : moins de N jours, pas de chute, pas de rug."""
+    out = []
+    for j in journal:
+        if not j.get("publie") or now - j["t0"] > cfg["sortie_jours"] * 86400 or not j["p0"]:
+            continue
+        genres = {s["genre"] for s in j.get("sorties", [])}
+        if "rug" in genres or "chute" in genres:
+            continue
+        p = j.get("p_actuel")
+        if p is None:
+            continue
+        v = p / j["p0"]
+        if v <= 1 - cfg["sortie_chute"] / 100:
+            continue
+        if j.get("liq0") and (j.get("liq_actuelle") or 0) < j["liq0"] * (1 - cfg["sortie_rug"] / 100):
+            continue
+        out.append((v, j))
+    out.sort(key=lambda x: x[0], reverse=True)
+    return out
+
+def texte_tableau(journal, now, cfg):
+    e = html.escape
+    lignes = en_cours(journal, now, cfg)
+    heure = datetime.now(PARIS).strftime("%d/%m %H:%M")
+    o = ["📌 <b>PÉPITES EN COURS</b>", f"<i>Mis à jour le {heure} · résultat depuis l'alerte</i>", ""]
+    if not lignes:
+        o.append("Aucune pépite en cours pour l'instant. Le robot ajoute ici chaque token qu'il publie.")
+    for i, (v, j) in enumerate(lignes[:25]):
+        rang = CHIFFRES[i] if i < len(CHIFFRES) else f"{i + 1}."
+        icone = "🚀" if v >= 2 else "📈" if v >= 1 else "📉"
+        mc = (j.get("mc0") or 0) * v
+        m = int((now - j["t0"]) / 60)
+        age = f"{m} min" if m < 60 else f"{m // 60} h" if m < 48 * 60 else f"{m // 1440} j"
+        top = j.get("pmax", j["p0"]) / j["p0"]
+        o.append(f"{rang} <a href=\"{e(j.get('url') or '')}\">{e(j['symbol'])}</a> {icone} <b>x{v:.2f}</b>"
+                 f" · MC {scanner.fmt_usd(mc)} · {age}" + (f" · max x{top:.1f}" if top >= 1.5 else ""))
+    o += ["", f"<i>Retirés du tableau : chute de {cfg['sortie_chute']:g} %, rug, ou après {cfg['sortie_jours']:g} jours. "
+              "Pas une garantie : petite mise, récupère ta mise à x2.</i>"]
+    return "\n".join(o)
+
+def erreur_tg(e):
+    try:
+        return json.loads(e.read().decode()).get("description", "")
+    except Exception:
+        return str(e)
+
+def tableau(journal, now, cfg, etat):
+    """Cree, met a jour et epingle le message « Pepites en cours »."""
+    if not cfg["tableau_actif"]:
+        return
+    texte = texte_tableau(journal, now, cfg)
+    corps = texte.split("\n", 2)[2]                    # sans la ligne d'heure : inutile d'editer si rien n'a change
+    if corps == etat.get("tableau_corps") and now - etat.get("tableau_t", 0) < 3600:
+        return
+    mid = etat.get("tableau_id")
+    if mid:
+        try:
+            tg("editMessageText", chat_id=CHAT, message_id=mid, text=texte, parse_mode="HTML",
+               disable_web_page_preview="true")
+            etat.update(tableau_corps=corps, tableau_t=now)
+            return
+        except urllib.error.HTTPError as e:
+            d = erreur_tg(e)
+            if "not modified" in d:
+                etat.update(tableau_corps=corps, tableau_t=now)
+                return
+            print("tableau : message introuvable, on en cree un nouveau (" + d[:80] + ")")
+    r = send(texte)
+    mid = ((r or {}).get("result") or {}).get("message_id")
+    etat.update(tableau_id=mid, tableau_corps=corps, tableau_t=now)
+    try:
+        tg("pinChatMessage", chat_id=CHAT, message_id=mid, disable_notification="true")
+        etat.pop("tableau_pin_erreur", None)
+    except urllib.error.HTTPError as e:
+        etat["tableau_pin_erreur"] = erreur_tg(e)[:200]
+        print("tableau : impossible d'epingler (" + etat["tableau_pin_erreur"] + ")")
+
 def suivre(journal, now, cfg=None):
     """Met a jour les prix des tokens suivis depuis moins de 24 h, et envoie les alertes de sortie."""
     cfg = cfg or reglages.lire()
-    garde = cfg["sortie_jours"] * 86400 if cfg["sortie_actif"] else 0
+    garde = cfg["sortie_jours"] * 86400
     actifs = [j for j in journal if not j.get("fini")]
     a_surveiller = [j for j in journal if j.get("publie") and now - j["t0"] <= garde]
     if not actifs and not a_surveiller:
@@ -166,6 +246,7 @@ def suivre(journal, now, cfg=None):
     for j in a_surveiller:
         if j["addr"] in prix:
             j["pmax"] = max(j.get("pmax", j["p0"]), prix[j["addr"]])
+            j["p_actuel"], j["liq_actuelle"] = res[j["addr"]]
     sorties(journal, now, cfg, res)
     for j in actifs:
         p, age = prix.get(j["addr"], 0.0), now - j["t0"]
@@ -305,6 +386,11 @@ def main():
         suivre(journal, now, cfg)
     except Exception as e:
         passage["erreur"] = (passage["erreur"] or "") + f" suivi des prix : {type(e).__name__}"
+    if cfg["actif"]:
+        try:
+            tableau(journal, now, cfg, etat)
+        except Exception as e:
+            passage["erreur"] = (passage["erreur"] or "") + f" tableau épinglé : {type(e).__name__}"
 
     # Bilan du jour, une fois, apres l'heure choisie (heure de Paris)
     ici = datetime.now(PARIS)

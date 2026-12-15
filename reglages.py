@@ -42,6 +42,7 @@ SCHEMA = {
     "sortie_chute":       (50, 10, 95, "Prévenir si le prix chute de … % depuis l'alerte", "Alertes de sortie"),
     "sortie_rug":         (70, 30, 100, "Rug : prévenir si la liquidité baisse de … %", "Alertes de sortie"),
     "sortie_jours":       (3, 1, 14, "Surveiller les tokens publiés pendant … jours", "Alertes de sortie"),
+    "tableau_actif":      (True, None, None, "Message épinglé « Pépites en cours », mis à jour à chaque passage", "Tableau épinglé"),
 }
 
 def defauts():

@@ -112,6 +112,9 @@ def sections(c=None):
          f"📉 si le prix chute de {c['sortie_chute']:g} % ; ⚠️ s'il retombe de moitié après avoir atteint x{c['sortie_x']:g} ; "
          f"🚨 rug si la liquidité baisse de {c['sortie_rug']:g} %. Chaque message n'est envoyé qu'une fois."
          if c["sortie_actif"] else "Alertes de sortie : désactivées."),
+        ("📌 Un message épinglé « Pépites en cours » liste les tokens publiés encore vivants, avec leur résultat depuis l'alerte. "
+         f"Il est mis à jour à chaque passage. Un token en sort s'il chute de {c['sortie_chute']:g} %, en cas de rug, "
+         f"ou après {c['sortie_jours']:g} jours." if c["tableau_actif"] else "Message épinglé « Pépites en cours » : désactivé."),
         "Ces critères écartent les pires tokens, ils ne garantissent pas une hausse. Petite mise, et récupère ta mise à x2.",
     ]))
     return out
