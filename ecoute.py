@@ -18,12 +18,14 @@ COMMANDES = [("analyse", "Analyse complète d'un token : /analyse adresse"),
              ("etat", "Le robot tourne-t-il ? Dernières alertes"),
              ("bilan", "Résultats des alertes sur 7 jours"),
              ("entrainement", "Portefeuille fictif : combien on aurait gagné ou perdu"),
+             ("wallet", "Wallet du robot d'achat : adresse (pour le copy trading), solde, positions"),
              ("aide", "Liste des commandes")]
 ALIAS = {"start": "aide", "help": "aide", "aide": "aide", "regles": "regles", "règles": "regles", "criteres": "regles",
          "comment": "regles", "fonctionnement": "regles", "etat": "etat", "état": "etat", "statut": "etat", "bilan": "bilan",
          "analyse": "analyse", "analyser": "analyse", "a": "analyse",
          "passage": "passage", "scan": "passage", "go": "passage",
-         "entrainement": "entrainement", "entraînement": "entrainement", "fictif": "entrainement"}
+         "entrainement": "entrainement", "entraînement": "entrainement", "fictif": "entrainement",
+         "wallet": "wallet", "portefeuille": "wallet", "achat": "wallet"}
 
 def txt_passage():
     f = os.path.join(bot.DIR, "demandes", "passage")
@@ -108,6 +110,30 @@ def txt_etat():
     out.append("\nTableau de bord complet : https://pepite-lolo.duckdns.org")
     return "\n".join(out)
 
+def txt_wallet():
+    e = html.escape
+    d = os.path.join(bot.DIR, "achats")
+    etat, pos = bot.lire(os.path.join(d, "etat.json"), {}), bot.lire(os.path.join(d, "positions.json"), [])
+    if not etat.get("adresse"):
+        return "Le robot d'achat n'a pas encore démarré."
+    c = reglages.lire()
+    f = lambda v: f"{v:+.4f}".replace(".", ",") + " SOL"
+    out = [f"👛 <b>WALLET DU ROBOT D'ACHAT</b> — {'🟢 réel' if c.get('achat_reel') else '🧪 simulation'}"
+           + ("" if c.get("achat_actif") else " · ⏸ achats coupés"),
+           f"Adresse (pour le copy trading) :\n<code>{e(etat['adresse'])}</code>",
+           f"Solde : {etat.get('solde', '?')} SOL",
+           f"Résultat du jour : {f(etat.get('resultat_jour') or 0)} · positions fermées : {f(etat.get('resultat_total') or 0)}"]
+    ouvertes = [p for p in pos if p.get("ouverte")]
+    if ouvertes:
+        out.append(f"\n<b>Positions ouvertes : {len(ouvertes)}</b>")
+        for p in ouvertes[-10:]:
+            px = (etat.get("prix") or {}).get(p["addr"]) or p.get("px_dernier") or p["px0"]
+            out.append(f"• {e(p['symbol'])} : x{px / p['px0']:.2f} ({ilya(p['t'])})")
+    if etat.get("erreur"):
+        out.append(f"\n⚠️ {e(etat['erreur'])}")
+    out.append("\n<i>Copy trading : dans ton bot (Trojan…), menu Copy Trade, colle cette adresse. Petites sommes seulement.</i>")
+    return "\n".join(out)
+
 def traiter(msg, debut):
     texte = (msg.get("text") or "").strip()
     if not texte.startswith("/") or msg.get("date", 0) < debut - 120:
@@ -128,6 +154,8 @@ def traiter(msg, debut):
         t = txt_passage()
     elif cmd == "analyse":
         t = txt_analyse(texte)
+    elif cmd == "wallet":
+        t = txt_wallet()
     elif cmd == "entrainement":
         t = entrainement.telegram(bot.lire(bot.JOURNAL, []))
     else:

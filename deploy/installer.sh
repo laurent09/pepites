@@ -151,6 +151,41 @@ EOF
 systemctl daemon-reload
 systemctl enable --now $APP-veille.timer >/dev/null 2>&1 || true
 
+# ---------- Robot d'achat (wallet du patron) : compte systeme a part, cle lisible par lui seul ----------
+python3 -c "import cryptography" 2>/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y -q python3-cryptography >/dev/null || echo "ATTENTION : python3-cryptography pas installe, nouvel essai a la prochaine mise a jour."
+id -u $APP-achat >/dev/null 2>&1 || useradd --system --home /var/lib/$APP-achat --shell /usr/sbin/nologin $APP-achat
+usermod -aG $APP $APP-achat
+install -d -m 700 -o $APP-achat -g $APP-achat /var/lib/$APP-achat
+install -d -m 755 -o $APP-achat -g $APP /var/lib/$APP/achats
+install -d -m 2770 -o $APP -g $APP /var/lib/$APP/achats/demandes
+cat > /etc/systemd/system/$APP-achat.service <<EOF
+[Unit]
+Description=Robot d'achat des pepites (wallet du patron ; simulation tant que le mode reel n'est pas coche)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=$APP-achat
+EnvironmentFile=/etc/$APP.env
+Environment=PEPITES_DIR=/var/lib/$APP
+WorkingDirectory=/opt/$APP
+ExecStart=/usr/bin/python3 /opt/$APP/achat.py
+Restart=always
+RestartSec=15
+UMask=0022
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/$APP-achat /var/lib/$APP/achats
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload
+systemctl enable $APP-achat.service >/dev/null 2>&1
+systemctl restart $APP-achat.service
+
 # ---------- Commandes Telegram (/analyse, /regles, /etat, /bilan, /aide) ----------
 cat > /etc/systemd/system/$APP-tg.service <<EOF
 [Unit]

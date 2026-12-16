@@ -75,6 +75,19 @@ def sections(c=None):
         rev = ["catégorie désactivée"]
     out.append(("2b bis. Catégorie « réveil » (vieux token qui repart d'un coup)", rev))
 
+    if c.get("achat_actif"):
+        cats = [n for k, n in (("achat_lance", "lancé"), ("achat_reveil", "réveil"), ("achat_tot", "tôt")) if c.get(k)]
+        out.append(("Robot d'achat (wallet du patron)", [
+            ("🟢 Mode RÉEL : il achète vraiment avec les SOL de son wallet." if c.get("achat_reel")
+             else "🧪 Mode SIMULATION : vrais prix chez Jupiter, mais aucun ordre envoyé."),
+            f"Il achète {c['achat_mise_sol']:g} SOL de chaque alerte publiée de catégorie : {', '.join(cats) or 'aucune'}.",
+            f"Il ne fait pas plus de {c['achat_max_jour']} achats par jour, et s'arrête jusqu'au lendemain après "
+            f"{c['achat_perte_max_jour']:g} SOL de perte dans la journée.",
+            f"Il revend tout seul : la moitié à x{c['sortie_x']:g}, encore la moitié à x5, x10…, et tout le reste "
+            f"à −{c['sortie_chute']:g} %, au rug, si ça retombe de moitié, ou après {c['sortie_jours']:g} jours.",
+            "Son adresse est publique (/wallet) : on peut la copier avec un bot comme Trojan (copy trading).",
+        ]))
+
     if c.get("veille_actif"):
         out.append(("2b ter. Guetteur de réveils rapides (observation, ne publie rien)", [
             "Toutes les minutes, un guetteur regarde les tokens qui bougent sur les 5 dernières minutes.",

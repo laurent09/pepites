@@ -62,6 +62,16 @@ SCHEMA = {
     "entr_mise":          (5, 0.5, 1000, "Mise fictive par alerte (€)", "Entraînement et achat"),
     "entr_frais_pct":     (2, 0, 50, "Frais simulés par achat ou vente (% : échange + glissement de prix)", "Entraînement et achat"),
     "entr_frais_fixe":    (0.05, 0, 5, "Frais fixes simulés par opération (€, frais du réseau Solana)", "Entraînement et achat"),
+    "achat_actif":        (True, None, None, "Robot d'achat actif (décoché = plus aucun achat ; les ventes automatiques continuent)", "Robot d'achat (ton wallet)"),
+    "achat_reel":         (False, None, None, "Mode RÉEL : achète vraiment avec les SOL du wallet (décoché = simulation, aucun ordre envoyé)", "Robot d'achat (ton wallet)"),
+    "achat_mise_sol":     (0.05, 0.01, 2, "Mise par achat (SOL)", "Robot d'achat (ton wallet)"),
+    "achat_lance":        (True, None, None, "Acheter les alertes « lancé »", "Robot d'achat (ton wallet)"),
+    "achat_reveil":       (False, None, None, "Acheter les alertes « réveil »", "Robot d'achat (ton wallet)"),
+    "achat_tot":          (False, None, None, "Acheter les alertes « tôt » (moins de 100 k$)", "Robot d'achat (ton wallet)"),
+    "achat_max_jour":     (10, 1, 100, "Nombre maximum d'achats par jour", "Robot d'achat (ton wallet)"),
+    "achat_perte_max_jour": (0.5, 0.01, 100, "Arrêt des achats jusqu'au lendemain après cette perte dans la journée (SOL)", "Robot d'achat (ton wallet)"),
+    "achat_slippage":     (15, 0.5, 50, "Écart de prix maximum accepté à l'achat et à la vente (%)", "Robot d'achat (ton wallet)"),
+    "achat_impact_max":   (5, 0.1, 50, "Pas d'achat si notre achat ferait bouger le prix de plus de (%)", "Robot d'achat (ton wallet)"),
     "bouton_achat":       (True, None, None, "Bouton « Acheter sur Jupiter » sous chaque alerte (chacun avec son propre wallet)", "Entraînement et achat"),
 }
 

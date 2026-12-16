@@ -78,6 +78,19 @@ def boutons_achat(addr, cfg):
         return None
     return [("⚡ Acheter sur Jupiter (ton wallet)", "https://jup.ag/swap/SOL-" + urllib.parse.quote(addr, safe=""))]
 
+def demande_achat(t, now):
+    """Depose une demande pour le robot d'achat (service pepites-achat). Il decide selon ses reglages."""
+    d = os.path.join(DIR, "achats", "demandes")
+    if not os.path.isdir(d):
+        return
+    try:
+        f = os.path.join(d, f"{int(now)}_{t['addr']}.json")
+        with open(f + ".tmp", "w") as fh:
+            json.dump({"addr": t["addr"], "symbol": t["symbol"], "tag": t["tag"], "t": now, "url": t.get("url")}, fh)
+        os.replace(f + ".tmp", f)
+    except OSError as e:
+        print(f"demande d'achat {t['symbol']} : {e}")
+
 def fmt(t, sec):
     e = html.escape
     age = f"{t['age_h']:.1f} h" if t["age_h"] < 48 else f"{t['age_h'] / 24:.0f} jours"
@@ -410,6 +423,8 @@ def main():
                             time.sleep(1)
                         except Exception as e:
                             print(f"analyse {t['symbol']} : {type(e).__name__} {e}")
+                if sec["ok"] is not False and cfg.get("achat_actif"):
+                    demande_achat(t, now)
                 vus[cle] = now
                 journal.append({"addr": t["addr"], "symbol": t["symbol"], "tag": t["tag"], "t0": now, "p0": t["price"],
                                 "mc0": t["mc"], "url": t["url"], "publie": sec["ok"] is not False, "bloque": sec["bloque"],
