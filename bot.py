@@ -42,8 +42,18 @@ def tg(method, **params):
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.load(r)
 
+def cadre(texte):
+    """Met le message dans une citation : Telegram l'affiche dans un cadre colore avec une barre a gauche."""
+    try:
+        actif = reglages.lire().get("cadre_couleur", True)
+    except Exception:
+        actif = True
+    if not actif or not texte or len(texte) > 4000 or texte.startswith("<blockquote"):
+        return texte
+    return "<blockquote>" + texte + "</blockquote>"
+
 def send(text, reply_to=None, boutons=None):
-    p = {"chat_id": CHAT, "text": text, "parse_mode": "HTML", "disable_web_page_preview": "true"}
+    p = {"chat_id": CHAT, "text": cadre(text), "parse_mode": "HTML", "disable_web_page_preview": "true"}
     if reply_to:
         p.update(reply_to_message_id=reply_to, allow_sending_without_reply="true")
     if boutons:   # [(texte, lien)] : boutons sous le message
@@ -229,7 +239,7 @@ def tableau(journal, now, cfg, etat):
     mid = etat.get("tableau_id")
     if mid:
         try:
-            tg("editMessageText", chat_id=CHAT, message_id=mid, text=texte, parse_mode="HTML",
+            tg("editMessageText", chat_id=CHAT, message_id=mid, text=cadre(texte), parse_mode="HTML",
                disable_web_page_preview="true")
             etat.update(tableau_corps=corps, tableau_t=now)
             return

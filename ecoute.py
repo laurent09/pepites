@@ -62,7 +62,7 @@ def appel(method, delai=20, **params):
         return json.load(r)
 
 def repondre(chat_id, texte, reply_to=None):
-    p = {"chat_id": chat_id, "text": texte[:4000], "parse_mode": "HTML", "disable_web_page_preview": "true"}
+    p = {"chat_id": chat_id, "text": bot.cadre(texte[:4000]), "parse_mode": "HTML", "disable_web_page_preview": "true"}
     if reply_to:
         p["reply_to_message_id"] = reply_to
         p["allow_sending_without_reply"] = "true"

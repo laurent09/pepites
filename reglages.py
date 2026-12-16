@@ -10,6 +10,7 @@ SCHEMA = {
     "actif":              (True, None, None, "Robot actif (décocher = pause, plus aucune alerte)", "Général"),
     "bilan_heure":        (20, 0, 23, "Heure du bilan quotidien (heure de Paris)", "Général"),
     "maj_message":        (True, None, None, "Annoncer chaque mise à jour du robot dans le groupe Telegram", "Général"),
+    "cadre_couleur":      (True, None, None, "Messages du robot dans un cadre coloré (pour les distinguer des messages des membres)", "Général"),
     "lecture_claude":     (True, None, None, "Autoriser Claude à lire les alertes (lecture seule, ne peut rien modifier)", "Général"),
     "tot_actif":          (True, None, None, "Alertes « tôt » (moins de 100 k$)", "Tokens tôt"),
     "tot_age_max_h":      (6, 0.5, 48, "Âge maximum (heures)", "Tokens tôt"),
