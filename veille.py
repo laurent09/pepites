@@ -59,6 +59,9 @@ def juger(p, c, now):
     if normal and v5 < c["veille_pic"] * normal: r.append("volume 5 min pas assez au-dessus de la normale")
     if h5 < c["veille_hausse_5m"]: r.append("hausse 5 min trop faible")
     if tx.get("buys", 0) <= tx.get("sells", 0): r.append("plus de ventes que d'achats sur 5 min")
+    # garde-fous contre les donnees farfelues (ex. « MU » : +2 615 586 % en 5 min, liquidite > valeur du token)
+    if h5 > 300: r.append("hausse 5 min impossible (donnée farfelue)")
+    if mc and liq > mc: r.append("liquidité plus grosse que la valeur du token (donnée farfelue)")
     return r
 
 def lire():

@@ -74,7 +74,11 @@ def juger(jours, c, prix_actuel):
     if v3 < c["tendance_vol_x"] * base: raisons.append("volume pas assez au-dessus de l'habitude")
     if hausse < c["tendance_hausse"]: raisons.append("pas assez de hausse sur 10 jours")
     if montees < 2: raisons.append("pas de montée régulière")
-    if hier and prix_actuel > 2 * hier: raisons.append("déjà en train d'exploser aujourd'hui (cas « réveil »)")
+    if hausse > c["tendance_hausse_max"]: raisons.append(f"déjà monté de {hausse:.0f} % : trop tard")
+    sauts = [(b[4] / a[4] - 1) * 100 for a, b in zip(faits[-6:-1], faits[-5:]) if a[4]]
+    if sauts and max(sauts) > c["tendance_saut_max"]:
+        raisons.append(f"a déjà fait +{max(sauts):.0f} % en un jour : l'explosion a déjà eu lieu")
+    if hier and prix_actuel > 1.5 * hier: raisons.append("déjà en train d'exploser aujourd'hui (cas « réveil »)")
     d["raison"] = ", ".join(raisons)
     return not raisons, d
 

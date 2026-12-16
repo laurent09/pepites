@@ -62,6 +62,8 @@ SCHEMA = {
     "tendance_telegram":  (True, None, None, "Publier ses repérages sur Telegram, en marron 🟤 (marqués « test »)", "Tendance longue (test)"),
     "tendance_vol_x":     (4, 1.5, 100, "Volume des 3 derniers jours = au moins x fois son volume habituel", "Tendance longue (test)"),
     "tendance_vol_min":   (50000, 0, 100000000, "Volume moyen des 3 derniers jours, minimum ($ par jour)", "Tendance longue (test)"),
+    "tendance_hausse_max": (150, 10, 100000, "Hausse maximum depuis le creux (au-delà : trop tard, déjà monté) (%)", "Tendance longue (test)"),
+    "tendance_saut_max":  (80, 10, 100000, "Pas de jour à plus de … % sur les 5 derniers jours (sinon l'explosion a déjà eu lieu)", "Tendance longue (test)"),
     "tendance_hausse":    (30, 0, 10000, "Hausse minimum depuis le creux des 10 derniers jours (%)", "Tendance longue (test)"),
     "tableau_actif":      (True, None, None, "Message épinglé « Pépites en cours », mis à jour à chaque passage", "Tableau épinglé"),
     "entr_actif":         (True, None, None, "Bilan quotidien du portefeuille fictif (entraînement, aucun argent réel)", "Entraînement et achat"),
