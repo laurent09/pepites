@@ -93,12 +93,12 @@ def telegram(journal, c=None, now=None):
            f"<i>{euros(c['entr_mise'])} « achetés » à chaque alerte publiée, revendus avec les règles de sortie, "
            f"frais comptés ({c['entr_frais_pct']:g} % + {euros(c['entr_frais_fixe'])} par opération). Aucun argent réel.</i>"]
     for titre, r in (("Alertes des dernières 24 h", jour), ("Depuis le début", tout)):
-        out.append(f"\n<b>{titre}</b> : {r['n']} alertes")
+        out.append(f"\n<b>{titre}</b> : {r['n']} alerte{'s' if r['n'] > 1 else ''}")
         if not r["n"]:
             continue
         out.append(f"{euros(r['mise'])} misés → <b>{euros(r['total'])}</b> ({signe(r['total'], r['mise'])})")
         for cat, k in sorted(r["categories"].items()):
-            out.append(f"• {e(cat)} : {k['n']} alertes, {euros(k['mise'])} → {euros(k['total'])} ({signe(k['total'], k['mise'])})")
+            out.append(f"• {e(cat)} : {k['n']} alerte{'s' if k['n'] > 1 else ''}, {euros(k['mise'])} → {euros(k['total'])} ({signe(k['total'], k['mise'])})")
     if jour["n"]:
         out.append("")
         for r in jour["lignes"][-15:]:
