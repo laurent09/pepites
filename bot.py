@@ -324,6 +324,15 @@ def main():
         for cid, name in seen.items():
             print(cid, name)
         return
+    if "--maj" in sys.argv:   # lance par l'installation automatique : annonce la mise a jour dans le groupe
+        if not reglages.lire().get("maj_message", True):
+            return
+        nouveau = [l.strip() for l in os.environ.get("MAJ_LISTE", "").splitlines() if l.strip()]
+        nouveau = [l for l in nouveau if not l.lower().startswith(("merge", "wip"))][:8]
+        if nouveau:
+            send("🆕 <b>Mise à jour du robot installée</b>\n\n" + "\n".join("• " + html.escape(l) for l in nouveau)
+                 + "\n\n<i>Le robot continue de tourner normalement. Détails : /aide · /regles</i>")
+        return
     if "--test" in sys.argv:
         send("✅ Le robot des pépites est bien branché sur ce groupe. Il publiera ici les tokens qui passent la grille et la sécurité rugcheck, puis un bilan chaque soir.")
         return

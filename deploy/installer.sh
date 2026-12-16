@@ -223,6 +223,15 @@ if [ "$MAJ" = 1 ]; then
     sed -i "s/127\.0\.0\.1:[0-9]*/127.0.0.1:$PORT/" $SITE
     if caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1; then systemctl reload caddy; else cp /tmp/$APP.caddy.avant $SITE; fi
   fi
+  # Annonce dans le groupe Telegram (le texte = les titres des changements depuis la version installee)
+  ANCIEN=$(cat /etc/$APP-deploy/version_installee 2>/dev/null || true)
+  if [ -n "$ANCIEN" ] && git -C /opt/$APP cat-file -e "$ANCIEN" 2>/dev/null; then
+    MAJ_LISTE=$(git -C /opt/$APP log --no-merges --format=%s "$ANCIEN..HEAD" 2>/dev/null | head -8 || true)
+    if [ -n "$MAJ_LISTE" ]; then
+      ( set -a; . /etc/$APP.env; set +a; export MAJ_LISTE
+        sudo -u $APP --preserve-env=TELEGRAM_TOKEN,TELEGRAM_CHAT_ID,PEPITES_DIR,MAJ_LISTE python3 /opt/$APP/bot.py --maj ) || true
+    fi
+  fi
   echo "== Mise a jour terminee =="
   exit 0
 fi
