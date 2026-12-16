@@ -79,6 +79,7 @@ SCHEMA = {
     "entr_frais_fixe":    (0.05, 0, 5, "Frais fixes simulés par opération (€, frais du réseau Solana)", "Entraînement et achat"),
     "achat_actif":        (True, None, None, "Robot d'achat actif (décoché = plus aucun achat ; les ventes automatiques continuent)", "Robot d'achat (ton wallet)"),
     "achat_reel":         (False, None, None, "Mode RÉEL : achète vraiment avec les SOL du wallet (décoché = simulation, aucun ordre envoyé)", "Robot d'achat (ton wallet)"),
+    "achat_capital_fictif": (1, 0.1, 1000, "Capital de départ du wallet fictif, pour voir le solde (SOL)", "Robot d'achat (ton wallet)"),
     "achat_mise_sol":     (0.05, 0.01, 2, "Mise par achat (SOL)", "Robot d'achat (ton wallet)"),
     "achat_lance":        (True, None, None, "Acheter les alertes « lancé »", "Robot d'achat (ton wallet)"),
     "achat_reveil":       (False, None, None, "Acheter les alertes « réveil »", "Robot d'achat (ton wallet)"),
