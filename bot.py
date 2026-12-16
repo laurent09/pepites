@@ -410,6 +410,15 @@ def main():
                     continue
                 sec = securite.verifier(t["addr"], cfg) if cfg["sec_actif"] else {"ok": True, "bloque": [], "alertes": ["contrôle de sécurité désactivé"], "infos": {}}
                 t["securite"] = sec
+                if sec["ok"] is not False and cfg.get("copie_bloquer"):
+                    try:
+                        copie = scanner.original(t, journal, now, cfg)
+                    except Exception as e:
+                        copie = None
+                        print(f"copie {t['symbol']} : {type(e).__name__} {e}")
+                    if copie:
+                        sec = dict(sec, ok=False, bloque=list(sec.get("bloque") or []) + [copie])
+                        t["securite"] = sec
                 if sec["ok"] is not False and cfg["det_actif"]:
                     n = (sec.get("infos") or {}).get("detenteurs")
                     if not n and not cfg["sec_actif"]:

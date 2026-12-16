@@ -200,3 +200,30 @@ if __name__ == "__main__":
               f"vol24 ${t['vol']:,.0f}  B/S {t['b']}/{t['s']}  1h {t['h1p']}%  24h {t['h24p']}%\n    {t['url']}")
         for r in t["raisons"]:
             print("    - " + r)
+
+def original(t, journal, now, c):
+    """Cherche le « vrai » token dont `t` serait une copie (meme nom, plus ancien, bien plus gros).
+    Renvoie une phrase d'explication, ou None si ce n'est pas une copie."""
+    sym = (t.get("symbol") or "").strip().lower()
+    if not sym:
+        return None
+    for j in reversed(journal):   # 1) deja alerte recemment sous le meme nom
+        if (j.get("symbol") or "").strip().lower() == sym and j["addr"] != t["addr"] \
+                and now - j["t0"] <= c["copie_jours"] * 86400 and (j.get("mc0") or 0) >= t["mc"]:
+            from datetime import datetime
+            from zoneinfo import ZoneInfo
+            h = datetime.fromtimestamp(j["t0"], ZoneInfo("Europe/Paris")).strftime("%d/%m à %H:%M")
+            return f"copie de {j['symbol']} déjà alerté le {h} (le vrai valait {fmt_usd(j.get('mc0') or 0)})"
+    try:   # 2) un token plus ancien et bien plus gros porte deja ce nom
+        res = get("/latest/dex/search?q=" + urllib.parse.quote(sym)).get("pairs") or []
+    except Exception:
+        return None
+    cree = t.get("cree") or (time.time() * 1000 - t["age_h"] * 3.6e6)
+    for p in res:
+        b = p.get("baseToken") or {}
+        if p.get("chainId") != "solana" or b.get("address") == t["addr"] or (b.get("symbol") or "").strip().lower() != sym:
+            continue
+        mc = p.get("marketCap") or p.get("fdv") or 0
+        if (p.get("pairCreatedAt") or 9e15) < cree - 3.6e6 and mc >= c["copie_ratio"] * max(t["mc"], 1) and mc >= 100000:
+            return f"copie de {b.get('symbol')} (le vrai, plus ancien, vaut {fmt_usd(mc)})"
+    return None
