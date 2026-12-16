@@ -63,11 +63,10 @@ def send(text, reply_to=None, boutons=None):
 def ligne_securite(sec):
     i = sec["infos"]
     if sec["ok"] is None:
-        return "🛡 <b>Rugcheck indisponible</b> : vérifie toi-même avant d'acheter."
+        return "🛡 Sécurité : <b>non vérifiée</b> (Rugcheck ne répond pas), vérifie toi-même"
     if "top10" not in i:
-        return "🛡 <b>Contrôle de sécurité désactivé</b> : vérifie toi-même avant d'acheter."
-    txt = (f"🛡 Sécurité OK · Top 10 : {i['top10']} % · Créateur : {i['createur']} % · "
-           f"Détenteurs : {i['detenteurs']} · LP verrouillée : {i['lp_verrou']} %")
+        return "🛡 Sécurité : <b>non vérifiée</b> (contrôle coupé), vérifie toi-même"
+    txt = f"🛡 Sécurité ✅ · les 10 plus gros ont {i['top10']:.0f} % · {i['detenteurs']} détenteurs"
     if sec["alertes"]:
         txt += "\n⚠️ " + html.escape(" · ".join(sec["alertes"]))
     return txt
@@ -101,27 +100,35 @@ LEGENDE = ("🟡 tôt · 🟢 lancé · 🔵 réveil · 🟣 guetteur (test) · 
 def rond(tag):
     return COULEURS.get(tag, ("⚪", tag, ""))[0]
 
+def xx(v):
+    """x2.05 -> « ×2,05 » (format francais, lisible sur telephone)."""
+    return "×" + (f"{v:.0f}" if v >= 10 or v == int(v) else f"{v:.2f}".replace(".", ","))
+
+def duree(h):
+    return f"{h * 60:.0f} min" if h < 1 else f"{h:.0f} h" if h < 48 else f"{h / 24:.0f} jours"
+
+def pc(v):
+    return "?" if v is None else f"{'+' if v >= 0 else '−'}{abs(v):.0f} %"
+
 def fmt(t, sec):
+    """Message d'alerte : l'essentiel en haut, une info par ligne."""
     e = html.escape
-    age = f"{t['age_h']:.1f} h" if t["age_h"] < 48 else f"{t['age_h'] / 24:.0f} jours"
     c, nom, quoi = COULEURS.get(t["tag"], ("⚪", t["tag"], ""))
-    titre = f"{c}{c}{c} <b>{nom}</b> — {quoi}"
-    reveil = ""
+    o = [f"{c}{c}{c} <b>{nom}</b> — {quoi}", f"💎 <b>{e(t['symbol'])}</b>", ""]
+    o.append(f"💰 Vaut <b>{scanner.fmt_usd(t['mc'])}</b> · créé il y a {duree(t['age_h'])}")
+    o.append(f"📈 Prix : <b>{pc(t['h1p'])}</b> sur 1 h · {pc(t['h24p'])} sur 24 h")
     if t["tag"] == "REVEIL" and t.get("vol"):
-        reveil = (f"Volume de la dernière heure : ${t.get('vh1', 0):,.0f}, soit x{t.get('vh1', 0) / (t['vol'] / 24):.0f} "
-                  "une heure normale\n")
-    mode = (f"🔥 Mode du moment : « {e(t['mode']['mot'])} » ({t['mode']['nouveaux']} nouveaux tokens sur ce thème en 24 h)\n"
-            if t.get("mode") else "")
-    return (f"{titre}\n<b>{e(t['symbol'])}</b>\n"
-            f"Âge {age} · MC ${t['mc']:,.0f} · Liq ${t['liq']:,.0f}\n" + reveil + mode +
-            f"Achats/ventes 24 h : {t['b']}/{t['s']} · 1 h : {t['h1p']}% · 24 h : {t['h24p']}%\n"
-            f"Réseaux : {e(', '.join(t['socials']) + (', site' if t['site'] else ''))}\n"
-            f"{ligne_securite(sec)}\n"
-            + (f"👥 Engouement : +{t['det_rythme']:.0f} détenteurs/h ({e(t['det_expl'])})\n" if t.get("det_rythme") is not None else "") +
-            f"📈 <a href=\"{e(t['url'])}\">DexScreener</a> · 🛡 <a href=\"https://rugcheck.xyz/tokens/{e(t['addr'])}\">Rugcheck</a>"
-            f" · 🫧 <a href=\"https://app.bubblemaps.io/sol/token/{e(t['addr'])}\">Bubblemaps</a>\n"
-            f"<code>{e(t['addr'])}</code>\n"
-            f"<i>Pas une garantie : vérifie Bubblemaps, petite mise, récupère ta mise à x2.</i>")
+        o.append(f"🔊 Volume de la dernière heure : {xx(t.get('vh1', 0) / (t['vol'] / 24))} une heure normale")
+    if t.get("det_rythme") is not None:
+        o.append(f"👥 <b>+{t['det_rythme']:.0f}</b> nouveaux détenteurs par heure")
+    if t.get("mode"):
+        o.append(f"🔥 Thème à la mode : « {e(t['mode']['mot'])} »")
+    o.append(ligne_securite(sec))
+    o += ["", f"📊 <a href=\"{e(t['url'])}\">DexScreener</a> · 🛡 <a href=\"https://rugcheck.xyz/tokens/{e(t['addr'])}\">Rugcheck</a>"
+              f" · 🫧 <a href=\"https://app.bubblemaps.io/sol/token/{e(t['addr'])}\">Bubblemaps</a>",
+          f"<code>{e(t['addr'])}</code>",
+          "<i>👉 Petite mise seulement. Revends la moitié à ×2 pour récupérer ta mise.</i>"]
+    return "\n".join(o)
 
 def marches(addrs):
     """Prix USD et liquidite actuels de chaque token (paire la plus liquide). Absent = plus aucun marche."""
@@ -141,26 +148,27 @@ def prix_actuels(addrs):
     return {a: m.get(a, (0.0, 0))[0] for a in addrs}
 
 def fmt_sortie(j, genre, v, liq, cfg):
+    """Message de suivi : quoi, combien, et quoi faire."""
     e = html.escape
-    nom = f"<b>{e(j['symbol'])}</b>"
-    if genre == "rug":
-        t = (f"🟥 <b>RUG PROBABLE — {e(j['symbol'])}</b>\nLa liquidité est passée de ${j['liq0']:,.0f} à ${liq:,.0f} "
-             f"(−{100 * (1 - liq / j['liq0']):.0f} %). Le créateur retire sans doute l'argent.\n"
-             "👉 Si tu en as encore : vends tout de suite si c'est encore possible.")
-    elif genre == "chute":
-        t = (f"🟥 <b>CHUTE — {e(j['symbol'])}</b> : x{v:.2f} depuis l'alerte (−{100 * (1 - v):.0f} %).\n"
-             "👉 Décide maintenant : couper la perte, ou garder une petite mise en sachant qu'elle peut aller à zéro.")
-    elif genre == "retombe":
-        t = (f"🟧 <b>ÇA RETOMBE — {e(j['symbol'])}</b> : il était monté à x{j['pmax'] / j['p0']:.1f}, "
-             f"il est revenu à x{v:.2f}.\n👉 Si tu n'as pas encore encaissé, c'est le moment de sécuriser le reste.")
-    else:
-        t = (f"🟩 <b>x{genre:g} ATTEINT — {e(j['symbol'])}</b> : x{v:.2f} depuis l'alerte.\n"
-             + ("👉 Récupère ta mise (vends au moins la moitié) : le reste est du bonus."
-                if genre == cfg["sortie_x"] else "👉 Sécurise encore une partie des gains."))
+    nom = e(j["symbol"])
     m = int((time.time() - j["t0"]) / 60)
     depuis = f"{m} min" if m < 60 else f"{m // 60} h {m % 60:02d}" if m < 48 * 60 else f"{m // 1440} jours"
-    return (t + f"\n<i>Alerte de départ il y a {depuis} · </i>"
-            f"<a href=\"{e(j.get('url') or '')}\">DexScreener</a>")
+    top = j.get("pmax", j["p0"]) / j["p0"] if j.get("p0") else 0
+    if genre == "rug":
+        o = [f"🟥🟥 <b>RUG — {nom}</b>", "L'argent du token a été retiré "
+             f"(liquidité −{100 * (1 - liq / j['liq0']):.0f} %).", "👉 <b>Vends tout de suite</b> si c'est encore possible."]
+    elif genre == "chute":
+        o = [f"🟥🟥 <b>CHUTE — {nom}</b>", f"Il vaut <b>{xx(v)}</b> le prix de l'alerte (−{100 * (1 - v):.0f} %).",
+             "👉 Coupe la perte, ou garde une toute petite mise en sachant qu'elle peut aller à zéro."]
+    elif genre == "retombe":
+        o = [f"🟧🟧 <b>ÇA RETOMBE — {nom}</b>", f"Il était monté à {xx(top)}, il est revenu à <b>{xx(v)}</b>.",
+             "👉 Si tu n'as pas encore encaissé, sécurise le reste maintenant."]
+    else:
+        o = [f"🟩🟩 <b>{xx(float(genre))} ATTEINT — {nom}</b>", f"Il vaut <b>{xx(v)}</b> le prix de l'alerte. 🎉",
+             "👉 Vends la moitié : ta mise est récupérée, le reste est du bonus." if genre == cfg["sortie_x"]
+             else "👉 Sécurise encore une partie des gains."]
+    o.append(f"<i>Alerte il y a {depuis}</i> · <a href=\"{e(j.get('url') or '')}\">DexScreener</a>")
+    return "\n".join(o)
 
 def sorties(journal, now, cfg, res):
     """Messages de sortie : chaque type une seule fois par alerte, pour les tokens publies."""
@@ -238,7 +246,7 @@ def texte_tableau(journal, now, cfg):
     e = html.escape
     lignes = en_cours(journal, now, cfg)
     heure = datetime.now(PARIS).strftime("%d/%m %H:%M")
-    o = ["📌 <b>PÉPITES EN COURS</b>", f"<i>Mis à jour le {heure} · résultat depuis l'alerte</i>", ""]
+    o = ["📌 <b>PÉPITES EN COURS</b>", f"<i>{heure} · ×1 = prix de l'alerte</i>", ""]
     if not lignes:
         o.append("Aucune pépite en cours pour l'instant. Le robot ajoute ici chaque token qu'il publie.")
     for i, (v, j) in enumerate(lignes[:25]):
@@ -248,10 +256,9 @@ def texte_tableau(journal, now, cfg):
         m = int((now - j["t0"]) / 60)
         age = f"{m} min" if m < 60 else f"{m // 60} h" if m < 48 * 60 else f"{m // 1440} j"
         top = j.get("pmax", j["p0"]) / j["p0"]
-        o.append(f"{rond(j.get('tag'))} {rang} <a href=\"{e(j.get('url') or '')}\">{e(j['symbol'])}</a> {icone} <b>x{v:.2f}</b>"
-                 f" · MC {scanner.fmt_usd(mc)} · {age}" + (f" · max x{top:.1f}" if top >= 1.5 else ""))
-    o += ["", f"<i>Retirés du tableau : chute de {cfg['sortie_chute']:g} %, rug, ou après {cfg['sortie_jours']:g} jours. "
-              "Pas une garantie : petite mise, récupère ta mise à x2.</i>", "", LEGENDE]
+        o.append(f"{rond(j.get('tag'))} <a href=\"{e(j.get('url') or '')}\">{e(j['symbol'])}</a> {icone} <b>{xx(v)}</b>"
+                 f" · {age}" + (f" · max {xx(top)}" if top >= 1.5 else ""))
+    o += ["", f"<i>Un token sort de la liste s'il perd {cfg['sortie_chute']:g} %, en cas de rug, ou après {cfg['sortie_jours']:g} jours.</i>", "", LEGENDE]
     return "\n".join(o)
 
 def erreur_tg(e):

@@ -366,18 +366,23 @@ def analyser(addr, sec=None, det_rythme=None, jeton=None):
             "forts": forts, "faibles": faibles, "sections": sections, "limites": limites}
 
 def telegram(a):
+    """Resume court en haut ; le detail est replie (« voir plus » dans Telegram)."""
     e = lambda v: html.escape(str(v), quote=False)
-    o = [f"🔬 <b>ANALYSE COMPLÈTE — {e(a['symbol'])}</b>",
-         f"Note : <b>{a['note']}/10</b> — {e(a['verdict'])}"]
-    if a["forts"]:
-        o.append("\n✅ <b>Points forts</b>\n" + "\n".join("• " + e(x) for x in a["forts"]))
-    if a["faibles"]:
-        o.append("\n❌ <b>Points faibles</b>\n" + "\n".join("• " + e(x) for x in a["faibles"]))
+    n = a["note"]
+    pastille = "🟩" if n >= 7 else "🟧" if n >= 4 else "🟥"
+    haut = [f"🔬 <b>ANALYSE — {e(a['symbol'])}</b>", f"{pastille} Note <b>{n}/10</b> — {e(a['verdict'])}"]
+    haut += ["✅ " + e(x) for x in a["forts"][:3]] + ["❌ " + e(x) for x in a["faibles"][:3]]
+    bas = []
+    if len(a["forts"]) > 3 or len(a["faibles"]) > 3:
+        bas += ["✅ " + e(x) for x in a["forts"][3:]] + ["❌ " + e(x) for x in a["faibles"][3:]]
     for titre, lignes in a["sections"]:
-        o.append(f"\n<b>{e(titre)}</b>\n" + "\n".join(e(x) for x in lignes))
-    o.append("\n<i>Source des liens : déclarés par le créateur sur DexScreener, non vérifiés par eux. "
-             "Non lu : " + e(" ; ".join(a["limites"])) + ". Ce n'est pas un conseil d'achat.</i>")
-    return "\n".join(o)[:4000]
+        bas.append(f"\n<b>{e(titre)}</b>\n" + "\n".join(e(x) for x in lignes))
+    bas.append("\n<i>Liens déclarés par le créateur, non vérifiés. Non lu : " + e(" ; ".join(a["limites"]))
+               + ". Pas un conseil d'achat.</i>")
+    txt = "<blockquote>" + "\n".join(haut) + "</blockquote><blockquote expandable>📖 <b>Détail</b>\n" + "\n".join(bas) + "</blockquote>"
+    if len(txt) > 4000:
+        txt = txt[:3970].rsplit("\n", 1)[0] + "\n…</blockquote>"
+    return txt
 
 if __name__ == "__main__":
     import os

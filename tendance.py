@@ -102,14 +102,13 @@ def annoncer(v):
     e = html.escape
     f = lambda x: f"{x:.6g}"
     try:
-        bot.send(f"🟤🟤🟤 <b>TENDANCE (test)</b> — vieux token qui monte depuis plusieurs jours\n<b>{e(v['symbol'] or '?')}</b>\n"
-                 f"Âge {v['age_j']:.0f} jours · MC {scanner.fmt_usd(v['mc'])} · Liq {scanner.fmt_usd(v['liq'])}\n"
-                 f"Volume des 3 derniers jours : {scanner.fmt_usd(v['v3'])} par jour, soit x{v['x_vol']:g} son habitude\n"
-                 f"Prix : +{v['hausse']} % depuis son creux des 10 derniers jours\n"
-                 f"5 derniers jours → maintenant : {' → '.join(f(x) for x in v['closes'])} $\n"
-                 f"📈 <a href=\"{e(v['url'] or '')}\">DexScreener</a> · 🛡 <a href=\"https://rugcheck.xyz/tokens/{e(v['addr'])}\">Rugcheck</a>\n"
+        bot.send(f"🟤🟤🟤 <b>TENDANCE</b> (test) — monte doucement depuis plusieurs jours\n💎 <b>{e(v['symbol'] or '?')}</b>\n\n"
+                 f"📈 Prix <b>+{v['hausse']:.0f} %</b> depuis son point bas des 10 derniers jours\n"
+                 f"🔊 Volume <b>{bot.xx(v['x_vol'])}</b> son habitude ces 3 derniers jours\n"
+                 f"💰 Vaut <b>{scanner.fmt_usd(v['mc'])}</b> · existe depuis {v['age_j']:.0f} jours\n\n"
+                 f"📊 <a href=\"{e(v['url'] or '')}\">DexScreener</a> · 🛡 <a href=\"https://rugcheck.xyz/tokens/{e(v['addr'])}\">Rugcheck</a>\n"
                  f"<code>{e(v['addr'])}</code>\n"
-                 "<i>Test : pas encore une vraie alerte (sécurité non vérifiée). On mesure s'il continue de monter.</i>")
+                 "<i>Test : sécurité pas vérifiée. On regarde s'il continue de monter.</i>")
     except Exception as ex:
         print(f"telegram : {type(ex).__name__}")
 

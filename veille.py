@@ -227,15 +227,15 @@ def annoncer(v):
         return
     e = html.escape
     normal = (v.get("v24") or 0) / 288
-    fois = f", x{v['v5'] / normal:.0f} la normale" if normal and v.get("v5") else ""
+    fois = f" (volume ×{v['v5'] / normal:.0f} la normale)" if normal and v.get("v5") else ""
     try:
-        bot.send(f"🟣🟣🟣 <b>GUETTEUR (test)</b> — vieux token qui part maintenant\n<b>{e(v['symbol'] or '?')}</b>\n"
-                 f"Âge {v['age_j']:g} jours · MC {scanner.fmt_usd(v['mc'])} · Liq {scanner.fmt_usd(v['liq'])}\n"
-                 f"Dernières 5 min : prix +{v['h5'] or 0:g} %, volume {scanner.fmt_usd(v['v5'] or 0)}{fois}\n"
-                 f"Dernière heure : prix {v['h1'] if v['h1'] is not None else '?'} %\n"
-                 f"📈 <a href=\"{e(v['url'] or '')}\">DexScreener</a> · 🛡 <a href=\"https://rugcheck.xyz/tokens/{e(v['addr'])}\">Rugcheck</a>\n"
+        bot.send(f"🟣🟣🟣 <b>GUETTEUR</b> (test) — vieux token qui part maintenant\n💎 <b>{e(v['symbol'] or '?')}</b>\n\n"
+                 f"⚡ Prix <b>+{v['h5'] or 0:.0f} %</b> en 5 minutes{fois}\n"
+                 f"📈 Sur 1 h : {bot.pc(v['h1'])}\n"
+                 f"💰 Vaut <b>{scanner.fmt_usd(v['mc'])}</b> · existe depuis {v['age_j']:.0f} jours\n\n"
+                 f"📊 <a href=\"{e(v['url'] or '')}\">DexScreener</a> · 🛡 <a href=\"https://rugcheck.xyz/tokens/{e(v['addr'])}\">Rugcheck</a>\n"
                  f"<code>{e(v['addr'])}</code>\n"
-                 "<i>Test : pas encore une vraie alerte (sécurité non vérifiée). On mesure s'il part vraiment.</i>")
+                 "<i>Test : sécurité pas vérifiée. On regarde s'il continue de monter.</i>")
     except Exception as ex:
         print(f"telegram : {type(ex).__name__}")
 
