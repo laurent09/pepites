@@ -22,12 +22,12 @@ SCHEMA = {
     "tot_hausse_1h":      (True, None, None, "Exiger un prix en hausse sur 1 h", "Tokens tôt"),
     "tot_x_et_tg":        (True, None, None, "Exiger un compte X + un Telegram ou un site", "Tokens tôt"),
     "lance_actif":        (True, None, None, "Alertes « lancé » (déjà gros)", "Tokens lancés"),
-    "lance_age_max_h":    (24, 1, 168, "Âge maximum (heures)", "Tokens lancés"),
-    "lance_mc_min":       (300000, 10000, 1e9, "Market cap minimum ($)", "Tokens lancés"),
+    "lance_age_max_h":    (168, 1, 720, "Âge maximum (heures) — 168 h = 7 jours", "Tokens lancés"),
+    "lance_mc_min":       (200000, 10000, 1e9, "Market cap minimum ($)", "Tokens lancés"),
     "lance_mc_max":       (5000000, 100000, 1e10, "Market cap maximum ($)", "Tokens lancés"),
     "lance_liq_min":      (30000, 0, 1e8, "Liquidité minimum ($)", "Tokens lancés"),
-    "lance_vol_min":      (200000, 0, 1e10, "Volume 24 h minimum ($)", "Tokens lancés"),
-    "lance_tx_min":       (2000, 0, 1e7, "Transactions minimum sur 24 h", "Tokens lancés"),
+    "lance_vol_min":      (130000, 0, 1e10, "Volume 24 h minimum ($)", "Tokens lancés"),
+    "lance_tx_min":       (1300, 0, 1e7, "Transactions minimum sur 24 h", "Tokens lancés"),
     "lance_hausse_1h":    (True, None, None, "Exiger un prix en hausse sur 1 h", "Tokens lancés"),
     "reveil_actif":       (True, None, None, "Alertes « réveil » (vieux token qui repart d'un coup)", "Réveil (vieux tokens)"),
     "reveil_age_min_j":   (7, 1, 3650, "Âge minimum (jours)", "Réveil (vieux tokens)"),
@@ -115,6 +115,16 @@ def lire():
                 os.replace(FICHIER + ".tmp", FICHIER)
             except OSError:
                 pass
+        if not brut.get("_lance200k"):   # une seule fois : le patron veut des « lance » plus tot (16/12)
+            NOUV = {"lance_mc_min": 200000, "lance_vol_min": 130000, "lance_tx_min": 1300, "lance_age_max_h": 168}
+            cfg.update(NOUV)
+            try:
+                brut.update(NOUV, _mc5m=True, _lance200k=True)
+                with open(FICHIER + ".tmp", "w") as f:
+                    json.dump(brut, f, ensure_ascii=False, indent=1)
+                os.replace(FICHIER + ".tmp", FICHIER)
+            except OSError:
+                pass
     except (FileNotFoundError, ValueError):
         pass
     return cfg
@@ -149,5 +159,5 @@ def valider(donnees):
 
 def enregistrer(cfg):
     with open(FICHIER + ".tmp", "w") as f:
-        json.dump(dict(cfg, _mc5m=True), f, indent=1)
+        json.dump(dict(cfg, _mc5m=True, _lance200k=True), f, indent=1)
     os.replace(FICHIER + ".tmp", FICHIER)
