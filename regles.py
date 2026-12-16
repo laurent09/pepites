@@ -23,6 +23,16 @@ def sections(c=None):
     if not c["actif"]:
         out.append(("⏸ Robot en pause", ["Le robot ne publie plus rien tant qu'il n'est pas remis en marche dans les réglages."]))
 
+    out.append(("🎨 Code couleur des messages", [
+        "🟡🟡🟡 TÔT : nouveau token qui démarre (moins de 6 h, moins de 100 k$)",
+        "🟢🟢🟢 LANCÉ : token jeune qui décolle déjà",
+        "🔵🔵🔵 RÉVEIL : vieux token qui repart d'un coup",
+        "🟣🟣🟣 GUETTEUR (test) : vieux token qui part dans les 5 dernières minutes",
+        "🟤🟤🟤 TENDANCE (test) : vieux token qui monte depuis plusieurs jours",
+        "Suivi des alertes : 🟩 gain (x2, x5…) · 🟧 ça retombe · 🟥 chute ou rug",
+        "🛒 robot d'achat : achat ou vente (🧪 = simulation)",
+    ]))
+
     out.append(("1. Quels tokens sont examinés", [
         "Toutes les 5 minutes, le robot prend les tokens Solana qui viennent de payer DexScreener "
         "(une fiche ou une mise en avant) : en général 30 à 40 tokens.",
@@ -43,7 +53,7 @@ def sections(c=None):
         tot.append("un compte X + un Telegram ou un site" if c["tot_x_et_tg"] else "au moins un réseau social")
     else:
         tot = ["catégorie désactivée"]
-    out.append(("2a. Catégorie « tôt » (les petits)", tot))
+    out.append(("2a. 🟡 Catégorie « tôt » (les petits)", tot))
 
     if c["lance_actif"]:
         lan = [
@@ -58,7 +68,7 @@ def sections(c=None):
             lan.append("prix en hausse sur 1 h")
     else:
         lan = ["catégorie désactivée"]
-    out.append(("2b. Catégorie « lancé » (ceux qui décollent déjà)", lan))
+    out.append(("2b. 🟢 Catégorie « lancé » (ceux qui décollent déjà)", lan))
 
     if c["reveil_actif"]:
         rev = [
@@ -73,7 +83,7 @@ def sections(c=None):
         ]
     else:
         rev = ["catégorie désactivée"]
-    out.append(("2b bis. Catégorie « réveil » (vieux token qui repart d'un coup)", rev))
+    out.append(("2b bis. 🔵 Catégorie « réveil » (vieux token qui repart d'un coup)", rev))
 
     if c.get("achat_actif"):
         cats = [n for k, n in (("achat_lance", "lancé"), ("achat_reveil", "réveil"), ("achat_tot", "tôt")) if c.get(k)]
@@ -89,11 +99,21 @@ def sections(c=None):
         ]))
 
     if c.get("veille_actif"):
-        out.append(("2b ter. Guetteur de réveils rapides (observation, ne publie rien)", [
+        out.append(("2b ter. 🟣 Guetteur de réveils rapides (test)", [
             "Toutes les minutes, un guetteur regarde les tokens qui bougent sur les 5 dernières minutes.",
             f"Il note un vieux token (au moins {c['reveil_age_min_j']:g} jours) qui monte d'au moins {c['veille_hausse_5m']:g} % en 5 min, "
             f"avec au moins {usd(c['veille_vol5m_min'])} de volume sur 5 min, x{c['veille_pic']:g} une période normale, et plus d'achats que de ventes.",
-            "Il ne publie rien : il sert à mesurer combien de minutes on gagnerait sur le robot, et si ces repérages montent vraiment ensuite.",
+            "Ses repérages sont publiés en violet, marqués « test » : on mesure combien de minutes on gagne sur le robot, et si ces tokens montent vraiment ensuite.",
+        ]))
+
+    if c.get("tendance_actif"):
+        out.append(("2b quater. 🟤 Guetteur longue durée « tendance » (test)", [
+            "Toutes les heures, il regarde le graphique jour par jour des vieux tokens en vue (ce qu'on voit en « dézoomant »).",
+            f"Il note un vieux token dont le volume des 3 derniers jours fait au moins x{c['tendance_vol_x']:g} son habitude "
+            f"(et au moins {usd(c['tendance_vol_min'])} par jour), en hausse d'au moins {c['tendance_hausse']:g} % depuis son creux "
+            "des 10 derniers jours, avec au moins 2 jours de hausse sur les 3 derniers.",
+            "Exemple : AgenC aurait été repéré le 13/12, avant de faire x5.",
+            "Test : sécurité non vérifiée, on mesure si ces repérages continuent de monter.",
         ]))
 
     out.append(("2c. Pour toutes les catégories (anti-manipulation)", [

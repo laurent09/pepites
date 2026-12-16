@@ -91,17 +91,28 @@ def demande_achat(t, now):
     except OSError as e:
         print(f"demande d'achat {t['symbol']} : {e}")
 
+# Code couleur : un rond par categorie (nouvelles alertes), un carre pour le suivi
+COULEURS = {"TOT (<100k)": ("🟡", "TÔT", "nouveau token qui démarre"),
+            "LANCE": ("🟢", "LANCÉ", "token jeune qui décolle déjà"),
+            "REVEIL": ("🔵", "RÉVEIL", "vieux token qui repart d'un coup")}
+LEGENDE = ("🟡 tôt · 🟢 lancé · 🔵 réveil · 🟣 guetteur (test) · 🟤 tendance (test)\n"
+           "🟩 gain · 🟧 ça retombe · 🟥 chute/rug · 🛒 robot d'achat")
+
+def rond(tag):
+    return COULEURS.get(tag, ("⚪", tag, ""))[0]
+
 def fmt(t, sec):
     e = html.escape
     age = f"{t['age_h']:.1f} h" if t["age_h"] < 48 else f"{t['age_h'] / 24:.0f} jours"
-    titre = ("⏰ <b>RÉVEIL</b> — vieux token qui repart d'un coup" if t["tag"] == "REVEIL" else "🚨 <b>ALERTE PÉPITE</b>")
+    c, nom, quoi = COULEURS.get(t["tag"], ("⚪", t["tag"], ""))
+    titre = f"{c}{c}{c} <b>{nom}</b> — {quoi}"
     reveil = ""
     if t["tag"] == "REVEIL" and t.get("vol"):
         reveil = (f"Volume de la dernière heure : ${t.get('vh1', 0):,.0f}, soit x{t.get('vh1', 0) / (t['vol'] / 24):.0f} "
                   "une heure normale\n")
     mode = (f"🔥 Mode du moment : « {e(t['mode']['mot'])} » ({t['mode']['nouveaux']} nouveaux tokens sur ce thème en 24 h)\n"
             if t.get("mode") else "")
-    return (f"{titre} — <b>{e(t['symbol'])}</b> [{e(t['tag'])}]\n"
+    return (f"{titre}\n<b>{e(t['symbol'])}</b>\n"
             f"Âge {age} · MC ${t['mc']:,.0f} · Liq ${t['liq']:,.0f}\n" + reveil + mode +
             f"Achats/ventes 24 h : {t['b']}/{t['s']} · 1 h : {t['h1p']}% · 24 h : {t['h24p']}%\n"
             f"Réseaux : {e(', '.join(t['socials']) + (', site' if t['site'] else ''))}\n"
@@ -133,17 +144,17 @@ def fmt_sortie(j, genre, v, liq, cfg):
     e = html.escape
     nom = f"<b>{e(j['symbol'])}</b>"
     if genre == "rug":
-        t = (f"🚨 <b>RUG PROBABLE — {e(j['symbol'])}</b>\nLa liquidité est passée de ${j['liq0']:,.0f} à ${liq:,.0f} "
+        t = (f"🟥 <b>RUG PROBABLE — {e(j['symbol'])}</b>\nLa liquidité est passée de ${j['liq0']:,.0f} à ${liq:,.0f} "
              f"(−{100 * (1 - liq / j['liq0']):.0f} %). Le créateur retire sans doute l'argent.\n"
              "👉 Si tu en as encore : vends tout de suite si c'est encore possible.")
     elif genre == "chute":
-        t = (f"📉 <b>CHUTE — {e(j['symbol'])}</b> : x{v:.2f} depuis l'alerte (−{100 * (1 - v):.0f} %).\n"
+        t = (f"🟥 <b>CHUTE — {e(j['symbol'])}</b> : x{v:.2f} depuis l'alerte (−{100 * (1 - v):.0f} %).\n"
              "👉 Décide maintenant : couper la perte, ou garder une petite mise en sachant qu'elle peut aller à zéro.")
     elif genre == "retombe":
-        t = (f"⚠️ <b>ÇA RETOMBE — {e(j['symbol'])}</b> : il était monté à x{j['pmax'] / j['p0']:.1f}, "
+        t = (f"🟧 <b>ÇA RETOMBE — {e(j['symbol'])}</b> : il était monté à x{j['pmax'] / j['p0']:.1f}, "
              f"il est revenu à x{v:.2f}.\n👉 Si tu n'as pas encore encaissé, c'est le moment de sécuriser le reste.")
     else:
-        t = (f"💰 <b>x{genre:g} ATTEINT — {e(j['symbol'])}</b> : x{v:.2f} depuis l'alerte.\n"
+        t = (f"🟩 <b>x{genre:g} ATTEINT — {e(j['symbol'])}</b> : x{v:.2f} depuis l'alerte.\n"
              + ("👉 Récupère ta mise (vends au moins la moitié) : le reste est du bonus."
                 if genre == cfg["sortie_x"] else "👉 Sécurise encore une partie des gains."))
     m = int((time.time() - j["t0"]) / 60)
@@ -237,10 +248,10 @@ def texte_tableau(journal, now, cfg):
         m = int((now - j["t0"]) / 60)
         age = f"{m} min" if m < 60 else f"{m // 60} h" if m < 48 * 60 else f"{m // 1440} j"
         top = j.get("pmax", j["p0"]) / j["p0"]
-        o.append(f"{rang} <a href=\"{e(j.get('url') or '')}\">{e(j['symbol'])}</a> {icone} <b>x{v:.2f}</b>"
+        o.append(f"{rond(j.get('tag'))} {rang} <a href=\"{e(j.get('url') or '')}\">{e(j['symbol'])}</a> {icone} <b>x{v:.2f}</b>"
                  f" · MC {scanner.fmt_usd(mc)} · {age}" + (f" · max x{top:.1f}" if top >= 1.5 else ""))
     o += ["", f"<i>Retirés du tableau : chute de {cfg['sortie_chute']:g} %, rug, ou après {cfg['sortie_jours']:g} jours. "
-              "Pas une garantie : petite mise, récupère ta mise à x2.</i>"]
+              "Pas une garantie : petite mise, récupère ta mise à x2.</i>", "", LEGENDE]
     return "\n".join(o)
 
 def erreur_tg(e):
@@ -339,7 +350,7 @@ def bilan(journal, depuis):
                    f"{10 * len(pub)} € misés → {10 * sum(strat):.0f} €")
         meilleur = max(pub, key=lambda j: x(j, "pmax"))
         out.append(f"• Meilleure : {e(meilleur['symbol'])} (plus haut x{x(meilleur, 'pmax'):.1f})")
-        out.append("\n" + "\n".join(f"{e(j['symbol'])} [{e(j['tag'])}] : 1 h {fx(j,'p1h')} · 6 h {fx(j,'p6h')} · "
+        out.append("\n" + "\n".join(f"{rond(j['tag'])} {e(j['symbol'])} : 1 h {fx(j,'p1h')} · 6 h {fx(j,'p6h')} · "
                                     f"24 h {fx(j,'p24h')} · max {fx(j,'pmax')}" for j in pub[:15]))
     if blo:
         x24b = [x(j, "p24h") for j in blo]

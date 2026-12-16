@@ -126,6 +126,7 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 User=$APP
+EnvironmentFile=/etc/$APP.env
 Environment=PEPITES_DIR=/var/lib/$APP
 WorkingDirectory=/opt/$APP
 ExecStart=/usr/bin/python3 /opt/$APP/veille.py
@@ -185,6 +186,41 @@ EOF
 systemctl daemon-reload
 systemctl enable $APP-achat.service >/dev/null 2>&1
 systemctl restart $APP-achat.service
+
+# ---------- Guetteur longue duree « tendance » (test, toutes les heures) ----------
+cat > /etc/systemd/system/$APP-tendance.service <<EOF
+[Unit]
+Description=Guetteur longue duree des pepites (tendance sur plusieurs jours, test)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=$APP
+EnvironmentFile=/etc/$APP.env
+Environment=PEPITES_DIR=/var/lib/$APP
+WorkingDirectory=/opt/$APP
+ExecStart=/usr/bin/python3 /opt/$APP/tendance.py
+TimeoutStartSec=900
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/$APP
+ProtectHome=true
+PrivateTmp=true
+EOF
+cat > /etc/systemd/system/$APP-tendance.timer <<EOF
+[Unit]
+Description=Guetteur longue duree des pepites toutes les heures
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=1h
+
+[Install]
+WantedBy=timers.target
+EOF
+systemctl daemon-reload
+systemctl enable --now $APP-tendance.timer >/dev/null 2>&1 || true
 
 # ---------- Commandes Telegram (/analyse, /regles, /etat, /bilan, /aide) ----------
 cat > /etc/systemd/system/$APP-tg.service <<EOF

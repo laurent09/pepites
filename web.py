@@ -150,6 +150,7 @@ class H(BaseHTTPRequestHandler):
                                       "passages": lire("passages.json", [])[-300:][::-1],
                                       "stats": stats(journal), "bilan": bot.bilan(journal, 0),
                                       "veille": lire("veille.json", {}),
+                                      "tendance": lire("tendance.json", {}).get("vus", []),
                                       "entrainement": entrainement.resultats(journal),
                                       "variantes": entrainement.variantes(journal),
                                       "achat": {"etat": lire("achats/etat.json", None), "positions": lire("achats/positions.json", [])}})

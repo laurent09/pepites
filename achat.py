@@ -218,7 +218,7 @@ def acheter(dem, cfg, cle, adresse, positions, etat, prix):
                       "px0": m[0], "liq0": m[1], "pmax": m[0], "paliers": [], "ventes": [],
                       "sol_recu": 0.0, "ouverte": True, "sig": sig})
     lien = f"\n<a href=\"https://solscan.io/tx/{sig}\">Voir la transaction</a>" if sig else ""
-    return (f"{'🟢' if reel else '🧪'} <b>ACHAT{'' if reel else ' (simulation)'} — {nom}</b>\n"
+    return (f"🛒 <b>ACHAT{'' if reel else ' (simulation 🧪)'} — {nom}</b>\n"
             f"{sol(mise)} → au prix de ${m[0]:.8g} · alerte {dem.get('tag')}\n"
             f"Revente auto : moitié à x{cfg['sortie_x']:g}, tout à −{cfg['sortie_chute']:g} % ou au rug.{lien}")
 
@@ -244,8 +244,8 @@ def vendre(p, part, raison, cfg, cle, adresse, x):
     fin = (f"\nPosition fermée : {sol(p['mise'])} misés → {sol(p['sol_recu'])} "
            f"({'+' if bilan >= 0 else '−'}{sol(abs(bilan))})") if not p["ouverte"] else ""
     lien = f"\n<a href=\"https://solscan.io/tx/{sig}\">Voir la transaction</a>" if sig else ""
-    icone = "💰" if x >= 1 else "🔴"
-    return (f"{icone} <b>VENTE{'' if p['reel'] else ' (simulation)'} — {p['symbol']}</b> : "
+    icone = "🟩" if x >= 1 else "🟥"
+    return (f"🛒{icone} <b>VENTE{'' if p['reel'] else ' (simulation 🧪)'} — {p['symbol']}</b> : "
             f"{'tout' if part >= 1 else f'{part * 100:.0f} %'} à x{x:.2f} ({raison}) → {sol(recu)}{fin}{lien}")
 
 def surveiller(positions, prix, cfg, cle, adresse):

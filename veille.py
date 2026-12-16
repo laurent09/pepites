@@ -116,6 +116,7 @@ def passage(essai=False):
         v = {"addr": a, "symbol": p["baseToken"].get("symbol"), "t": now, "p": float(p.get("priceUsd") or 0),
              "mc": p.get("marketCap") or p.get("fdv") or 0, "liq": (p.get("liquidity") or {}).get("usd") or 0,
              "v5": vol.get("m5"), "h5": pc.get("m5"), "h1": pc.get("h1"), "url": p.get("url"),
+             "v24": vol.get("h24"),
              "age_j": round((now * 1000 - (p.get("pairCreatedAt") or now * 1000)) / 86400000, 1),
              "en_tendance": a in tendance, "pmax": float(p.get("priceUsd") or 0), "suivi": {}}
         nouveaux.append(v)
@@ -149,6 +150,28 @@ def passage(essai=False):
     ecrire(d)
     for v in nouveaux:
         print(f"REVEIL RAPIDE (observation) {v['symbol']} +{v['h5']} % en 5 min, volume 5 min {v['v5']} $")
+        if c.get("veille_telegram"):
+            annoncer(v)
+
+def annoncer(v):
+    """Message Telegram du guetteur (violet), clairement marque comme un test."""
+    import html
+    import bot
+    if not (bot.TOKEN and bot.CHAT):
+        return
+    e = html.escape
+    normal = (v.get("v24") or 0) / 288
+    fois = f", x{v['v5'] / normal:.0f} la normale" if normal and v.get("v5") else ""
+    try:
+        bot.send(f"🟣🟣🟣 <b>GUETTEUR (test)</b> — vieux token qui part maintenant\n<b>{e(v['symbol'] or '?')}</b>\n"
+                 f"Âge {v['age_j']:g} jours · MC {scanner.fmt_usd(v['mc'])} · Liq {scanner.fmt_usd(v['liq'])}\n"
+                 f"Dernières 5 min : prix +{v['h5'] or 0:g} %, volume {scanner.fmt_usd(v['v5'] or 0)}{fois}\n"
+                 f"Dernière heure : prix {v['h1'] if v['h1'] is not None else '?'} %\n"
+                 f"📈 <a href=\"{e(v['url'] or '')}\">DexScreener</a> · 🛡 <a href=\"https://rugcheck.xyz/tokens/{e(v['addr'])}\">Rugcheck</a>\n"
+                 f"<code>{e(v['addr'])}</code>\n"
+                 "<i>Test : pas encore une vraie alerte (sécurité non vérifiée). On mesure s'il part vraiment.</i>")
+    except Exception as ex:
+        print(f"telegram : {type(ex).__name__}")
 
 if __name__ == "__main__":
     passage("--essai" in sys.argv)

@@ -105,7 +105,7 @@ def txt_etat():
                f"{sum(1 for j in journal if not j.get('fini'))} en suivi.")
     for j in sorted(pub, key=lambda j: -j["t0"])[:5]:
         xm = bot.x(j, "pmax")
-        out.append(f"• {e(j['symbol'])} [{e(j['tag'])}] {ilya(j['t0'])} — plus haut "
+        out.append(f"{bot.rond(j['tag'])} {e(j['symbol'])} {ilya(j['t0'])} — plus haut "
                    + (f"x{xm:.2f}" if xm is not None else "…"))
     out.append("\nTableau de bord complet : https://pepite-lolo.duckdns.org")
     return "\n".join(out)
