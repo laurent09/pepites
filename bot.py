@@ -470,6 +470,11 @@ def main():
                                 "alertes": sec["alertes"], "infos": sec["infos"], "det_rythme": t.get("det_rythme"), "analyse": t.get("analyse"), "pmax": t["price"],
                                 "liq0": t["liq"], "msg": t.get("msg"),
                                 "p1h": None, "p6h": None, "p24h": None})
+        try:
+            import precoce
+            precoce.passage(tous, journal, now, cfg, marches)
+        except Exception as e:
+            print(f"precoce : {type(e).__name__} {e}")
         # Derniere analyse complete, pour le tableau de bord
         ecrire(ANALYSE, {"t": now, "tokens": tous})
     journal = [j for j in journal if j["p0"]]   # sans prix de depart, pas de mesure possible

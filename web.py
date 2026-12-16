@@ -208,6 +208,7 @@ class H(BaseHTTPRequestHandler):
                                       "stats": stats(journal), "bilan": bot.bilan(journal, 0),
                                       "veille": lire("veille.json", {}),
                                       "tendance": lire("tendance.json", {}).get("vus", []),
+                                      "precoce": lire("precoce.json", {}).get("vus", []),
                                       "entrainement": entrainement.resultats(journal),
                                       "variantes": entrainement.variantes(journal),
                                       "achat": {"etat": lire("achats/etat.json", None), "positions": lire("achats/positions.json", [])}})
@@ -235,6 +236,7 @@ class H(BaseHTTPRequestHandler):
                 "achat": achat_resume(),
                 "veille": [v for v in lire("veille.json", {}).get("vus", [])][-40:][::-1],
                 "tendance": lire("tendance.json", {}).get("vus", [])[-20:][::-1],
+                "precoce": lire("precoce.json", {}).get("vus", [])[-30:][::-1],
                 "serveur": serveur(),
             })
         if self.path == "/api/utilisateurs":
@@ -515,10 +517,11 @@ function rAccueil(){const p=D.passages[0],r=D.reglages;
  const G=[...D.veille.filter(v=>!(v.p&&(v.pmax||v.p)/v.p>1000)).map(v=>({...v,ic:v.genre==='escalier'?'📶':'🟣'})),...D.tendance.map(v=>({...v,ic:'🟤'}))].sort((a,b)=>b.t-a.t).slice(0,6);
  $('#miniGuet').innerHTML='<h2>👀 Dernières trouvailles des guetteurs</h2>'+(G.length?G.map(ligneG).join(''):'<p class="mut">Rien pour l\'instant.</p>')+'<a href="#" data-aller="guet">Tout voir →</a>';
  $('#bilan').textContent=D.bilan.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#x27;/g,"'").replace(/&amp;/g,'&')}
-function ligneG(v){const now=v.p_actuel||v.p,mx=v.pmax||v.p;if(mx/v.p>1000)return '';return `<div class="li"><div><div class="nom">${v.ic} ${E(v.symbol||'?')}</div><div class="det">${quand(v.t)} · plus haut ${X(mx/v.p)}</div></div><div class="res"><b class="${cx(now/v.p)}">${X(now/v.p)}</b><div class="det">maintenant</div></div></div>`}
+function ligneG(v){const now=v.p_actuel!=null?v.p_actuel:v.p,mx=v.pmax||v.p;if(mx/v.p>1000)return '';const al=v.alerte?` · <b>alerté ensuite ${X(v.alerte.x)}</b> (${v.alerte.minutes} min après)`:'';return `<div class="li"><div><div class="nom">${v.ic} ${E(v.symbol||'?')}</div><div class="det">${quand(v.t)} · plus haut ${X(mx/v.p)}${al}</div></div><div class="res"><b class="${cx(now/v.p)}">${X(now/v.p)}</b><div class="det">maintenant</div></div></div>`}
 function rGuet(){const blocs=[['🟣 Guetteur rapide','Vieux token qui bondit dans les 5 dernières minutes (publié sur Telegram, en test).',D.veille.filter(v=>v.genre!=='escalier'),'🟣'],
  ['📶 Montée en escalier','Vieux token qui monte régulièrement depuis 2 heures (observation : aucun message Telegram).',D.veille.filter(v=>v.genre==='escalier'),'📶'],
- ['🟤 Tendance longue','Token qui monte doucement depuis plusieurs jours, avant l\'explosion (publié sur Telegram, en test).',D.tendance,'🟤']];
+ ['🟤 Tendance longue','Token qui monte doucement depuis plusieurs jours, avant l\'explosion (publié sur Telegram, en test).',D.tendance,'🟤'],
+ ['⏩ Lancé précoce','Aurait été « lancé » avec des seuils un peu plus bas, donc un peu plus tôt (observation : rien publié ni acheté). « alerté ensuite ×2 » = le vrai robot l\'a alerté plus tard, 2 fois plus cher.',D.precoce||[],'⏩']];
  $('#listeG').innerHTML=blocs.map(([t,d,l,ic])=>{const ok=l.filter(v=>v.p&&(v.pmax||v.p)/v.p>=1.3).length;return `<div class="tok"><h2>${t}</h2><p class="note">${d}</p>${l.length?`<p><b>${l.length}</b> trouvaille${l.length>1?'s':''} · <b class="pos">${ok}</b> sont montées d'au moins +30 % après</p>`+l.map(v=>ligneG({...v,ic})).join(''):'<p class="mut">Rien trouvé pour l\'instant.</p>'}</div>`}).join('')}
 function rWallet(){const A=D.achat,e=A.etat||{},r=D.reglages,W=A[fW],reel=fW==='reel';
  let h='<div class="tok">';
@@ -565,7 +568,7 @@ function blocAna(a){return `${a.forts.length?`<ul class="r">${a.forts.map(x=>`<l
 function carteAna(a){return `<div class="tok"><h3>${E(a.symbol)} <span class="tag ${a.note>=7?'ok':a.note>=4?'w':'ko'}">${a.note}/10</span></h3><p><b>${E(a.verdict)}</b></p>${blocAna(a)}${liens(a.addr)}</div>`}
 function rRg(){$('#listeRg').innerHTML=D.regles.map(([t,l])=>`<div class="tok"><h3>${E(t)}</h3><ul class="r" style="color:var(--txt)">${l.map(x=>`<li>${E(x.replace(/^• /,''))}</li>`).join('')}</ul></div>`).join('')}
 function rP(){$('#listeP').innerHTML=D.passages.map(p=>`<tr><td>${quand(p.t)}</td><td>${p.examines}</td><td>${p.candidats}</td><td>${p.publies}</td><td>${p.bloques}</td><td>${p.erreur?`<span class="neg">${E(p.erreur)}</span>`:p.pause?'<span class="mut">pause</span>':'<span class="pos">OK</span>'}</td></tr>`).join('')}
-const AIDE_R={'Général':'Pause du robot, heure du bilan, messages Telegram.','Tokens tôt':'🟡 Les tout nouveaux tokens (moins de 100 k$).','Tokens lancés':'🟢 Les tokens jeunes qui décollent déjà.','Réveil (vieux tokens)':'🔵 Les vieux tokens qui repartent d\'un coup.','Sécurité':'Ce qui bloque un token dangereux ou une copie.',"Robot d'achat (ton wallet)":'Le robot qui achète et revend tout seul (fictif ou réel).','Entraînement et achat':'Le test à 5 € par alerte et le bouton Acheter.','Réveil rapide (observation)':'🟣 Le guetteur qui regarde toutes les minutes.','Montée en escalier (observation)':'📶 Les vieux tokens qui montent régulièrement sur 2 h.','Tendance longue (test)':'🟤 Les tokens qui montent doucement sur plusieurs jours.'};
+const AIDE_R={'Général':'Pause du robot, heure du bilan, messages Telegram.','Tokens tôt':'🟡 Les tout nouveaux tokens (moins de 100 k$).','Tokens lancés':'🟢 Les tokens jeunes qui décollent déjà.','Réveil (vieux tokens)':'🔵 Les vieux tokens qui repartent d\'un coup.','Sécurité':'Ce qui bloque un token dangereux ou une copie.',"Robot d'achat (ton wallet)":'Le robot qui achète et revend tout seul (fictif ou réel).','Entraînement et achat':'Le test à 5 € par alerte et le bouton Acheter.','Réveil rapide (observation)':'🟣 Le guetteur qui regarde toutes les minutes.','Montée en escalier (observation)':'📶 Les vieux tokens qui montent régulièrement sur 2 h.','Lancé précoce (observation)':'⏩ Test : des seuils « lancé » un peu plus bas, pour acheter plus tôt.','Tendance longue (test)':'🟤 Les tokens qui montent doucement sur plusieurs jours.'};
 function rR(){const g={};for(const[k,s]of Object.entries(D.schema))(g[s.groupe]=g[s.groupe]||[]).push([k,s]);
  $('#formR').className=patron()?'':'lect';$('#formR').innerHTML='<div class="aide">Touche un groupe pour l\'ouvrir. Sous chaque réglage, la valeur d\'origine. Pense à appuyer sur <b>Enregistrer</b> en bas.</div>'+Object.entries(g).map(([n,l])=>`<fieldset><details><summary><b>${E(n)}</b>${AIDE_R[n]?'<br><small class="mut">'+E(AIDE_R[n])+'</small>':''}</summary>${l.map(([k,s])=>{const v=D.reglages[k];return typeof s.defaut==='boolean'
  ?`<div class="f"><label for="r_${k}">${E(s.libelle)}<small>d'origine : ${s.defaut?'oui':'non'}</small></label><input type="checkbox" id="r_${k}" name="${k}" ${v?'checked':''} ${patron()?'':'disabled'}></div>`
