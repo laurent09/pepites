@@ -75,6 +75,14 @@ def sections(c=None):
         rev = ["catégorie désactivée"]
     out.append(("2b bis. Catégorie « réveil » (vieux token qui repart d'un coup)", rev))
 
+    if c.get("veille_actif"):
+        out.append(("2b ter. Guetteur de réveils rapides (observation, ne publie rien)", [
+            "Toutes les minutes, un guetteur regarde les tokens qui bougent sur les 5 dernières minutes.",
+            f"Il note un vieux token (au moins {c['reveil_age_min_j']:g} jours) qui monte d'au moins {c['veille_hausse_5m']:g} % en 5 min, "
+            f"avec au moins {usd(c['veille_vol5m_min'])} de volume sur 5 min, x{c['veille_pic']:g} une période normale, et plus d'achats que de ventes.",
+            "Il ne publie rien : il sert à mesurer combien de minutes on gagnerait sur le robot, et si ces repérages montent vraiment ensuite.",
+        ]))
+
     out.append(("2c. Pour toutes les catégories (anti-manipulation)", [
         f"market cap / liquidité : {c['mc_liq_max']:g} maximum (au-delà, quelques achats suffisent à faire bouger le prix)",
         f"volume / liquidité : {c['vol_liq_max']:g} maximum (au-delà, le volume est probablement faux)",

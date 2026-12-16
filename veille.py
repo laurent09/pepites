@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Guetteur de reveils rapides, en OBSERVATION : il ne publie rien.
+Lance toutes les minutes (pepites-veille.timer). Il regarde les tokens qui bougent sur les 5 dernieres
+minutes (GeckoTerminal « tendance 5 min » + vieux tokens deja vus aujourd'hui), et note dans veille.json
+les vieux tokens qui repartent d'un coup. Ensuite il suit leur prix (+5, +15, +30, +60 min, plus haut)
+et regarde si le robot principal les a publies, et a quelle heure. But : savoir combien de minutes on
+gagnerait et si ces reperages valent le coup, AVANT de changer quoi que ce soit au robot.
+Usage : veille.py            un passage
+        veille.py --essai    un passage sans rien enregistrer, affiche ce qu'il voit"""
+import json, os, sys, time, urllib.request
+import reglages, scanner
+
+FICHIER = os.path.join(reglages.DIR, "veille.json")
+GARDE_LISTE = 24 * 3600      # on re-surveille un vieux token vu en tendance pendant 24 h
+REPOS = 6 * 3600             # un meme token n'est note qu'une fois toutes les 6 h
+SUIVI = 3 * 3600             # on suit le prix pendant 3 h apres le reperage
+POINTS = (5, 15, 30, 60)     # minutes
+GARDE_VUS = 7 * 86400
+
+def gecko_5min():
+    req = urllib.request.Request(scanner.GECKO + "/networks/solana/trending_pools?duration=5m",
+                                 headers={"User-Agent": "pepites-scanner/1.0 (script perso)", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        d = json.load(r)
+    out = []
+    for p in d.get("data") or []:
+        tid = ((((p.get("relationships") or {}).get("base_token") or {}).get("data") or {}).get("id") or "")
+        if tid.startswith("solana_"):
+            out.append(tid[7:])
+    return out
+
+def marches(addrs):
+    """Paire la plus liquide de chaque token (DexScreener, par paquets de 30)."""
+    best = {}
+    addrs = list(addrs)
+    for i in range(0, len(addrs), 30):
+        for p in scanner.get("/tokens/v1/solana/" + ",".join(addrs[i:i + 30])):
+            a = (p.get("baseToken") or {}).get("address")
+            if a not in addrs:
+                continue
+            if a not in best or ((p.get("liquidity") or {}).get("usd") or 0) > ((best[a].get("liquidity") or {}).get("usd") or 0):
+                best[a] = p
+        time.sleep(0.3)
+    return best
+
+def juger(p, c, now):
+    """Renvoie la liste des refus (vide = reveil rapide)."""
+    r = []
+    age_j = (now * 1000 - (p.get("pairCreatedAt") or now * 1000)) / 86400000
+    mc = p.get("marketCap") or p.get("fdv") or 0
+    liq = (p.get("liquidity") or {}).get("usd") or 0
+    vol, pc, tx = p.get("volume") or {}, p.get("priceChange") or {}, (p.get("txns") or {}).get("m5") or {}
+    v5, v24, h5 = vol.get("m5") or 0, vol.get("h24") or 0, pc.get("m5") or 0
+    if age_j < c["reveil_age_min_j"]: r.append("trop jeune")
+    if not (c["reveil_mc_min"] <= mc <= c["reveil_mc_max"]): r.append("market cap hors limites")
+    if liq < c["reveil_liq_min"]: r.append("liquidité trop faible")
+    if v5 < c["veille_vol5m_min"]: r.append("volume 5 min trop faible")
+    normal = v24 / 288 if v24 else 0
+    if normal and v5 < c["veille_pic"] * normal: r.append("volume 5 min pas assez au-dessus de la normale")
+    if h5 < c["veille_hausse_5m"]: r.append("hausse 5 min trop faible")
+    if tx.get("buys", 0) <= tx.get("sells", 0): r.append("plus de ventes que d'achats sur 5 min")
+    return r
+
+def lire():
+    try:
+        with open(FICHIER) as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (FileNotFoundError, ValueError):
+        return {}
+
+def ecrire(d):
+    tmp = FICHIER + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(d, f, ensure_ascii=False)
+    os.replace(tmp, FICHIER)
+
+def relier_robot(v, journal):
+    """Le robot principal a-t-il publie ce token (a partir de 6 h avant le reperage) ?"""
+    for j in sorted(journal, key=lambda j: j["t0"]):
+        if j.get("addr") == v["addr"] and j["t0"] >= v["t"] - REPOS:
+            v["robot"] = {"t0": j["t0"], "tag": j.get("tag"), "publie": bool(j.get("publie")),
+                          "avance_min": round((j["t0"] - v["t"]) / 60, 1)}
+            return
+
+def passage(essai=False):
+    c = reglages.lire()
+    if not c.get("veille_actif"):
+        return print("guetteur désactivé dans Réglages")
+    now = time.time()
+    d = lire()
+    liste, vus = d.get("liste", {}), d.get("vus", [])
+    d["erreur"] = None
+    try:
+        tendance = gecko_5min()
+    except Exception as e:
+        tendance, d["erreur"] = [], f"GeckoTerminal : {type(e).__name__}"
+    a_suivre = [v["addr"] for v in vus if now - v["t"] < SUIVI]
+    candidats = set(tendance) | set(liste) | set(a_suivre)
+    try:
+        m = marches(candidats) if candidats else {}
+    except Exception as e:
+        d["erreur"] = f"DexScreener : {type(e).__name__}"
+        m = {}
+    for a, p in m.items():   # garde en liste les vieux tokens vus en tendance
+        age_j = (now * 1000 - (p.get("pairCreatedAt") or now * 1000)) / 86400000
+        if a in tendance and age_j >= c["reveil_age_min_j"]:
+            liste[a] = now
+    liste = {a: t for a, t in liste.items() if now - t < GARDE_LISTE}
+    recents = {v["addr"]: v["t"] for v in vus if now - v["t"] < REPOS}
+    nouveaux = []
+    for a, p in m.items():
+        if a in recents or juger(p, c, now):
+            continue
+        vol, pc = p.get("volume") or {}, p.get("priceChange") or {}
+        v = {"addr": a, "symbol": p["baseToken"].get("symbol"), "t": now, "p": float(p.get("priceUsd") or 0),
+             "mc": p.get("marketCap") or p.get("fdv") or 0, "liq": (p.get("liquidity") or {}).get("usd") or 0,
+             "v5": vol.get("m5"), "h5": pc.get("m5"), "h1": pc.get("h1"), "url": p.get("url"),
+             "age_j": round((now * 1000 - (p.get("pairCreatedAt") or now * 1000)) / 86400000, 1),
+             "en_tendance": a in tendance, "pmax": float(p.get("priceUsd") or 0), "suivi": {}}
+        nouveaux.append(v)
+    for v in vus:   # suivi du prix des reperages recents
+        p = m.get(v["addr"])
+        if not p or now - v["t"] >= SUIVI or not v.get("p"):
+            continue
+        prix = float(p.get("priceUsd") or 0)
+        if prix:
+            v["pmax"] = max(v.get("pmax") or 0, prix)
+            v["p_actuel"] = prix
+            for k in POINTS:
+                if str(k) not in v["suivi"] and now - v["t"] >= k * 60:
+                    v["suivi"][str(k)] = prix
+    vus = [v for v in vus + nouveaux if now - v["t"] < GARDE_VUS]
+    try:
+        with open(os.path.join(reglages.DIR, "journal.json")) as f:
+            journal = json.load(f)
+        for v in vus:
+            if "robot" not in v:
+                relier_robot(v, journal)
+    except (FileNotFoundError, ValueError):
+        pass
+    d.update({"liste": liste, "vus": vus, "dernier": now, "examines": len(m), "tendance": len(tendance)})
+    if essai:
+        print(f"{len(tendance)} en tendance 5 min, {len(liste)} vieux tokens surveillés, {len(m)} examinés")
+        for a, p in m.items():
+            r = juger(p, c, now)
+            print(f"  {'REVEIL' if not r else 'non':6} {p['baseToken'].get('symbol')}: {', '.join(r)}")
+        return
+    ecrire(d)
+    for v in nouveaux:
+        print(f"REVEIL RAPIDE (observation) {v['symbol']} +{v['h5']} % en 5 min, volume 5 min {v['v5']} $")
+
+if __name__ == "__main__":
+    passage("--essai" in sys.argv)

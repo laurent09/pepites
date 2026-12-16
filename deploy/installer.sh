@@ -116,6 +116,41 @@ if [ "$MAJ" != 1 ]; then
   echo
 fi
 
+# ---------- Guetteur de reveils rapides (observation, toutes les minutes, ne publie rien) ----------
+cat > /etc/systemd/system/$APP-veille.service <<EOF
+[Unit]
+Description=Guetteur de reveils rapides des pepites (observation)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=$APP
+Environment=PEPITES_DIR=/var/lib/$APP
+WorkingDirectory=/opt/$APP
+ExecStart=/usr/bin/python3 /opt/$APP/veille.py
+TimeoutStartSec=50
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/$APP
+ProtectHome=true
+PrivateTmp=true
+EOF
+cat > /etc/systemd/system/$APP-veille.timer <<EOF
+[Unit]
+Description=Guetteur des pepites toutes les minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
+EOF
+systemctl daemon-reload
+systemctl enable --now $APP-veille.timer >/dev/null 2>&1 || true
+
 # ---------- Commandes Telegram (/analyse, /regles, /etat, /bilan, /aide) ----------
 cat > /etc/systemd/system/$APP-tg.service <<EOF
 [Unit]

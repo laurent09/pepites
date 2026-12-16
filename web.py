@@ -148,7 +148,8 @@ class H(BaseHTTPRequestHandler):
             journal = lire("journal.json", [])
             return self.envoyer(200, {"maintenant": time.time(), "journal": sorted(journal, key=lambda j: -j["t0"]),
                                       "passages": lire("passages.json", [])[-300:][::-1],
-                                      "stats": stats(journal), "bilan": bot.bilan(journal, 0)})
+                                      "stats": stats(journal), "bilan": bot.bilan(journal, 0),
+                                      "veille": lire("veille.json", {})})
         moi = comptes.session(self.jeton())
         if not moi:
             return self.non_connecte()
