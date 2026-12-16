@@ -188,7 +188,8 @@ def scan(cfg=None):
             t["raisons"] = commun + refus[proche]
             t["proche"] = proche
             if not commun and c.get("precoce_actif") and not eval_lance(t, dict(
-                    c, lance_mc_min=c["precoce_mc_min"], lance_vol_min=c["precoce_vol_min"], lance_tx_min=c["precoce_tx_min"])):
+                    c, lance_mc_min=c["precoce_mc_min"], lance_vol_min=c["precoce_vol_min"], lance_tx_min=c["precoce_tx_min"],
+                    lance_age_max_h=max(c["lance_age_max_h"], c["precoce_age_max_j"] * 24))):
                 t["precoce"] = True   # aurait ete « lance » avec des seuils un peu plus bas (observation)
         out.append(t)
     out.sort(key=lambda t: (t["tag"] is None, len(t["raisons"]), -t["vol"]))

@@ -62,6 +62,7 @@ SCHEMA = {
     "sortie_rug":         (70, 30, 100, "Rug : prévenir si la liquidité baisse de … %", "Alertes de sortie"),
     "sortie_jours":       (3, 1, 14, "Surveiller les tokens publiés pendant … jours", "Alertes de sortie"),
     "precoce_actif":      (True, None, None, "Noter les tokens qui auraient été « lancé » avec des seuils un peu plus bas (observation, rien publié ni acheté)", "Lancé précoce (observation)"),
+    "precoce_age_max_j":  (7, 1, 30, "Âge maximum (jours) : couvre aussi les tokens de 1 à 7 jours, qu'aucune catégorie ne prend", "Lancé précoce (observation)"),
     "precoce_mc_min":     (200000, 10000, 1e9, "Market cap minimum ($) (vrai robot : réglage « Tokens lancés »)", "Lancé précoce (observation)"),
     "precoce_vol_min":    (130000, 0, 1e10, "Volume 24 h minimum ($)", "Lancé précoce (observation)"),
     "precoce_tx_min":     (1300, 0, 1e7, "Transactions 24 h minimum", "Lancé précoce (observation)"),

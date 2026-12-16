@@ -32,7 +32,7 @@ def passage(tous, journal, now, cfg, marches):
     for t in tous or []:
         if t.get("precoce") and t["addr"] not in deja and t.get("price"):
             vus.append({"addr": t["addr"], "symbol": t["symbol"], "t": now, "p": t["price"], "mc": t["mc"],
-                        "vol": t["vol"], "tx": t["b"] + t["s"], "url": t["url"], "pmax": t["price"], "p_actuel": t["price"]})
+                        "vol": t["vol"], "tx": t["b"] + t["s"], "url": t["url"], "age_h": round(t["age_h"], 1), "pmax": t["price"], "p_actuel": t["price"]})
             deja.add(t["addr"])
     a_suivre = [v for v in vus if now - v["t"] < SUIVI]
     if a_suivre:
