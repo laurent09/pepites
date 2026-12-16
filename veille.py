@@ -64,6 +64,42 @@ def juger(p, c, now):
     if mc and liq > mc: r.append("liquidité plus grosse que la valeur du token (donnée farfelue)")
     return r
 
+def bougies_15min(pool):
+    """Bougies de 15 min des ~3 dernieres heures (GeckoTerminal), de la plus ancienne a la plus recente."""
+    req = urllib.request.Request(scanner.GECKO + f"/networks/solana/pools/{pool}/ohlcv/minute?aggregate=15&limit=12&currency=usd",
+                                 headers={"User-Agent": "pepites-scanner/1.0 (script perso)", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        d = json.load(r)
+    return sorted(((d.get("data") or {}).get("attributes") or {}).get("ohlcv_list") or [])
+
+def pre_escalier(p, c, now):
+    """Premier tri, sans appel en plus : vieux token qui monte sur 1 h avec du volume."""
+    age_j = (now * 1000 - (p.get("pairCreatedAt") or now * 1000)) / 86400000
+    mc = p.get("marketCap") or p.get("fdv") or 0
+    liq = (p.get("liquidity") or {}).get("usd") or 0
+    pc, vol, tx = p.get("priceChange") or {}, p.get("volume") or {}, (p.get("txns") or {}).get("h1") or {}
+    return (age_j >= c["reveil_age_min_j"] and c["reveil_mc_min"] <= mc <= c["reveil_mc_max"]
+            and c["reveil_liq_min"] <= liq <= mc and 15 <= (pc.get("h1") or 0) <= 300
+            and (vol.get("h1") or 0) >= c["esc_vol1h_min"] and tx.get("buys", 0) > tx.get("sells", 0))
+
+def escalier(bougies, c):
+    """Montee « en escalier » sur ~2 h : (ok, details). Bougies de 15 min, la derniere peut etre en cours."""
+    cl = [b[4] for b in bougies if b[4]]
+    if len(cl) < 9:
+        return False, {"raison": "pas assez d'historique"}
+    der = cl[-9:]
+    base, prix = min(der[:5]), der[-1]
+    x = prix / base if base else 0
+    montees = sum(1 for a, b in zip(der, der[1:]) if b >= a)
+    saut = max((b / a - 1) * 100 for a, b in zip(der, der[1:]) if a)
+    d = {"x2h": round(x, 2), "montees": montees, "saut_max": round(saut)}
+    if x < 1 + c["esc_hausse_2h"] / 100: d["raison"] = f"monté de {100 * (x - 1):.0f} % seulement sur 2 h"
+    elif x > c["esc_x_max"]: d["raison"] = f"déjà x{x:.1f} sur 2 h : trop tard"
+    elif montees < 5: d["raison"] = f"pas régulier ({montees} montées sur 8 quarts d'heure)"
+    elif saut > 40: d["raison"] = f"un bond de +{saut:.0f} % d'un coup (cas du guetteur rapide)"
+    elif prix < 0.9 * max(der): d["raison"] = "déjà en train de redescendre"
+    return "raison" not in d, d
+
 def lire():
     try:
         with open(FICHIER) as f:
@@ -123,6 +159,30 @@ def passage(essai=False):
              "age_j": round((now * 1000 - (p.get("pairCreatedAt") or now * 1000)) / 86400000, 1),
              "en_tendance": a in tendance, "pmax": float(p.get("priceUsd") or 0), "suivi": {}}
         nouveaux.append(v)
+    if c.get("esc_actif"):   # montee en escalier : tri DexScreener, puis bougies GeckoTerminal (3 maximum par minute)
+        cache = {k: t for k, t in d.get("esc_cache", {}).items() if now - t < 10 * 60}
+        deja = {v["addr"] for v in nouveaux} | set(recents)
+        tries = sorted((p for a, p in m.items() if a not in deja and a not in cache and pre_escalier(p, c, now)),
+                       key=lambda p: -((p.get("priceChange") or {}).get("h1") or 0))[:3]
+        for p in tries:
+            a = p["baseToken"]["address"]
+            cache[a] = now
+            try:
+                ok, det = escalier(bougies_15min(p["pairAddress"]), c)
+            except Exception as e:
+                print(f"escalier {p['baseToken'].get('symbol')} : {type(e).__name__}")
+                continue
+            time.sleep(1)
+            if not ok:
+                continue
+            vol, pc = p.get("volume") or {}, p.get("priceChange") or {}
+            nouveaux.append({"addr": a, "symbol": p["baseToken"].get("symbol"), "t": now, "genre": "escalier",
+                             "p": float(p.get("priceUsd") or 0), "mc": p.get("marketCap") or p.get("fdv") or 0,
+                             "liq": (p.get("liquidity") or {}).get("usd") or 0, "v1h": vol.get("h1"), "h1": pc.get("h1"),
+                             "v5": vol.get("m5"), "h5": pc.get("m5"), "url": p.get("url"), "v24": vol.get("h24"),
+                             "age_j": round((now * 1000 - (p.get("pairCreatedAt") or now * 1000)) / 86400000, 1),
+                             "en_tendance": a in tendance, "pmax": float(p.get("priceUsd") or 0), "suivi": {}, **det})
+        d["esc_cache"] = cache
     for v in vus:   # suivi du prix des reperages recents
         p = m.get(v["addr"])
         if not p or now - v["t"] >= SUIVI or not v.get("p"):
@@ -152,6 +212,9 @@ def passage(essai=False):
         return
     ecrire(d)
     for v in nouveaux:
+        if v.get("genre") == "escalier":
+            print(f"ESCALIER (observation) {v['symbol']} x{v['x2h']} en 2 h, {v['montees']} montées sur 8")
+            continue
         print(f"REVEIL RAPIDE (observation) {v['symbol']} +{v['h5']} % en 5 min, volume 5 min {v['v5']} $")
         if c.get("veille_telegram"):
             annoncer(v)
