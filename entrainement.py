@@ -9,7 +9,13 @@ Regles simulees (les memes que les alertes de sortie) :
 Frais a chaque achat et chaque vente : `entr_frais_pct` % (frais d'echange + glissement de prix) + `entr_frais_fixe` €.
 Usage : entrainement.py   (affiche le resultat avec le journal du serveur)"""
 import html, json, os, time
+from datetime import datetime, timedelta, timezone
 import reglages
+try:
+    from zoneinfo import ZoneInfo
+    PARIS = ZoneInfo("Europe/Paris")
+except Exception:
+    PARIS = timezone(timedelta(hours=1))
 
 CATEGORIES = {"TOT (<100k)": "tôt", "LANCE": "lancé", "REVEIL": "réveil"}
 
@@ -77,6 +83,90 @@ def resultats(journal, c=None, now=None, depuis=0):
             "categories": {k: {"n": v["n"], "mise": round(v["mise"], 2), "total": round(v["total"], 2)} for k, v in cats.items()},
             "frais": {"pct": c["entr_frais_pct"], "fixe": c["entr_frais_fixe"], "mise": c["entr_mise"]}}
 
+# ---------- Comparaison de facons de vendre (calculees a chaque passage, en parallele, sans rien changer) ----------
+VARIANTES = {
+    "actuelle": ("Règle actuelle (½ à x2, tout à −50 %)", None),
+    "x1_13": ("x2 + revente à x1 si ça chute, dès x1,3", 1.3),
+    "x1_15": ("x2 + revente à x1 si ça chute, dès x1,5", 1.5),
+}
+
+def avancer(j, px, liq, now, c):
+    """Fait avancer les portefeuilles fictifs de chaque variante pour cette alerte (appele a chaque passage)."""
+    if not j.get("publie") or "liq0" not in j or not j.get("p0") or not px:
+        return
+    strat = j.get("strat")
+    if strat is None:
+        if now - j["t0"] > 900:          # alerte plus ancienne que la comparaison : on ne la compte pas
+            j["strat"] = {"exclu": True}
+            return
+        strat = j["strat"] = {}
+    if strat.get("exclu"):
+        return
+    pct, fixe = c["entr_frais_pct"] / 100, c["entr_frais_fixe"]
+    q = max(c["entr_mise"] - fixe, 0) * (1 - pct)
+    x = px / j["p0"]
+    rug = j.get("liq0") and liq < j["liq0"] * (1 - c["sortie_rug"] / 100)
+    for cle, (_, seuil) in VARIANTES.items():
+        st = strat.setdefault(cle, {"reste": 1.0, "recu": 0.0, "max": 1.0, "paliers": [], "ferme": False,
+                                    "mise": c["entr_mise"], "ventes": []})
+        if st["ferme"]:
+            continue
+
+        def vendre(part, pourquoi):
+            f = st["reste"] * part
+            st["recu"] += max(q * f * x * (1 - pct) - fixe, 0)
+            st["reste"] -= f
+            st["ventes"].append([pourquoi, round(x, 2)])
+            if part >= 1 or st["reste"] <= 1e-9:
+                st["ferme"] = True
+
+        st["rug_vu"] = st.get("rug_vu", 0) + 1 if rug else 0
+        if st["rug_vu"] >= 2:
+            vendre(1, "rug")
+        elif x <= 1 - c["sortie_chute"] / 100:
+            vendre(1, "chute")
+        elif seuil and st["max"] >= seuil and x <= 1.0:
+            vendre(1, "x1")
+        elif "x2" in st["paliers"] and x <= 0.5 * st["max"]:
+            vendre(1, "retombe")
+        elif now - j["t0"] > c["sortie_jours"] * 86400:
+            vendre(1, "fin")
+        else:
+            for m in (c["sortie_x"], 5, 10, 50, 100):
+                if m >= c["sortie_x"] and x >= m and f"x{m:g}" not in st["paliers"]:
+                    st["paliers"].append(f"x{m:g}")
+                    if m == c["sortie_x"]:
+                        st["paliers"].append("x2")
+                    vendre(0.5, f"x{m:g}")
+                    if st["ferme"]:
+                        break
+        st["max"] = max(st["max"], x)
+        st["x"] = round(x, 4)
+
+def variantes(journal, c=None):
+    """Resultat de chaque variante sur les memes alertes (celles suivies depuis l'arrivee de la comparaison)."""
+    c = c or reglages.lire()
+    pct, fixe = c["entr_frais_pct"] / 100, c["entr_frais_fixe"]
+    alertes = [j for j in journal if (j.get("strat") or {}).get("actuelle")]
+    out = {"n": len(alertes), "depuis": min((j["t0"] for j in alertes), default=None), "variantes": {}}
+    for cle, (nom, _) in VARIANTES.items():
+        r = {"nom": nom, "mise": 0.0, "total": 0.0, "categories": {}}
+        for j in alertes:
+            st = j["strat"].get(cle)
+            if not st:
+                continue
+            q = max(st["mise"] - fixe, 0) * (1 - pct)
+            val = st["recu"] + (max(q * st["reste"] * st.get("x", 1) * (1 - pct) - fixe, 0) if not st["ferme"] else 0)
+            cat = CATEGORIES.get(j.get("tag"), j.get("tag") or "?")
+            k = r["categories"].setdefault(cat, {"n": 0, "mise": 0.0, "total": 0.0})
+            k["n"] += 1; k["mise"] += st["mise"]; k["total"] += val
+            r["mise"] += st["mise"]; r["total"] += val
+        r["mise"], r["total"] = round(r["mise"], 2), round(r["total"], 2)
+        for k in r["categories"].values():
+            k["mise"], k["total"] = round(k["mise"], 2), round(k["total"], 2)
+        out["variantes"][cle] = r
+    return out
+
 def euros(v):
     return f"{v:,.2f} €".replace(",", " ").replace(".", ",")
 
@@ -104,6 +194,13 @@ def telegram(journal, c=None, now=None):
         for r in jour["lignes"][-15:]:
             etat = "vendu" if r["ferme"] else "en cours"
             out.append(f"{e(r['symbol'])} [{e(r['categorie'])}] : {euros(r['mise'])} → {euros(r['total'])} ({etat})")
+    v = variantes(journal, c)
+    if v["n"]:
+        out.append(f"\n⚖️ <b>Comparaison des façons de vendre</b> (mêmes {v['n']} alerte{'s' if v['n'] > 1 else ''}, "
+                   f"depuis le {datetime.fromtimestamp(v['depuis'], PARIS).strftime('%d/%m %H:%M')})")
+        for r in v["variantes"].values():
+            cats = " · ".join(f"{e(k)} {euros(x['total'])}/{euros(x['mise'])}" for k, x in sorted(r["categories"].items()))
+            out.append(f"• {e(r['nom'])} : <b>{euros(r['total'])}</b> ({signe(r['total'], r['mise'])})" + (f"\n   {cats}" if cats else ""))
     out.append("\n<i>Ce sont des calculs sur les prix passés, pas une promesse.</i>")
     return "\n".join(out)
 

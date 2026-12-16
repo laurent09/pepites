@@ -151,6 +151,7 @@ class H(BaseHTTPRequestHandler):
                                       "stats": stats(journal), "bilan": bot.bilan(journal, 0),
                                       "veille": lire("veille.json", {}),
                                       "entrainement": entrainement.resultats(journal),
+                                      "variantes": entrainement.variantes(journal),
                                       "achat": {"etat": lire("achats/etat.json", None), "positions": lire("achats/positions.json", [])}})
         moi = comptes.session(self.jeton())
         if not moi:
@@ -172,6 +173,7 @@ class H(BaseHTTPRequestHandler):
                 "stats": stats(journal),
                 "bilan": bot.bilan(journal, 0),
                 "entrainement": entrainement.resultats(journal),
+                "variantes": entrainement.variantes(journal),
                 "achat": {"etat": lire("achats/etat.json", None), "positions": lire("achats/positions.json", [])[-60:]},
                 "serveur": serveur(),
             })
@@ -419,6 +421,7 @@ function rEntr(){const r=D.entrainement;if(!r){$('#entr').innerHTML='';return}
  let h=`<h3>🎮 Entraînement — portefeuille fictif</h3><p class="note">${eu(r.frais.mise)} « achetés » à chaque alerte publiée, revendus avec les règles de sortie, frais comptés (${r.frais.pct} % + ${eu(r.frais.fixe)} par opération). Aucun argent réel.</p>`;
  if(!r.n){$('#entr').innerHTML=h+'<p class="mut">Pas encore d\'alerte à simuler.</p>';return}
  h+=`<p><b>${r.n} alertes : ${eu(r.mise)} misés → ${eu(r.total)}</b> (${sg(r.total,r.mise)})</p><ul class="r">`+Object.entries(r.categories).map(([c,k])=>`<li>${E(c)} : ${k.n} alerte${k.n>1?'s':''}, ${eu(k.mise)} → ${eu(k.total)} (${sg(k.total,k.mise)})</li>`).join('')+'</ul>';
+ const V=D.variantes;if(V&&V.n){h+=`<p><b>⚖️ Comparaison des façons de vendre</b> <span class="mut">(mêmes ${V.n} alerte${V.n>1?'s':''})</span></p><ul class="r">`+Object.values(V.variantes).map(v=>`<li>${E(v.nom)} : <b>${eu(v.total)}</b> (${sg(v.total,v.mise)})</li>`).join('')+'</ul>'}else h+='<p class="mut">⚖️ La comparaison des façons de vendre commence avec les prochaines alertes.</p>';
  h+='<details><summary>Détail par alerte</summary><ul class="r">'+r.lignes.slice().reverse().map(l=>`<li>${E(l.symbol)} [${E(l.categorie)}] : ${eu(l.mise)} → ${eu(l.total)} ${l.ferme?'(vendu)':'(en cours)'}${l.ventes.length?' — '+l.ventes.map(v=>E(v.pourquoi)+' à x'+v.x).join(', '):''}</li>`).join('')+'</ul></details>';
  $('#entr').innerHTML=h}
 function rAccueil(){const s=D.stats,p=D.passages[0],r=D.reglages;
