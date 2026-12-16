@@ -61,7 +61,9 @@ def portefeuille(positions, prix, reel, capital):
     lignes, courbe, cumul = [], [], 0.0
     for p in ps:
         reste = p["tokens_restants"] / p["tokens"] if p.get("tokens") else 0
-        px = ((prix.get(p["addr"]) or [0])[0] or p.get("px_dernier") or p.get("px0") or 0) if p["ouverte"] else 0
+        v = prix.get(p["addr"])
+        v = v[0] if isinstance(v, (list, tuple)) else v
+        px = (v or p.get("px_dernier") or p.get("px0") or 0) if p["ouverte"] else 0
         x = px / p["px0"] if p.get("px0") else 0
         valeur = p["sol_recu"] + (p["mise"] * reste * x if p["ouverte"] else 0)
         res = valeur - p["mise"]
