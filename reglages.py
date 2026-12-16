@@ -24,7 +24,7 @@ SCHEMA = {
     "lance_actif":        (True, None, None, "Alertes « lancé » (déjà gros)", "Tokens lancés"),
     "lance_age_max_h":    (24, 1, 168, "Âge maximum (heures)", "Tokens lancés"),
     "lance_mc_min":       (300000, 10000, 1e9, "Market cap minimum ($)", "Tokens lancés"),
-    "lance_mc_max":       (20000000, 100000, 1e10, "Market cap maximum ($)", "Tokens lancés"),
+    "lance_mc_max":       (5000000, 100000, 1e10, "Market cap maximum ($)", "Tokens lancés"),
     "lance_liq_min":      (30000, 0, 1e8, "Liquidité minimum ($)", "Tokens lancés"),
     "lance_vol_min":      (200000, 0, 1e10, "Volume 24 h minimum ($)", "Tokens lancés"),
     "lance_tx_min":       (2000, 0, 1e7, "Transactions minimum sur 24 h", "Tokens lancés"),
@@ -32,7 +32,7 @@ SCHEMA = {
     "reveil_actif":       (True, None, None, "Alertes « réveil » (vieux token qui repart d'un coup)", "Réveil (vieux tokens)"),
     "reveil_age_min_j":   (7, 1, 3650, "Âge minimum (jours)", "Réveil (vieux tokens)"),
     "reveil_mc_min":      (100000, 10000, 1e9, "Market cap minimum ($)", "Réveil (vieux tokens)"),
-    "reveil_mc_max":      (50000000, 100000, 1e10, "Market cap maximum ($)", "Réveil (vieux tokens)"),
+    "reveil_mc_max":      (5000000, 100000, 1e10, "Market cap maximum ($)", "Réveil (vieux tokens)"),
     "reveil_liq_min":     (30000, 0, 1e8, "Liquidité minimum ($)", "Réveil (vieux tokens)"),
     "reveil_vol1h_min":   (100000, 0, 1e9, "Volume de la dernière heure minimum ($)", "Réveil (vieux tokens)"),
     "reveil_pic":         (8, 2, 100, "Volume de la dernière heure ≥ … fois une heure normale", "Réveil (vieux tokens)"),
@@ -97,7 +97,18 @@ def lire():
     cfg = defauts()
     try:
         with open(FICHIER) as f:
-            cfg.update({k: v for k, v in json.load(f).items() if k in SCHEMA})
+            brut = json.load(f)
+        cfg.update({k: v for k, v in brut.items() if k in SCHEMA})
+        if not brut.get("_mc5m"):   # une seule fois : le patron veut plafonner a 5 M$ (16/12)
+            for k in ("lance_mc_max", "reveil_mc_max"):
+                cfg[k] = min(cfg[k], 5000000)
+            try:
+                brut.update({k: cfg[k] for k in ("lance_mc_max", "reveil_mc_max")}, _mc5m=True)
+                with open(FICHIER + ".tmp", "w") as f:
+                    json.dump(brut, f, ensure_ascii=False, indent=1)
+                os.replace(FICHIER + ".tmp", FICHIER)
+            except OSError:
+                pass
     except (FileNotFoundError, ValueError):
         pass
     return cfg
@@ -132,5 +143,5 @@ def valider(donnees):
 
 def enregistrer(cfg):
     with open(FICHIER + ".tmp", "w") as f:
-        json.dump(cfg, f, indent=1)
+        json.dump(dict(cfg, _mc5m=True), f, indent=1)
     os.replace(FICHIER + ".tmp", FICHIER)
