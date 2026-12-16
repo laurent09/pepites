@@ -166,7 +166,15 @@ def sorties(journal, now, cfg, res):
         deja = {s["genre"] for s in faits}
         v = p / j["p0"] if j["p0"] else 0
         envoyer = []
-        if j.get("liq0") and liq < j["liq0"] * (1 - cfg["sortie_rug"] / 100) and "rug" not in deja:
+        rug = j.get("liq0") and liq < j["liq0"] * (1 - cfg["sortie_rug"] / 100) and "rug" not in deja
+        if rug and not j.get("rug_suspect"):
+            # 1re fois : on attend le passage suivant. Un token qui change de bourse (pump.fun -> PumpSwap)
+            # perd sa liquidite quelques minutes, le temps que la nouvelle bourse apparaisse : ce n'est pas un rug.
+            j["rug_suspect"] = now
+            continue
+        if not rug:
+            j.pop("rug_suspect", None)
+        if rug:
             envoyer.append("rug")
         else:
             paliers = [cfg["sortie_x"]] + [m for m in (5, 10, 50, 100) if m > cfg["sortie_x"]]

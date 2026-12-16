@@ -273,6 +273,14 @@ def surveiller(positions, prix, cfg, cle, adresse):
                 if x >= m and f"x{m:g}" not in p["paliers"]:
                     action = (0.5, f"palier x{m:g}", f"x{m:g}")
                     break   # un palier par tour
+        if action and action[0] >= 1 and action[1] != "fin du suivi":
+            # tout vendre seulement si c'est encore vrai 3 tours de suite (environ 1 min) : un token qui change
+            # de bourse (pump.fun -> PumpSwap) semble « vide » quelques instants, ce n'est pas un rug
+            p["alerte_vente"] = p.get("alerte_vente", 0) + 1
+            if p["alerte_vente"] < 3:
+                continue
+        else:
+            p.pop("alerte_vente", None)
         if not action:
             continue
         part, raison, palier = action
