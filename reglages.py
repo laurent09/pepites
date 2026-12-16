@@ -9,6 +9,7 @@ FICHIER = os.path.join(DIR, "reglages.json")
 SCHEMA = {
     "actif":              (True, None, None, "Robot actif (décocher = pause, plus aucune alerte)", "Général"),
     "bilan_heure":        (20, 0, 23, "Heure du bilan quotidien (heure de Paris)", "Général"),
+    "lecture_claude":     (True, None, None, "Autoriser Claude à lire les alertes (lecture seule, ne peut rien modifier)", "Général"),
     "tot_actif":          (True, None, None, "Alertes « tôt » (moins de 100 k$)", "Tokens tôt"),
     "tot_age_max_h":      (6, 0.5, 48, "Âge maximum (heures)", "Tokens tôt"),
     "tot_mc_min":         (15000, 1000, 1e7, "Market cap minimum ($)", "Tokens tôt"),

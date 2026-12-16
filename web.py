@@ -72,6 +72,20 @@ def sante():
             "passage_t": p.get("t"), "passage_erreur": bool(p.get("erreur")), "pause": p.get("pause"),
             "tableau_epingle": not serveur()["tableau_pin_erreur"]}
 
+CLE_LECTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "deploy", "cle_lecture.sha256")
+
+def cle_lecture_ok(cle):
+    """Acces en lecture seule pour Claude : seule l'empreinte (sha256) de la cle est sur le serveur."""
+    import hashlib, hmac
+    try:
+        with open(CLE_LECTURE) as f:
+            attendu = f.read().strip()
+    except FileNotFoundError:
+        return False
+    if not cle or len(attendu) != 64:
+        return False
+    return hmac.compare_digest(hashlib.sha256(cle.encode()).hexdigest(), attendu)
+
 VERROU_ANALYSE, DERNIERE_ANALYSE = threading.Lock(), [0.0]
 
 def analyse_adresse(texte):
@@ -122,6 +136,19 @@ class H(BaseHTTPRequestHandler):
             return self.envoyer(200, PAGE, "text/html; charset=utf-8")
         if self.path == "/api/sante":   # public et minimal : permet de verifier que tout tourne, sans connexion
             return self.envoyer(200, sante())
+        if self.path == "/api/lecture":   # lecture seule pour Claude, coupable dans Reglages
+            ip = self.ip()
+            if trop_d_echecs(ip):
+                return self.envoyer(429, {"erreur": "trop d'essais, réessayez plus tard"})
+            if not reglages.lire().get("lecture_claude", True):
+                return self.envoyer(403, {"erreur": "accès lecture désactivé dans Réglages"})
+            if not cle_lecture_ok(self.headers.get("X-Cle-Lecture", "")):
+                noter_echec(ip)
+                return self.envoyer(401, {"erreur": "clé invalide"})
+            journal = lire("journal.json", [])
+            return self.envoyer(200, {"maintenant": time.time(), "journal": sorted(journal, key=lambda j: -j["t0"]),
+                                      "passages": lire("passages.json", [])[-300:][::-1],
+                                      "stats": stats(journal), "bilan": bot.bilan(journal, 0)})
         moi = comptes.session(self.jeton())
         if not moi:
             return self.non_connecte()
