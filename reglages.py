@@ -56,6 +56,11 @@ SCHEMA = {
     "sortie_rug":         (70, 30, 100, "Rug : prévenir si la liquidité baisse de … %", "Alertes de sortie"),
     "sortie_jours":       (3, 1, 14, "Surveiller les tokens publiés pendant … jours", "Alertes de sortie"),
     "tableau_actif":      (True, None, None, "Message épinglé « Pépites en cours », mis à jour à chaque passage", "Tableau épinglé"),
+    "entr_actif":         (True, None, None, "Bilan quotidien du portefeuille fictif (entraînement, aucun argent réel)", "Entraînement et achat"),
+    "entr_mise":          (5, 0.5, 1000, "Mise fictive par alerte (€)", "Entraînement et achat"),
+    "entr_frais_pct":     (2, 0, 50, "Frais simulés par achat ou vente (% : échange + glissement de prix)", "Entraînement et achat"),
+    "entr_frais_fixe":    (0.05, 0, 5, "Frais fixes simulés par opération (€, frais du réseau Solana)", "Entraînement et achat"),
+    "bouton_achat":       (True, None, None, "Bouton « Acheter sur Jupiter » sous chaque alerte (chacun avec son propre wallet)", "Entraînement et achat"),
 }
 
 def defauts():

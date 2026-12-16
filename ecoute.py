@@ -5,10 +5,11 @@ Tourne en continu (service pepites-tg). Commandes :
   /regles  comment le robot choisit un token (avec les reglages actuels)
   /etat    le robot tourne-t-il ? dernier passage, alertes du jour
   /bilan   bilan des alertes terminees sur 7 jours
+  /entrainement  portefeuille fictif (aucun argent reel)
 Repond dans le groupe des alertes (TELEGRAM_CHAT_ID) et en message prive.
 Ne change jamais rien : ces commandes ne font que lire."""
 import html, json, os, sys, time, urllib.parse, urllib.request
-import analyse, bot, regles, reglages
+import analyse, bot, entrainement, regles, reglages
 
 TOKEN, CHAT = bot.TOKEN, str(bot.CHAT)
 COMMANDES = [("analyse", "Analyse complète d'un token : /analyse adresse"),
@@ -16,11 +17,13 @@ COMMANDES = [("analyse", "Analyse complète d'un token : /analyse adresse"),
              ("regles", "Comment le robot choisit un token"),
              ("etat", "Le robot tourne-t-il ? Dernières alertes"),
              ("bilan", "Résultats des alertes sur 7 jours"),
+             ("entrainement", "Portefeuille fictif : combien on aurait gagné ou perdu"),
              ("aide", "Liste des commandes")]
 ALIAS = {"start": "aide", "help": "aide", "aide": "aide", "regles": "regles", "règles": "regles", "criteres": "regles",
          "comment": "regles", "fonctionnement": "regles", "etat": "etat", "état": "etat", "statut": "etat", "bilan": "bilan",
          "analyse": "analyse", "analyser": "analyse", "a": "analyse",
-         "passage": "passage", "scan": "passage", "go": "passage"}
+         "passage": "passage", "scan": "passage", "go": "passage",
+         "entrainement": "entrainement", "entraînement": "entrainement", "fictif": "entrainement"}
 
 def txt_passage():
     f = os.path.join(bot.DIR, "demandes", "passage")
@@ -125,6 +128,8 @@ def traiter(msg, debut):
         t = txt_passage()
     elif cmd == "analyse":
         t = txt_analyse(texte)
+    elif cmd == "entrainement":
+        t = entrainement.telegram(bot.lire(bot.JOURNAL, []))
     else:
         t = bot.bilan(bot.lire(bot.JOURNAL, []), time.time() - 7 * 86400)
     for i, morceau in enumerate(t if isinstance(t, list) else [t]):   # /regles peut faire plusieurs messages

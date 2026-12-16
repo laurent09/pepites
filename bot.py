@@ -10,7 +10,7 @@ Usage : bot.py | bot.py --chats | bot.py --test | bot.py --bilan (affiche le bil
 Reglages : TELEGRAM_TOKEN, TELEGRAM_CHAT_ID, PEPITES_DIR (defaut /var/lib/pepites)."""
 import html, json, os, statistics, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
-import analyse, engouement, scanner, securite, reglages
+import analyse, engouement, entrainement, scanner, securite, reglages
 
 TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 CHAT = os.environ.get("TELEGRAM_CHAT_ID", "")
@@ -42,10 +42,12 @@ def tg(method, **params):
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.load(r)
 
-def send(text, reply_to=None):
+def send(text, reply_to=None, boutons=None):
     p = {"chat_id": CHAT, "text": text, "parse_mode": "HTML", "disable_web_page_preview": "true"}
     if reply_to:
         p.update(reply_to_message_id=reply_to, allow_sending_without_reply="true")
+    if boutons:   # [(texte, lien)] : boutons sous le message
+        p["reply_markup"] = json.dumps({"inline_keyboard": [[{"text": t, "url": u}] for t, u in boutons]}, ensure_ascii=False)
     return tg("sendMessage", **p)
 
 def ligne_securite(sec):
@@ -59,6 +61,12 @@ def ligne_securite(sec):
     if sec["alertes"]:
         txt += "\n⚠️ " + html.escape(" · ".join(sec["alertes"]))
     return txt
+
+def boutons_achat(addr, cfg):
+    """Bouton vers Jupiter (le site d'echange officiel de Solana) : chacun achete avec SON wallet, le robot ne touche a rien."""
+    if not cfg.get("bouton_achat"):
+        return None
+    return [("⚡ Acheter sur Jupiter (ton wallet)", "https://jup.ag/swap/SOL-" + urllib.parse.quote(addr, safe=""))]
 
 def fmt(t, sec):
     e = html.escape
@@ -368,7 +376,10 @@ def main():
                     passage["bloques"] += 1
                     print(f"BLOQUE {t['symbol']} : {'; '.join(sec['bloque'])}")
                 else:
-                    r = send(fmt(t, sec))
+                    try:
+                        r = send(fmt(t, sec), boutons=boutons_achat(t["addr"], cfg))
+                    except urllib.error.HTTPError:
+                        r = send(fmt(t, sec))   # si le bouton est refuse, l'alerte part quand meme
                     t["msg"] = ((r or {}).get("result") or {}).get("message_id")
                     passage["publies"] += 1
                     time.sleep(1)
@@ -405,6 +416,11 @@ def main():
     jour = ici.strftime("%Y-%m-%d")
     if cfg["actif"] and ici.hour >= cfg["bilan_heure"] and etat.get("dernier_bilan") != jour:
         send(bilan(journal, now - 24 * 3600))
+        if cfg.get("entr_actif"):
+            try:
+                send(entrainement.telegram(journal, cfg, now))
+            except Exception as e:
+                print(f"entrainement : {type(e).__name__} {e}")
         etat["dernier_bilan"] = jour
 
     etat["vus"] = vus

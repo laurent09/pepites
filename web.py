@@ -6,7 +6,7 @@ Usage : web.py [port]   (defaut 3004)"""
 import json, os, statistics, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from http.cookies import SimpleCookie
-import reglages, scanner, securite, bot, comptes, regles, analyse
+import reglages, scanner, securite, bot, comptes, regles, analyse, entrainement
 
 DIR = reglages.DIR
 COOKIE = "pepites_session"
@@ -149,7 +149,8 @@ class H(BaseHTTPRequestHandler):
             return self.envoyer(200, {"maintenant": time.time(), "journal": sorted(journal, key=lambda j: -j["t0"]),
                                       "passages": lire("passages.json", [])[-300:][::-1],
                                       "stats": stats(journal), "bilan": bot.bilan(journal, 0),
-                                      "veille": lire("veille.json", {})})
+                                      "veille": lire("veille.json", {}),
+                                      "entrainement": entrainement.resultats(journal)})
         moi = comptes.session(self.jeton())
         if not moi:
             return self.non_connecte()
@@ -169,6 +170,7 @@ class H(BaseHTTPRequestHandler):
                 "passages": lire("passages.json", [])[-150:][::-1],
                 "stats": stats(journal),
                 "bilan": bot.bilan(journal, 0),
+                "entrainement": entrainement.resultats(journal),
                 "serveur": serveur(),
             })
         if self.path == "/api/utilisateurs":
@@ -338,7 +340,7 @@ p.note{color:var(--mut);font-size:13px}
 <header><h1>💎 Pépites — tableau de bord</h1>
 <nav id="nav"><button data-s="accueil" class="on">Accueil</button><button data-s="analyse">Analyse</button><button data-s="alertes">Alertes</button><button data-s="passages">Passages</button><button data-s="regles">Comment ça marche</button><button data-s="reglages">Réglages</button><button data-s="compte">Compte</button></nav></header>
 <main>
-<section id="accueil" class="on"><div id="etatRobot"></div><div class="tok" id="serveur"></div><div class="grid" id="kpis"></div><h3>Bilan des alertes terminées</h3><pre class="bilan" id="bilan"></pre></section>
+<section id="accueil" class="on"><div id="etatRobot"></div><div class="tok" id="serveur"></div><div class="grid" id="kpis"></div><div class="tok" id="entr"></div><h3>Bilan des alertes terminées</h3><pre class="bilan" id="bilan"></pre></section>
 <section id="analyse"><div class="tok"><h3>🔬 Analyse complète d'un token</h3><p class="note">Colle l'adresse d'un token ou son lien DexScreener.</p><div class="bar"><input id="anaAddr" placeholder="Adresse ou lien DexScreener" style="flex:1;min-width:0"><button class="btn" id="anaBtn">Analyser</button></div><div id="anaRes"></div></div>
 <div class="bar"><button class="btn" id="scanBtn">Scanner maintenant</button><span class="mut" id="scanInfo"></span></div>
 <div class="filtres" id="filtreA"><button data-f="tous" class="on">Tous</button><button data-f="ok">Retenus</button><button data-f="ko">Refusés</button></div>
@@ -400,6 +402,13 @@ function rServeur(){const s=D.serveur||{},m=s.maj,a=s.attente||{};
  $('#serveur').innerHTML=h}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b)return;b.disabled=true;
  try{const r=await api('/api/action',{action:b.dataset.action});$('#msgAction').textContent=r.deja?'Déjà demandé, c\'est en cours.':(b.dataset.action==='passage'?'C\'est parti : résultat dans une minute environ (onglets Passages et Alertes, et sur Telegram).':'C\'est parti : s\'il y a du nouveau sur GitHub, il est installé dans la minute.');setTimeout(()=>charger(),60000)}catch(x){$('#msgAction').textContent=x.erreur||'Erreur'}});
+function rEntr(){const r=D.entrainement;if(!r){$('#entr').innerHTML='';return}
+ const eu=v=>v.toFixed(2).replace('.',',')+' €',sg=(t,m)=>`<span class="${t>=m?'pos':'neg'}">${t>=m?'+':'−'}${eu(Math.abs(t-m))}</span>`;
+ let h=`<h3>🎮 Entraînement — portefeuille fictif</h3><p class="note">${eu(r.frais.mise)} « achetés » à chaque alerte publiée, revendus avec les règles de sortie, frais comptés (${r.frais.pct} % + ${eu(r.frais.fixe)} par opération). Aucun argent réel.</p>`;
+ if(!r.n){$('#entr').innerHTML=h+'<p class="mut">Pas encore d\'alerte à simuler.</p>';return}
+ h+=`<p><b>${r.n} alertes : ${eu(r.mise)} misés → ${eu(r.total)}</b> (${sg(r.total,r.mise)})</p><ul class="r">`+Object.entries(r.categories).map(([c,k])=>`<li>${E(c)} : ${k.n} alertes, ${eu(k.mise)} → ${eu(k.total)} (${sg(k.total,k.mise)})</li>`).join('')+'</ul>';
+ h+='<details><summary>Détail par alerte</summary><ul class="r">'+r.lignes.slice().reverse().map(l=>`<li>${E(l.symbol)} [${E(l.categorie)}] : ${eu(l.mise)} → ${eu(l.total)} ${l.ferme?'(vendu)':'(en cours)'}${l.ventes.length?' — '+l.ventes.map(v=>E(v.pourquoi)+' à x'+v.x).join(', '):''}</li>`).join('')+'</ul></details>';
+ $('#entr').innerHTML=h}
 function rAccueil(){const s=D.stats,p=D.passages[0],r=D.reglages;
  let etat=!r.actif?'<div class="msg ko">⏸ Le robot est en pause (Réglages → Robot actif).</div>':!p?'<div class="msg ko">Le robot n\'a encore fait aucun passage.</div>':p.erreur?`<div class="msg ko">⚠️ Dernier passage ${ilya(p.t)} en erreur : ${E(p.erreur)}</div>`:(Date.now()/1000-p.t>1800?`<div class="msg ko">⚠️ Aucun passage depuis ${ilya(p.t)} : le robot est peut-être arrêté.</div>`:`<div class="msg ok">✅ Robot en marche — dernier passage ${ilya(p.t)} (${p.examines} tokens examinés, ${p.candidats} retenu${p.candidats>1?'s':''}).</div>`);
  $('#etatRobot').innerHTML=etat;
@@ -437,7 +446,7 @@ let formPret=false;async function charger(){const premier=!D;D=await api('/api/e
  $('#moiNom').textContent=D.moi.nom;$('#moiRole').textContent=D.moi.role;$('#moiRole').className='tag '+(patron()?'ok':'');
  $('#blocUsers').classList.toggle('cache',!patron());['#saveR','#resetR'].forEach(i=>$(i).classList.toggle('cache',!patron()));
  if(!patron())$('#msgR').innerHTML='<div class="msg ko">👀 Lecture seule : tu vois les réglages mais tu ne peux pas les changer.</div>';$('#noteR').textContent=patron()?'Les nouveaux réglages s\'appliquent au prochain passage du robot (moins de 5 minutes).':'Lecture seule : ton compte peut voir les réglages mais pas les changer.';
- rAccueil();rServeur();rA();rJ();rP();rRg();if(!formPret){rR();formPret=true}if(premier)chargerU()}
+ rAccueil();rServeur();rEntr();rA();rJ();rP();rRg();if(!formPret){rR();formPret=true}if(premier)chargerU()}
 $('#anaBtn').onclick=async()=>{const b=$('#anaBtn'),d=$('#anaRes');b.disabled=true;d.innerHTML='<p class="note">Analyse en cours (10 à 30 secondes)…</p>';
  try{d.innerHTML=carteAna(await api('/api/analyse',{addr:$('#anaAddr').value}))}catch(x){d.innerHTML=`<p class="neg">${E(x.erreur||'Erreur')}</p>`}b.disabled=false};
 $('#scanBtn').onclick=async()=>{const b=$('#scanBtn');b.disabled=true;b.textContent='Analyse en cours…';try{scanLive=await api('/api/scanner',{});rA()}catch(e){$('#scanInfo').textContent=e.erreur||'Erreur'}b.disabled=false;b.textContent='Scanner maintenant'};
