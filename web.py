@@ -87,25 +87,29 @@ def portefeuille(positions, prix, reel, capital):
 
 def wallet_test():
     """⏩ Wallet test (fictif) : resultats par source (entree plus tot / nouvelle source)."""
-    out = {}
+    out, cap = {}, reglages.lire()["test_capital"]
     for v in lire("precoce.json", {}).get("vus", []):
         wt = v.get("w") or {}
         if not wt.get("mise"):
             continue
-        s = out.setdefault(v.get("src", "precoce"), {"n": 0, "ouverts": 0, "gagnants": 0, "perdants": 0, "total": 0.0, "lignes": []})
+        s = out.setdefault(v.get("src", "precoce"), {"n": 0, "ouverts": 0, "gagnants": 0, "perdants": 0, "total": 0.0, "lignes": [],
+                                                     "capital": cap, "gains": 0.0, "pertes": 0.0, "en_cours": 0.0})
         s["n"] += 1
         if wt.get("ouvert"):
             s["ouverts"] += 1
             x = (v.get("p_actuel") or 0) / v["p"] if v.get("p") else 0
             res = None
+            s["en_cours"] += wt["mise"] * 0.98 * 0.98 * x - wt["mise"]
         else:
             res = wt["recu"] - wt["mise"]
             s["total"] += res
             s["gagnants" if res > 0 else "perdants"] += 1
+            s["gains" if res > 0 else "pertes"] += res
             x = wt.get("x")
         s["lignes"].append({"symbol": v.get("symbol"), "t": wt.get("t") or v["t"], "ouvert": bool(wt.get("ouvert")),
                             "x": x, "resultat": res, "pourquoi": wt.get("pourquoi"), "url": v.get("url")})
     for s in out.values():
+        s["solde"] = round(s["capital"] + s["total"] + s["en_cours"], 6)
         s["total"] = round(s["total"], 6)
         s["lignes"] = sorted(s["lignes"], key=lambda l: -l["t"])[:30]
     return out
@@ -236,6 +240,7 @@ class H(BaseHTTPRequestHandler):
                                       "precoce": lire("precoce.json", {}).get("vus", []),
                                       "entrainement": entrainement.resultats(journal),
                                       "variantes": entrainement.variantes(journal),
+                                      "soldes": entrainement.soldes(journal), "wtest": wallet_test(),
                                       "achat": {"etat": lire("achats/etat.json", None), "positions": lire("achats/positions.json", [])}})
         moi = comptes.session(self.jeton())
         if not moi:
@@ -260,6 +265,7 @@ class H(BaseHTTPRequestHandler):
                 "variantes": entrainement.variantes(journal),
                 "achat": achat_resume(),
                 "wtest": wallet_test(),
+                "soldes": entrainement.soldes(journal),
                 "veille": [v for v in lire("veille.json", {}).get("vus", [])][-40:][::-1],
                 "tendance": lire("tendance.json", {}).get("vus", [])[-20:][::-1],
                 "precoce": lire("precoce.json", {}).get("vus", [])[-30:][::-1],
@@ -519,6 +525,9 @@ function rMethodes(){const V=D.variantes;let h='<h2>⚖️ Méthodes de vente te
  const pc=(t,m)=>{if(!m)return '<span class="mut">—</span>';const v=(t/m-1)*100;return `<b class="${v>=0?'pos':'neg'}">${v>=0?'+':'−'}${Math.abs(v).toFixed(0)} %</b>`};
  const L=Object.values(V.variantes).map(v=>({...v,l:v.categories['lancé']||{n:0,mise:0,total:0}})).sort((a,b)=>(b.l.mise?b.l.total/b.l.mise:0)-(a.l.mise?a.l.total/a.l.mise:0));
  h+=`<p class="note">${V.n} alerte${V.n>1?'s':''} testée${V.n>1?'s':''} depuis le ${quand(V.depuis)}. Classées par résultat sur 🟢 lancé (ce que le wallet achète).</p>`;
+ const S=D.soldes||{};h+=`<h3>💼 Solde de chaque wallet (parti de ${SOLf(D.reglages.test_capital)}, ${SOLf(D.reglages.test_mise)} par achat)</h3>`;
+ h+=Object.entries(S).sort((a,b)=>b[1].solde-a[1].solde).map(([k,s],i)=>{const v=V.variantes[k]||{};const d=s.solde-s.capital;return `<details class="li"><summary style="display:flex;justify-content:space-between;width:100%"><span><span class="nom">${i===0?'🏆 ':''}${E(v.nom||k)}</span><br><span class="det">${s.n} achat${s.n>1?'s':''}${s.ouverts?' · '+s.ouverts+' en cours':''}</span></span><span class="res"><b class="${d>=0?'pos':'neg'}">${SOLf(s.solde)}</b></span></summary>${carteSolde(s)}</details>`}).join('');
+ h+=`<h3>Comparaison en % (mêmes alertes pour tous)</h3>`;
  h+=L.map((v,i)=>`<div class="li"><div><div class="nom">${i===0?'🏆 ':''}${E(v.nom)}</div><div class="det">toutes les alertes : ${pc(v.total,v.mise)}</div></div><div class="res">${pc(v.l.total,v.l.mise)}<div class="det">🟢 lancé (${v.l.n})</div></div></div>`).join('');
  $('#methodes').innerHTML=h}
 function rEntr(){const r=D.entrainement;if(!r){$('#entr').innerHTML='';return}
@@ -624,10 +633,12 @@ api('/api/moi').then(entrer).catch(e=>{if(!e||!('code_actif' in e)){$('#login').
 setInterval(()=>{if(D)charger().catch(()=>{})},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)charger().catch(()=>{})});
 window.addEventListener('pageshow',e=>{if(e.persisted&&D)charger().catch(()=>{})});
+function carteSolde(s){const d=s.solde-s.capital;return `<div class="gros ${d>=0?'pos':'neg'}">${SOLf(s.solde)}</div><div class="mut">parti de ${SOLf(s.capital)} · ${SOLf(d,1)}</div>
+ <p>✅ ${s.gagnants} gagnant${s.gagnants>1?'s':''} : <b class="pos">${SOLf(s.gains,1)}</b> · ❌ ${s.perdants} perdant${s.perdants>1?'s':''} : <b class="neg">${SOLf(s.pertes,1)}</b>${s.ouverts?` · ⏳ ${s.ouverts} en cours : ${SOLf(s.en_cours,1)}`:''}</p>`}
 function rWtest(){const T=D.wtest||{},noms={precoce:'⏩ Entrée plus tôt (dès 100 k$)',nouv:'⏩ 🆕 Nouvelle source'};
  let h='<h2>⏩ Wallet test (fictif)</h2><div class="aide">Achète 0,05 SOL de chaque token repéré <b>avant</b> les vraies alertes, et revend tout à ×2, stop −30 %, sinon après 2 h. Mêmes messages sur Telegram (« WALLET TEST »).</div>';
  const ks=Object.keys(noms).filter(k=>T[k]);if(!ks.length){$('#wtest').innerHTML=h+'<p class="mut">Pas encore d\'achat.</p>';return}
- for(const k of ks){const s=T[k];h+=`<h3>${noms[k]}</h3><p><b class="${s.total>=0?'pos':'neg'}">${SOLf(s.total,1)}</b> sur les achats finis · ${s.gagnants} gagnant${s.gagnants>1?'s':''}, ${s.perdants} perdant${s.perdants>1?'s':''}${s.ouverts?', '+s.ouverts+' en cours':''}</p>`;
+ for(const k of ks){const s=T[k];h+=`<h3>${noms[k]}</h3>`+carteSolde(s);
   h+=s.lignes.map(l=>`<div class="li"><div><div class="nom">${E(l.symbol||'?')}</div><div class="det">${quand(l.t)}${l.pourquoi?' · '+E(l.pourquoi):''}</div></div><div class="res">${l.ouvert?`<b class="${cx(l.x)}">${X(l.x)}</b><div class="det">en cours</div>`:`<b class="${l.resultat>=0?'pos':'neg'}">${SOLf(l.resultat,1)}</b><div class="det">vendu ${X(l.x)}</div>`}</div></div>`).join('')}
  $('#wtest').innerHTML=h}
 </script></body></html>"""

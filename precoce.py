@@ -150,13 +150,18 @@ def gerer(v, px, liq, now, c, vus):
     fermes = [u["w"] for u in vus if (u.get("w") or {}).get("mise") and not u["w"].get("ouvert")
               and u.get("src", "precoce") == v.get("src", "precoce")]
     total = sum(f["recu"] - f["mise"] for f in fermes)
+    ouverts = [u for u in vus if (u.get("w") or {}).get("ouvert") and u.get("src", "precoce") == v.get("src", "precoce")]
+    en_cours = sum(u["w"]["mise"] * (1 - FRAIS) ** 2 * ((u.get("p_actuel") or 0) / u["p"] if u.get("p") else 0) - u["w"]["mise"] for u in ouverts)
+    solde = c["test_capital"] + total + en_cours
     gagnes = sum(1 for f in fermes if f["recu"] > f["mise"])
     m = int((now - w["t"]) / 60)
     envoyer(f"{TETES.get(v.get('src'), TETES['precoce'])}\n{'🟩' if gain >= 0 else '🟥'} <b>VENTE</b> — tout à <b>{bot.xx(x)}</b> après {m // 60} h {m % 60:02d}\n"
             f"💎 <b>{html.escape(v['symbol'])}</b>\n{pourquoi}\n"
             f"{'✅' if gain >= 0 else '❌'} Résultat : <b>{'+' if gain >= 0 else '−'}{sol(abs(gain))} SOL</b> ({'+' if gain >= 0 else '−'}{abs(gain) / w['mise'] * 100:.0f} %)\n\n"
             f"📒 Bilan de ce test : {len(fermes)} achat{'s' if len(fermes) > 1 else ''} fini{'s' if len(fermes) > 1 else ''}, "
-            f"{gagnes} gagnant{'s' if gagnes > 1 else ''} → <b>{'+' if total >= 0 else '−'}{sol(abs(total))} SOL</b>")
+            f"{gagnes} gagnant{'s' if gagnes > 1 else ''} → <b>{'+' if total >= 0 else '−'}{sol(abs(total))} SOL</b>\n"
+            f"💼 Solde du wallet : <b>{sol(solde)} SOL</b> (parti de {sol(c['test_capital'])} SOL"
+            + (f", {len(ouverts)} achat{'s' if len(ouverts) > 1 else ''} en cours)" if ouverts else ")"))
 
 def age(h):
     return f"{h * 60:.0f} min" if h < 1 else f"{h:.0f} h" if h < 48 else f"{h / 24:.0f} jours"

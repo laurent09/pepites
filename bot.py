@@ -318,7 +318,7 @@ def suivre(journal, now, cfg=None):
             try:
                 ev = entrainement.avancer(j, res[j["addr"]][0], res[j["addr"]][1], now, cfg)
                 if cfg.get("methodes_telegram"):
-                    for m in entrainement.messages_wallets(j, ev, cfg):
+                    for m in entrainement.messages_wallets(j, ev, cfg, journal):
                         send(m)
                         time.sleep(1)
                     m = entrainement.message_methodes(j, cfg)

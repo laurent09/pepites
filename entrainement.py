@@ -165,7 +165,7 @@ COURTS = {"actuelle": "Actuelle", "x1_13": "Revente ×1 dès ×1,3", "x1_15": "R
           "temps1h": "Actuelle + sortie 1 h", "x2_2h": "Tout à ×2 + sortie 2 h", "petits": "Petits gains ×1,3",
           "x15_1h": "Tout à ×1,5 + sortie 1 h"}
 
-def messages_wallets(j, ev, c):
+def messages_wallets(j, ev, c, journal=None):
     """Un message par passage et par alerte : quels wallets fictifs (numero + methode) achetent ou vendent."""
     import bot
     if not ev:
@@ -174,11 +174,12 @@ def messages_wallets(j, ev, c):
     out = []
     achats = [k for k, t, _, _ in ev if t == "achat"]
     if achats:
-        out.append(f"🛒 <b>{len(achats)} WALLETS FICTIFS · ACHAT</b>\n{nom}\nChacun mise {euros(c['entr_mise'])} et revendra à sa façon :\n"
+        out.append(f"🛒 <b>{len(achats)} WALLETS FICTIFS · ACHAT</b>\n{nom}\nChacun mise {sol(c['test_mise'])} (fictif) et revendra à sa façon :\n"
                    + "\n".join(f"{NUMEROS.get(k, '▫️')} {html.escape(COURTS.get(k, k))}" for k in achats))
     ventes = [(k, part, pq) for k, t, part, pq in ev if t == "vente"]
     if ventes:
         st, x = j["strat"], ventes and j["strat"][ventes[0][0]].get("x")
+        so = soldes(journal or [j], c)
         lignes, gain = [], 0
         for k, part, pq in ventes:
             v = st[k]
@@ -187,7 +188,8 @@ def messages_wallets(j, ev, c):
             if v["ferme"]:
                 r = (v["recu"] / v["mise"] - 1) * 100
                 gain += r
-                ligne += f" → {'✅ +' if r >= 0 else '❌ −'}{abs(r):.0f} %"
+                ligne += (f" → {'✅' if r >= 0 else '❌'} <b>{sol(r / 100 * c['test_mise'], True)}</b> ({'+' if r >= 0 else '−'}{abs(r):.0f} %)"
+                          + (f"\n      💼 solde {sol(so[k]['solde'])}" if journal else ""))
             lignes.append(ligne)
         hauts = [j["strat"][k]["ventes"][-1][1] >= 1 for k, _, _ in ventes]
         icone = "🟩" if all(hauts) else "🟥" if not any(hauts) else "🟨"
@@ -241,6 +243,38 @@ def variantes(journal, c=None):
             k["mise"], k["total"] = round(k["mise"], 2), round(k["total"], 2)
         out["variantes"][cle] = r
     return out
+
+def soldes(journal, c=None):
+    """Solde en SOL de chacun des 7 wallets de test : capital de depart + gains − pertes (+ valeur des achats en cours).
+    Chaque achat compte « test_mise » SOL ; le resultat garde le meme % que la simulation (frais compris)."""
+    c = c or reglages.lire()
+    pct, fixe, mise = c["entr_frais_pct"] / 100, c["entr_frais_fixe"], c["test_mise"]
+    out = {}
+    for cle in VARIANTES:
+        s = {"capital": c["test_capital"], "n": 0, "ouverts": 0, "gagnants": 0, "perdants": 0, "gains": 0.0, "pertes": 0.0, "en_cours": 0.0}
+        for j in journal:
+            st = (j.get("strat") or {}).get(cle)
+            if not st or st.get("exclu") or not st.get("mise"):
+                continue
+            q = max(st["mise"] - fixe, 0) * (1 - pct)
+            val = st["recu"] + (max(q * st["reste"] * st.get("x", 1) * (1 - pct) - fixe, 0) if not st["ferme"] else 0)
+            res = (val / st["mise"] - 1) * mise
+            s["n"] += 1
+            if not st["ferme"]:
+                s["ouverts"] += 1
+                s["en_cours"] += res
+            elif res > 0:
+                s["gagnants"] += 1; s["gains"] += res
+            else:
+                s["perdants"] += 1; s["pertes"] += res
+        s["resultat"] = s["gains"] + s["pertes"]
+        s["solde"] = s["capital"] + s["resultat"] + s["en_cours"]
+        out[cle] = {k: round(v, 6) if isinstance(v, float) else v for k, v in s.items()}
+    return out
+
+def sol(v, signe=False):
+    t = f"{abs(v):.3f}".replace(".", ",") + " SOL"
+    return (("+" if v >= 0 else "−") if signe else ("−" if v < 0 else "")) + t
 
 def euros(v):
     return f"{v:,.2f} €".replace(",", " ").replace(".", ",")
