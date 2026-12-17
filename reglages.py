@@ -67,6 +67,8 @@ SCHEMA = {
     "precoce_mc_min":     (100000, 10000, 1e9, "Market cap minimum ($) (vrai robot : réglage « Tokens lancés »)", "Lancé précoce (test entrée plus tôt)"),
     "precoce_vol_min":    (60000, 0, 1e10, "Volume 24 h minimum ($)", "Lancé précoce (test entrée plus tôt)"),
     "precoce_tx_min":     (600, 0, 1e7, "Transactions 24 h minimum", "Lancé précoce (test entrée plus tôt)"),
+    "nouv_actif":         (True, None, None, "🆕 Nouvelle source (test) : regarder aussi plus de listes GeckoTerminal. Les tokens trouvés seulement par elle ne sont jamais publiés : le ⏩ wallet test les achète en fictif", "Lancé précoce (test entrée plus tôt)"),
+    "nouv_minutes":       (3, 1, 60, "🆕 Nouvelle source : relire les listes toutes les (minutes)", "Lancé précoce (test entrée plus tôt)"),
     "precoce_wallet":     (True, None, None, "⏩ Wallet test : achète (en fictif) chaque token précoce sûr, et l'annonce sur Telegram", "Lancé précoce (test entrée plus tôt)"),
     "precoce_w_mise":     (0.05, 0.001, 10, "⏩ Wallet test : mise fictive par achat (SOL)", "Lancé précoce (test entrée plus tôt)"),
     "precoce_w_objectif": (2, 1.1, 100, "⏩ Wallet test : tout revendre à ce multiple (×)", "Lancé précoce (test entrée plus tôt)"),

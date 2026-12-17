@@ -6,7 +6,7 @@ Chaque token examine recoit un verdict : "TOT (<100k)", "LANCE" ou None, avec le
 Les seuils viennent des reglages (reglages.py). Ce n'est PAS un conseil d'achat : c'est un filtre.
 Usage : scanner.py          -> les tokens qui passent
         scanner.py --tout   -> tous les tokens examines, avec les raisons des refus"""
-import json, re, sys, time, urllib.parse, urllib.request
+import json, os, re, sys, time, urllib.parse, urllib.request
 import reglages
 
 API = "https://api.dexscreener.com"
@@ -39,6 +39,52 @@ def gecko_tendance():
                 h1 = 0
             out.append((tid[7:], (a.get("name") or "").split(" / ")[0], h1))
     return out
+
+CACHE_NOUV = os.path.join(reglages.DIR, "source_test.json")
+
+def gecko_pools(chemin):
+    """Adresses des tokens d'une liste de pools GeckoTerminal ([] si le service ne repond pas)."""
+    req = urllib.request.Request(GECKO + chemin, headers={"User-Agent": "pepites-scanner/1.0 (script perso)", "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            d = json.load(r)
+    except Exception:
+        return []
+    out = []
+    for p in d.get("data") or []:
+        tid = ((((p.get("relationships") or {}).get("base_token") or {}).get("data") or {}).get("id") or "")
+        if tid.startswith("solana_"):
+            out.append(tid[7:])
+    return out
+
+LISTES_TEST = ("/networks/solana/trending_pools?duration=5m&page=1", "/networks/solana/trending_pools?duration=5m&page=2",
+               "/networks/solana/trending_pools?duration=1h&page=2", "/networks/solana/trending_pools?duration=1h&page=3",
+               "/networks/solana/trending_pools?duration=6h&page=1", "/networks/solana/trending_pools?duration=6h&page=2",
+               "/networks/solana/dexes/pumpswap/pools?page=1&sort=h24_volume_usd_desc",
+               "/networks/solana/dexes/pumpswap/pools?page=2&sort=h24_volume_usd_desc")
+
+def source_test(c):
+    """🆕 Nouvelle source (TEST) : plus de listes GeckoTerminal (tendances 5 min / 1 h / 6 h, tokens « diplômés »
+    de pump.fun les plus échangés). Relue toutes les N minutes seulement, pour rester sous la limite de GeckoTerminal."""
+    try:
+        with open(CACHE_NOUV) as f:
+            d = json.load(f)
+    except (FileNotFoundError, ValueError):
+        d = {}
+    if time.time() - d.get("t", 0) < c["nouv_minutes"] * 60:
+        return set(d.get("addrs") or [])
+    addrs = set()
+    for chemin in LISTES_TEST:
+        addrs.update(gecko_pools(chemin))
+        time.sleep(1.5)
+    if addrs:
+        try:
+            with open(CACHE_NOUV + ".tmp", "w") as f:
+                json.dump({"t": time.time(), "addrs": sorted(addrs)}, f)
+            os.replace(CACHE_NOUV + ".tmp", CACHE_NOUV)
+        except OSError:
+            pass
+    return addrs
 
 def mots(texte):
     return {m for m in re.findall(r"[a-z]{4,}", (texte or "").lower()) if m not in MOTS_VIDES}
@@ -143,6 +189,13 @@ def scan(cfg=None):
         # pas les dizaines de copies creees aujourd'hui
         ilya = time.time() * 1000 - c["reveil_age_min_j"] * 86400 * 1000
         pairs = [p for p in pairs if (p.get("pairCreatedAt") or 9e15) <= ilya]
+    test = set()
+    if c.get("nouv_actif"):
+        try:
+            test = source_test(c) - addrs - {p["baseToken"]["address"] for p in pairs if p.get("baseToken")}
+        except Exception:
+            test = set()
+        addrs.update(test)
     addrs = list(addrs)
     for i in range(0, len(addrs), 30):
         pairs += get("/tokens/v1/solana/" + ",".join(addrs[i:i + 30]))
@@ -191,6 +244,11 @@ def scan(cfg=None):
                     c, lance_mc_min=c["precoce_mc_min"], lance_vol_min=c["precoce_vol_min"], lance_tx_min=c["precoce_tx_min"],
                     lance_age_max_h=max(c["lance_age_max_h"], c["precoce_age_max_j"] * 24))):
                 t["precoce"] = True   # aurait ete « lance » avec des seuils un peu plus bas (observation)
+        if a in test and (t["tag"] or t.get("precoce")):
+            # trouve SEULEMENT par la nouvelle source : jamais publie pendant le test, achete par le ⏩ wallet test
+            t["source_test"], t["tag_test"] = True, t["tag"] or "LANCE précoce"
+            t["tag"], t["precoce"] = None, True
+            t["raisons"] = t["raisons"] or ["nouvelle source en test : pas publié"]
         out.append(t)
     out.sort(key=lambda t: (t["tag"] is None, len(t["raisons"]), -t["vol"]))
     return out

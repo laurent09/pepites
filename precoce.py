@@ -35,7 +35,7 @@ def passage(tous, journal, now, cfg, marches):
         if t.get("precoce") and t["addr"] not in deja and t.get("price"):
             v = {"addr": t["addr"], "symbol": t["symbol"], "t": now, "p": t["price"], "mc": t["mc"],
                  "vol": t["vol"], "tx": t["b"] + t["s"], "url": t["url"], "age_h": round(t["age_h"], 1), "pmax": t["price"], "p_actuel": t["price"],
-                 "liq0": t.get("liq")}
+                 "liq0": t.get("liq"), "src": "nouv" if t.get("source_test") else "precoce", "tag_test": t.get("tag_test")}
             vus.append(v)
             deja.add(t["addr"])
             if cfg.get("precoce_wallet") and cfg.get("actif"):
@@ -74,7 +74,14 @@ def passage(tous, journal, now, cfg, marches):
 
 # ---------- ⏩ Wallet test (fictif) : on achete des le reperage precoce, pour voir si entrer plus tot rapporte ----------
 FRAIS = 0.02   # 2 % par achat ou vente (echange + glissement de prix), comme les autres wallets fictifs
-TETE = "⏩ <b>WALLET TEST · ENTRÉE PLUS TÔT</b>"
+TETES = {"precoce": "⏩ <b>WALLET TEST · ENTRÉE PLUS TÔT</b>", "nouv": "⏩ <b>WALLET TEST · 🆕 NOUVELLE SOURCE</b>"}
+COMME = {"TOT (<100k)": "🟡 tôt", "LANCE": "🟢 lancé", "REVEIL": "🔵 réveil", "LANCE précoce": "🟢 lancé (seuils plus bas)"}
+
+def tete(v):
+    t = TETES.get(v.get("src"), TETES["precoce"])
+    if v.get("src") == "nouv" and v.get("tag_test"):
+        t += f"\n<i>Trouvé seulement par la nouvelle source · aurait été {COMME.get(v['tag_test'], v['tag_test'])}</i>"
+    return t
 
 def envoyer(texte):
     import bot
@@ -108,7 +115,7 @@ def acheter(v, t, journal, now, c):
     v["w"] = {"mise": mise, "recu": 0.0, "ouvert": True, "max": 1.0, "t": now}
     top10 = (sec.get("infos") or {}).get("top10")
     e = html.escape
-    envoyer(f"{TETE}\n🛒 <b>ACHAT</b> — {sol(mise)} SOL (fictif)\n💎 <b>{e(t['symbol'])}</b>\n\n"
+    envoyer(f"{tete(v)}\n🛒 <b>ACHAT</b> — {sol(mise)} SOL (fictif)\n💎 <b>{e(t['symbol'])}</b>\n\n"
             f"💰 Vaut <b>{scanner.fmt_usd(t['mc'])}</b> · créé il y a {age(t['age_h'])}\n"
             f"📈 {pct(t.get('h1p'))} sur 1 h · {pct(t.get('h24p'))} sur 24 h\n"
             + (f"🛡 Sécurité ✅ · les 10 plus gros ont {top10:.0f} %\n" if isinstance(top10, (int, float)) else "")
@@ -140,14 +147,15 @@ def gerer(v, px, liq, now, c, vus):
     w.update(ouvert=False, recu=round(recu, 6), x=round(x, 3), fin=now, pourquoi=pourquoi)
     gain = recu - w["mise"]
     import bot
-    fermes = [u["w"] for u in vus if (u.get("w") or {}).get("mise") and not u["w"].get("ouvert")]
+    fermes = [u["w"] for u in vus if (u.get("w") or {}).get("mise") and not u["w"].get("ouvert")
+              and u.get("src", "precoce") == v.get("src", "precoce")]
     total = sum(f["recu"] - f["mise"] for f in fermes)
     gagnes = sum(1 for f in fermes if f["recu"] > f["mise"])
     m = int((now - w["t"]) / 60)
-    envoyer(f"{TETE}\n{'🟩' if gain >= 0 else '🟥'} <b>VENTE</b> — tout à <b>{bot.xx(x)}</b> après {m // 60} h {m % 60:02d}\n"
+    envoyer(f"{TETES.get(v.get('src'), TETES['precoce'])}\n{'🟩' if gain >= 0 else '🟥'} <b>VENTE</b> — tout à <b>{bot.xx(x)}</b> après {m // 60} h {m % 60:02d}\n"
             f"💎 <b>{html.escape(v['symbol'])}</b>\n{pourquoi}\n"
             f"{'✅' if gain >= 0 else '❌'} Résultat : <b>{'+' if gain >= 0 else '−'}{sol(abs(gain))} SOL</b> ({'+' if gain >= 0 else '−'}{abs(gain) / w['mise'] * 100:.0f} %)\n\n"
-            f"📒 Bilan du test : {len(fermes)} achat{'s' if len(fermes) > 1 else ''} fini{'s' if len(fermes) > 1 else ''}, "
+            f"📒 Bilan de ce test : {len(fermes)} achat{'s' if len(fermes) > 1 else ''} fini{'s' if len(fermes) > 1 else ''}, "
             f"{gagnes} gagnant{'s' if gagnes > 1 else ''} → <b>{'+' if total >= 0 else '−'}{sol(abs(total))} SOL</b>")
 
 def age(h):
