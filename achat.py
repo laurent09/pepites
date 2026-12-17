@@ -10,7 +10,7 @@
 - Les echanges passent par Jupiter (lite-api.jup.ag), le reseau par un noeud RPC Solana (RPC_URL).
 Usage : achat.py          boucle continue (service)
         achat.py --adresse affiche l'adresse publique du wallet"""
-import base64, glob, json, os, sys, time, urllib.request
+import base64, html, glob, json, os, sys, time, urllib.request
 from datetime import datetime
 import reglages
 
@@ -161,6 +161,15 @@ def annoncer(texte):
     except Exception as e:
         print(f"telegram : {type(e).__name__}", flush=True)
 
+def wallet_nom(reel):
+    """Etiquette en tete de chaque message, pour savoir d'un coup d'oeil quel wallet agit."""
+    return "👛 <b>VRAI WALLET</b>" if reel else "🧪 <b>WALLET FICTIF</b>"
+
+RAISONS = {"chute": "chute de −50 %", "retombe": "ça retombe", "rug": "rug", "fin du suivi": "fin du suivi"}
+
+def raison_claire(r):
+    return RAISONS.get(r, r.replace("palier x", "objectif ×"))
+
 def sol(v):
     return f"{v:.4f}".rstrip("0").rstrip(".").replace(".", ",") + " SOL"
 
@@ -187,22 +196,22 @@ def acheter(dem, cfg, cle, adresse, positions, etat, prix):
     if any(p["addr"] == dem["addr"] and p["ouverte"] for p in positions):
         return None
     if time.time() - dem.get("t", 0) > DEMANDE_MAX_AGE:
-        return f"⏭ {nom} : alerte trop ancienne, pas d'achat en retard."
+        return f"⏭ {wallet_nom(reel)} · <b>{html.escape(nom)}</b> pas acheté : alerte trop ancienne, pas d'achat en retard."
     du_jour = [p for p in positions if jour(p["t"]) == jour()]
     if len(du_jour) >= cfg["achat_max_jour"]:
-        return f"⏭ {nom} : déjà {len(du_jour)} achats aujourd'hui (limite {cfg['achat_max_jour']})."
+        return f"⏭ {wallet_nom(reel)} · <b>{html.escape(nom)}</b> pas acheté : déjà {len(du_jour)} achats aujourd'hui (limite {cfg['achat_max_jour']})."
     if resultat_jour(positions, prix) <= -cfg["achat_perte_max_jour"]:
         return None   # le message d'arret a deja ete envoye
     mise = cfg["achat_mise_sol"]
     if reel and etat.get("solde") is not None and etat["solde"] < mise + RESERVE:
-        return f"⚠️ {nom} : solde insuffisant ({sol(etat['solde'])}), achat annulé. Ajoute des SOL sur le wallet du robot."
+        return f"⚠️ {wallet_nom(reel)} · <b>{html.escape(nom)}</b> pas acheté : solde insuffisant ({sol(etat['solde'])}), achat annulé. Ajoute des SOL sur le wallet du robot."
     q = devis(SOL, dem["addr"], mise * LAMPORTS, cfg)
     impact = float(q.get("priceImpactPct") or 0) * 100
     if impact > cfg["achat_impact_max"]:
-        return f"⏭ {nom} : l'achat ferait bouger le prix de {impact:.1f} % (> {cfg['achat_impact_max']:g} %), pas d'achat."
+        return f"⏭ {wallet_nom(reel)} · <b>{html.escape(nom)}</b> pas acheté : l'achat ferait bouger le prix de {str(round(impact, 1)).replace('.', ',')} % (limite {cfg['achat_impact_max']:g} %)."
     m = marches([dem["addr"]]).get(dem["addr"], (0, 0))
     if not m[0]:
-        return f"⏭ {nom} : prix introuvable, pas d'achat."
+        return f"⏭ {wallet_nom(reel)} · <b>{html.escape(nom)}</b> pas acheté : prix introuvable, pas d'achat."
     sig = None
     if reel:
         sig = echanger(q, cle, adresse)
@@ -218,9 +227,11 @@ def acheter(dem, cfg, cle, adresse, positions, etat, prix):
                       "px0": m[0], "liq0": m[1], "pmax": m[0], "paliers": [], "ventes": [],
                       "sol_recu": 0.0, "ouverte": True, "sig": sig})
     lien = f"\n<a href=\"https://solscan.io/tx/{sig}\">Voir la transaction</a>" if sig else ""
-    return (f"🛒 <b>ACHAT{'' if reel else ' (simulation 🧪)'} — {nom}</b>\n"
-            f"{sol(mise)} → au prix de ${m[0]:.8g} · alerte {dem.get('tag')}\n"
-            f"Revente auto : moitié à x{cfg['sortie_x']:g}, tout à −{cfg['sortie_chute']:g} % ou au rug.{lien}")
+    import bot
+    return (f"🛒 {wallet_nom(reel)} · <b>ACHAT</b>\n"
+            f"💎 <b>{html.escape(nom)}</b> {bot.rond(dem.get('tag'))}\n"
+            f"💸 {sol(mise)} misés\n"
+            f"<i>Revente auto : moitié à ×{cfg['sortie_x']:g}, tout à −{cfg['sortie_chute']:g} % ou au rug.</i>{lien}")
 
 def vendre(p, part, raison, cfg, cle, adresse, x):
     """Vend `part` (0-1) des tokens restants. Renvoie le message."""
@@ -241,12 +252,14 @@ def vendre(p, part, raison, cfg, cle, adresse, x):
     if p["tokens_restants"] <= 0 or part >= 1:
         p["ouverte"] = False
     bilan = p["sol_recu"] - p["mise"]
-    fin = (f"\nPosition fermée : {sol(p['mise'])} misés → {sol(p['sol_recu'])} "
-           f"({'+' if bilan >= 0 else '−'}{sol(abs(bilan))})") if not p["ouverte"] else ""
+    fin = (f"\n{'✅' if bilan >= 0 else '❌'} <b>Terminé : {'+' if bilan >= 0 else '−'}{sol(abs(bilan))}</b> "
+           f"({sol(p['mise'])} misés → {sol(p['sol_recu'])} récupérés)") if not p["ouverte"] else "\n<i>Le reste continue.</i>"
     lien = f"\n<a href=\"https://solscan.io/tx/{sig}\">Voir la transaction</a>" if sig else ""
     icone = "🟩" if x >= 1 else "🟥"
-    return (f"🛒{icone} <b>VENTE{'' if p['reel'] else ' (simulation 🧪)'} — {p['symbol']}</b> : "
-            f"{'tout' if part >= 1 else f'{part * 100:.0f} %'} à x{x:.2f} ({raison}) → {sol(recu)}{fin}{lien}")
+    import bot
+    return (f"{icone} {wallet_nom(p['reel'])} · <b>VENTE</b>\n"
+            f"💎 <b>{html.escape(p['symbol'])}</b> {bot.rond(p.get('tag'))} — {'tout' if part >= 1 else f'{part * 100:.0f} %'} à <b>{bot.xx(x)}</b> "
+            f"({raison_claire(raison)})\n💰 {sol(recu)} récupérés{fin}{lien}")
 
 def surveiller(positions, prix, cfg, cle, adresse):
     messages = []

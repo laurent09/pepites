@@ -314,6 +314,9 @@ def suivre(journal, now, cfg=None):
             j["p_actuel"], j["liq_actuelle"] = res[j["addr"]]
             try:
                 entrainement.avancer(j, res[j["addr"]][0], res[j["addr"]][1], now, cfg)
+                m = entrainement.message_methodes(j, cfg) if cfg.get("methodes_telegram") else None
+                if m:
+                    send(m)
             except Exception as e:
                 print(f"entrainement {j['symbol']} : {type(e).__name__} {e}")
     sorties(journal, now, cfg, res)

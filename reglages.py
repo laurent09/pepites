@@ -79,6 +79,7 @@ SCHEMA = {
     "tendance_hausse":    (30, 0, 10000, "Hausse minimum depuis le creux des 10 derniers jours (%)", "Tendance longue (test)"),
     "tableau_actif":      (True, None, None, "Message épinglé « Pépites en cours », mis à jour à chaque passage", "Tableau épinglé"),
     "entr_actif":         (True, None, None, "Bilan quotidien du portefeuille fictif (entraînement, aucun argent réel)", "Entraînement et achat"),
+    "methodes_telegram":  (True, None, None, "Message Telegram « Test des méthodes » quand les 7 wallets fictifs ont tout revendu une alerte", "Entraînement et achat"),
     "entr_mise":          (5, 0.5, 1000, "Mise fictive par alerte (€)", "Entraînement et achat"),
     "entr_frais_pct":     (2, 0, 50, "Frais simulés par achat ou vente (% : échange + glissement de prix)", "Entraînement et achat"),
     "entr_frais_fixe":    (0.05, 0, 5, "Frais fixes simulés par opération (€, frais du réseau Solana)", "Entraînement et achat"),

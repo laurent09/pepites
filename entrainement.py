@@ -156,6 +156,25 @@ def avancer(j, px, liq, now, c):
         st["max"] = max(st["max"], x)
         st["x"] = round(x, 4)
 
+COURTS = {"actuelle": "Actuelle", "x1_13": "Revente ×1 dès ×1,3", "x1_15": "Revente ×1 dès ×1,5",
+          "temps1h": "Actuelle + sortie 1 h", "x2_2h": "Tout à ×2 + sortie 2 h", "petits": "Petits gains ×1,3",
+          "x15_1h": "Tout à ×1,5 + sortie 1 h"}
+
+def message_methodes(j, c):
+    """Quand toutes les methodes ont tout revendu une alerte : un seul message avec le classement. None sinon."""
+    st = j.get("strat") or {}
+    if j.get("strat_annonce") or st.get("exclu") or not all(k in st and not st[k].get("exclu") and st[k]["ferme"] for k in VARIANTES):
+        return None
+    j["strat_annonce"] = True
+    import bot
+    pct, fixe = c["entr_frais_pct"] / 100, c["entr_frais_fixe"]
+    res = sorted(((st[k]["recu"] / st[k]["mise"] - 1) * 100, COURTS.get(k, nom)) for k, (nom, _) in VARIANTES.items())[::-1]
+    med = ["🏆", "🥈", "🥉"]
+    lignes = [f"{med[i] if i < 3 else '▫️'} {'+' if v >= 0 else '−'}{abs(v):.0f} % · {html.escape(nom)}" for i, (v, nom) in enumerate(res)]
+    return (f"⚖️ <b>TEST DES MÉTHODES</b> (wallets fictifs)\n💎 <b>{html.escape(j['symbol'])}</b> {bot.rond(j.get('tag'))} — "
+            f"les {len(VARIANTES)} méthodes ont tout revendu :\n" + "\n".join(lignes) +
+            "\n<i>Mêmes achats, même prix. Classement général : dashboard → Portefeuille.</i>")
+
 def variantes(journal, c=None):
     """Resultat de chaque variante sur les memes alertes (celles suivies depuis l'arrivee de la comparaison)."""
     c = c or reglages.lire()
