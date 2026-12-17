@@ -98,13 +98,14 @@ def avancer(j, px, liq, now, c):
     """Fait avancer les portefeuilles fictifs de chaque variante pour cette alerte (appele a chaque passage).
     Une variante ne demarre que sur une alerte toute fraiche (moins de 15 min), pour que tout le monde
     « achete » au meme prix."""
+    ev = []
     if not j.get("publie") or "liq0" not in j or not j.get("p0") or not px:
-        return
+        return ev
     strat = j.get("strat")
     if strat is None:
         strat = j["strat"] = {}
     if strat.get("exclu"):
-        return
+        return ev
     pct, fixe = c["entr_frais_pct"] / 100, c["entr_frais_fixe"]
     q = max(c["entr_mise"] - fixe, 0) * (1 - pct)
     x = px / j["p0"]
@@ -116,6 +117,7 @@ def avancer(j, px, liq, now, c):
                 continue
             strat[cle] = {"reste": 1.0, "recu": 0.0, "max": 1.0, "paliers": [], "ferme": False,
                           "mise": c["entr_mise"], "ventes": []}
+            ev.append((cle, "achat", None, None))
         st = strat[cle]
         if st.get("exclu") or st["ferme"]:
             continue
@@ -127,6 +129,7 @@ def avancer(j, px, liq, now, c):
             st["ventes"].append([pourquoi, round(x, 2)])
             if part >= 1 or st["reste"] <= 1e-9:
                 st["ferme"] = True
+            ev.append((cle, "vente", part, pourquoi))
 
         st["rug_vu"] = st.get("rug_vu", 0) + 1 if rug else 0
         stop = R.get("stop", 1 - c["sortie_chute"] / 100)
@@ -155,10 +158,49 @@ def avancer(j, px, liq, now, c):
                         break
         st["max"] = max(st["max"], x)
         st["x"] = round(x, 4)
+    return ev
 
+NUMEROS = {"actuelle": "1️⃣", "x1_13": "2️⃣", "x1_15": "3️⃣", "temps1h": "4️⃣", "x2_2h": "5️⃣", "petits": "6️⃣", "x15_1h": "7️⃣"}
 COURTS = {"actuelle": "Actuelle", "x1_13": "Revente ×1 dès ×1,3", "x1_15": "Revente ×1 dès ×1,5",
           "temps1h": "Actuelle + sortie 1 h", "x2_2h": "Tout à ×2 + sortie 2 h", "petits": "Petits gains ×1,3",
           "x15_1h": "Tout à ×1,5 + sortie 1 h"}
+
+def messages_wallets(j, ev, c):
+    """Un message par passage et par alerte : quels wallets fictifs (numero + methode) achetent ou vendent."""
+    import bot
+    if not ev:
+        return []
+    nom = f"💎 <b>{html.escape(j['symbol'])}</b> {bot.rond(j.get('tag'))}"
+    out = []
+    achats = [k for k, t, _, _ in ev if t == "achat"]
+    if achats:
+        out.append(f"🛒 <b>{len(achats)} WALLETS FICTIFS · ACHAT</b>\n{nom}\nChacun mise {euros(c['entr_mise'])} et revendra à sa façon :\n"
+                   + "\n".join(f"{NUMEROS.get(k, '▫️')} {html.escape(COURTS.get(k, k))}" for k in achats))
+    ventes = [(k, part, pq) for k, t, part, pq in ev if t == "vente"]
+    if ventes:
+        st, x = j["strat"], ventes and j["strat"][ventes[0][0]].get("x")
+        lignes, gain = [], 0
+        for k, part, pq in ventes:
+            v = st[k]
+            xv = v["ventes"][-1][1]
+            ligne = f"{NUMEROS.get(k, '▫️')} {html.escape(COURTS.get(k, k))} : {'tout' if part >= 1 else f'{part * 100:.0f} %'} à <b>{bot.xx(xv)}</b> ({html.escape(raison(pq))})"
+            if v["ferme"]:
+                r = (v["recu"] / v["mise"] - 1) * 100
+                gain += r
+                ligne += f" → {'✅ +' if r >= 0 else '❌ −'}{abs(r):.0f} %"
+            lignes.append(ligne)
+        hauts = [j["strat"][k]["ventes"][-1][1] >= 1 for k, _, _ in ventes]
+        icone = "🟩" if all(hauts) else "🟥" if not any(hauts) else "🟨"
+        out.append(f"{icone} <b>WALLETS FICTIFS · VENTE</b>\n{nom}\n" + "\n".join(lignes))
+    return out
+
+RAISONS = {"chute": "stop", "retombe": "ça retombe", "rug": "rug", "fin": "fin du suivi", "temps": "pas monté à temps",
+           "x1": "revenu au prix d'achat", "objectif": "objectif atteint"}
+
+def raison(pq):
+    if pq.startswith("x") and pq[1:2].isdigit():
+        return "objectif ×" + pq[1:]
+    return RAISONS.get(pq.split(" ")[0], pq)
 
 def message_methodes(j, c):
     """Quand toutes les methodes ont tout revendu une alerte : un seul message avec le classement. None sinon."""
@@ -168,11 +210,11 @@ def message_methodes(j, c):
     j["strat_annonce"] = True
     import bot
     pct, fixe = c["entr_frais_pct"] / 100, c["entr_frais_fixe"]
-    res = sorted(((st[k]["recu"] / st[k]["mise"] - 1) * 100, COURTS.get(k, nom)) for k, (nom, _) in VARIANTES.items())[::-1]
+    res = sorted(((st[k]["recu"] / st[k]["mise"] - 1) * 100, NUMEROS.get(k, "") + " " + COURTS.get(k, nom)) for k, (nom, _) in VARIANTES.items())[::-1]
     med = ["🏆", "🥈", "🥉"]
-    lignes = [f"{med[i] if i < 3 else '▫️'} {'+' if v >= 0 else '−'}{abs(v):.0f} % · {html.escape(nom)}" for i, (v, nom) in enumerate(res)]
-    return (f"⚖️ <b>TEST DES MÉTHODES</b> (wallets fictifs)\n💎 <b>{html.escape(j['symbol'])}</b> {bot.rond(j.get('tag'))} — "
-            f"les {len(VARIANTES)} méthodes ont tout revendu :\n" + "\n".join(lignes) +
+    lignes = [f"{med[i] if i < 3 else '▫️'} {'+' if v >= 0 else '−'}{abs(v):.0f} % · {nom}" for i, (v, nom) in enumerate(res)]
+    return (f"⚖️ <b>CLASSEMENT DES 7 WALLETS FICTIFS</b>\n💎 <b>{html.escape(j['symbol'])}</b> {bot.rond(j.get('tag'))} — "
+            f"les {len(VARIANTES)} wallets ont tout revendu :\n" + "\n".join(lignes) +
             "\n<i>Mêmes achats, même prix. Classement général : dashboard → Portefeuille.</i>")
 
 def variantes(journal, c=None):
@@ -183,7 +225,7 @@ def variantes(journal, c=None):
     alertes = [j for j in journal if all(not (j.get("strat") or {}).get(k, {"exclu": True}).get("exclu") for k in VARIANTES)]
     out = {"n": len(alertes), "depuis": min((j["t0"] for j in alertes), default=None), "variantes": {}}
     for cle, (nom, _) in VARIANTES.items():
-        r = {"nom": nom, "mise": 0.0, "total": 0.0, "categories": {}}
+        r = {"nom": NUMEROS.get(cle, "") + " " + nom, "mise": 0.0, "total": 0.0, "categories": {}}
         for j in alertes:
             st = j["strat"].get(cle)
             if not st:
