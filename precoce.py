@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Test « lancé précoce », en OBSERVATION : rien n'est publié ni acheté.
+"""Test « lancé précoce » (entrer plus tôt) : aucune alerte publiée, aucun argent réel.
+Un « ⏩ wallet test » FICTIF achète chaque token précoce qui passe la sécurité, et annonce sur Telegram
+ses achats et ventes (tout à ×2, stop −30 %, sinon sortie après 2 h : réglables).
 A chaque passage du robot, note les tokens qui auraient été « lancé » avec des seuils un peu plus bas
 (valeur, volume, transactions), puis suit leur prix pendant 24 h et regarde si le vrai robot les a
 alertés ensuite, et combien plus cher. But : savoir si baisser un peu les seuils fait acheter plus tôt
 et moins cher, sans trop de mauvais tokens, AVANT de changer le vrai robot."""
-import json, os, time
+import html, json, os, time
 import reglages
 
 FICHIER = os.path.join(reglages.DIR, "precoce.json")
@@ -31,9 +33,16 @@ def passage(tous, journal, now, cfg, marches):
     deja = {v["addr"] for v in vus}
     for t in tous or []:
         if t.get("precoce") and t["addr"] not in deja and t.get("price"):
-            vus.append({"addr": t["addr"], "symbol": t["symbol"], "t": now, "p": t["price"], "mc": t["mc"],
-                        "vol": t["vol"], "tx": t["b"] + t["s"], "url": t["url"], "age_h": round(t["age_h"], 1), "pmax": t["price"], "p_actuel": t["price"]})
+            v = {"addr": t["addr"], "symbol": t["symbol"], "t": now, "p": t["price"], "mc": t["mc"],
+                 "vol": t["vol"], "tx": t["b"] + t["s"], "url": t["url"], "age_h": round(t["age_h"], 1), "pmax": t["price"], "p_actuel": t["price"],
+                 "liq0": t.get("liq")}
+            vus.append(v)
             deja.add(t["addr"])
+            if cfg.get("precoce_wallet") and cfg.get("actif"):
+                try:
+                    acheter(v, t, journal, now, cfg)
+                except Exception as e:
+                    print(f"wallet precoce {t['symbol']} : {type(e).__name__} {e}")
     a_suivre = [v for v in vus if now - v["t"] < SUIVI]
     if a_suivre:
         try:
@@ -41,11 +50,16 @@ def passage(tous, journal, now, cfg, marches):
         except Exception:
             res = {}
         for v in a_suivre:
-            px = (res.get(v["addr"]) or (0, 0))[0]
+            px, liq = res.get(v["addr"]) or (0, 0)
             if px:
                 v["pmax"], v["p_actuel"] = max(v["pmax"], px), px
             elif v["addr"] not in res:
                 v["p_actuel"] = 0.0   # plus aucun marche : mort
+            if res:
+                try:
+                    gerer(v, v.get("p_actuel") or 0.0, liq, now, cfg, vus)
+                except Exception as e:
+                    print(f"wallet precoce {v['symbol']} : {type(e).__name__} {e}")
     for v in vus:   # le vrai robot l'a-t-il alerte ensuite ?
         if "alerte" in v:
             continue
@@ -56,3 +70,91 @@ def passage(tous, journal, now, cfg, marches):
                 break
     d.update(vus=vus, dernier=now)
     ecrire(d)
+
+
+# ---------- ⏩ Wallet test (fictif) : on achete des le reperage precoce, pour voir si entrer plus tot rapporte ----------
+FRAIS = 0.02   # 2 % par achat ou vente (echange + glissement de prix), comme les autres wallets fictifs
+TETE = "⏩ <b>WALLET TEST · ENTRÉE PLUS TÔT</b>"
+
+def envoyer(texte):
+    import bot
+    try:
+        bot.send(texte)
+        time.sleep(1)
+    except Exception as e:
+        print(f"telegram wallet precoce : {type(e).__name__}")
+
+def acheter(v, t, journal, now, c):
+    """Controle de securite (le meme que les vraies alertes), puis achat fictif et message Telegram."""
+    import securite, scanner
+    if any(j.get("addr") == t["addr"] for j in journal):
+        v["w"] = {"saute": ["déjà alerté avant par le vrai robot"]}
+        return
+    sec = securite.verifier(t["addr"], c)
+    raisons = list(sec.get("bloque") or [])
+    if sec.get("ok") is None:
+        raisons.append("sécurité non vérifiable (Rugcheck ne répond pas)")
+    if not raisons and c.get("copie_bloquer"):
+        try:
+            copie = scanner.original(t, journal, now, c)
+            if copie:
+                raisons.append(copie)
+        except Exception:
+            pass
+    if raisons:
+        v["w"] = {"saute": raisons[:3]}   # pas d'achat : on garde la raison pour le bilan
+        return
+    mise = c["precoce_w_mise"]
+    v["w"] = {"mise": mise, "recu": 0.0, "ouvert": True, "max": 1.0, "t": now}
+    top10 = (sec.get("infos") or {}).get("top10")
+    e = html.escape
+    envoyer(f"{TETE}\n🛒 <b>ACHAT</b> — {sol(mise)} SOL (fictif)\n💎 <b>{e(t['symbol'])}</b>\n\n"
+            f"💰 Vaut <b>{scanner.fmt_usd(t['mc'])}</b> · créé il y a {age(t['age_h'])}\n"
+            f"📈 {pct(t.get('h1p'))} sur 1 h · {pct(t.get('h24p'))} sur 24 h\n"
+            + (f"🛡 Sécurité ✅ · les 10 plus gros ont {top10:.0f} %\n" if isinstance(top10, (int, float)) else "")
+            + f"🎯 Revend tout à <b>×{c['precoce_w_objectif']:g}</b> · stop <b>−{c['precoce_w_stop']:g} %</b> · sinon après {c['precoce_w_temps_h']:g} h\n\n"
+            f"📊 <a href=\"{e(t['url'])}\">DexScreener</a>\n<code>{e(t['addr'])}</code>\n"
+            "<i>Test : le vrai robot n'a pas encore alerté ce token. Aucun argent réel.</i>")
+
+def gerer(v, px, liq, now, c, vus):
+    """Vente fictive quand une regle est atteinte."""
+    w = v.get("w") or {}
+    if not w.get("ouvert"):
+        return
+    x = px / v["p"] if v.get("p") else 0
+    w["max"] = max(w["max"], x)
+    pourquoi = None
+    if v.get("liq0") and liq < v["liq0"] * 0.3:
+        pourquoi = "🟥 rug (l'argent du token a été retiré)"
+    elif x >= c["precoce_w_objectif"]:
+        pourquoi = f"🎯 objectif ×{c['precoce_w_objectif']:g} atteint"
+    elif x <= 1 - c["precoce_w_stop"] / 100:
+        pourquoi = f"🛑 stop −{c['precoce_w_stop']:g} %"
+    elif now - w["t"] >= c["precoce_w_temps_h"] * 3600:
+        pourquoi = f"⏰ {c['precoce_w_temps_h']:g} h passées sans atteindre l'objectif"
+    if not pourquoi:
+        return
+    if pourquoi.startswith("🟥"):
+        x = min(x, 0.3)   # sur un rug, on vend tres mal
+    recu = w["mise"] * (1 - FRAIS) * x * (1 - FRAIS)
+    w.update(ouvert=False, recu=round(recu, 6), x=round(x, 3), fin=now, pourquoi=pourquoi)
+    gain = recu - w["mise"]
+    import bot
+    fermes = [u["w"] for u in vus if (u.get("w") or {}).get("mise") and not u["w"].get("ouvert")]
+    total = sum(f["recu"] - f["mise"] for f in fermes)
+    gagnes = sum(1 for f in fermes if f["recu"] > f["mise"])
+    m = int((now - w["t"]) / 60)
+    envoyer(f"{TETE}\n{'🟩' if gain >= 0 else '🟥'} <b>VENTE</b> — tout à <b>{bot.xx(x)}</b> après {m // 60} h {m % 60:02d}\n"
+            f"💎 <b>{html.escape(v['symbol'])}</b>\n{pourquoi}\n"
+            f"{'✅' if gain >= 0 else '❌'} Résultat : <b>{'+' if gain >= 0 else '−'}{sol(abs(gain))} SOL</b> ({'+' if gain >= 0 else '−'}{abs(gain) / w['mise'] * 100:.0f} %)\n\n"
+            f"📒 Bilan du test : {len(fermes)} achat{'s' if len(fermes) > 1 else ''} fini{'s' if len(fermes) > 1 else ''}, "
+            f"{gagnes} gagnant{'s' if gagnes > 1 else ''} → <b>{'+' if total >= 0 else '−'}{sol(abs(total))} SOL</b>")
+
+def age(h):
+    return f"{h * 60:.0f} min" if h < 1 else f"{h:.0f} h" if h < 48 else f"{h / 24:.0f} jours"
+
+def pct(v):
+    return "?" if v is None else f"{'+' if v >= 0 else '−'}{abs(v):.0f} %"
+
+def sol(v):
+    return f"{v:.3f}".rstrip("0").rstrip(".").replace(".", ",") or "0"

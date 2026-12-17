@@ -62,11 +62,16 @@ SCHEMA = {
     "sortie_chute":       (50, 10, 95, "Prévenir si le prix chute de … % depuis l'alerte", "Alertes de sortie"),
     "sortie_rug":         (70, 30, 100, "Rug : prévenir si la liquidité baisse de … %", "Alertes de sortie"),
     "sortie_jours":       (3, 1, 14, "Surveiller les tokens publiés pendant … jours", "Alertes de sortie"),
-    "precoce_actif":      (True, None, None, "Noter les tokens qui auraient été « lancé » avec des seuils un peu plus bas (observation, rien publié ni acheté)", "Lancé précoce (observation)"),
-    "precoce_age_max_j":  (7, 1, 30, "Âge maximum (jours) : couvre aussi les tokens de 1 à 7 jours, qu'aucune catégorie ne prend", "Lancé précoce (observation)"),
-    "precoce_mc_min":     (200000, 10000, 1e9, "Market cap minimum ($) (vrai robot : réglage « Tokens lancés »)", "Lancé précoce (observation)"),
-    "precoce_vol_min":    (130000, 0, 1e10, "Volume 24 h minimum ($)", "Lancé précoce (observation)"),
-    "precoce_tx_min":     (1300, 0, 1e7, "Transactions 24 h minimum", "Lancé précoce (observation)"),
+    "precoce_actif":      (True, None, None, "Noter les tokens qui auraient été « lancé » avec des seuils un peu plus bas (observation, rien publié ni acheté)", "Lancé précoce (test entrée plus tôt)"),
+    "precoce_age_max_j":  (7, 1, 30, "Âge maximum (jours) : couvre aussi les tokens de 1 à 7 jours, qu'aucune catégorie ne prend", "Lancé précoce (test entrée plus tôt)"),
+    "precoce_mc_min":     (100000, 10000, 1e9, "Market cap minimum ($) (vrai robot : réglage « Tokens lancés »)", "Lancé précoce (test entrée plus tôt)"),
+    "precoce_vol_min":    (60000, 0, 1e10, "Volume 24 h minimum ($)", "Lancé précoce (test entrée plus tôt)"),
+    "precoce_tx_min":     (600, 0, 1e7, "Transactions 24 h minimum", "Lancé précoce (test entrée plus tôt)"),
+    "precoce_wallet":     (True, None, None, "⏩ Wallet test : achète (en fictif) chaque token précoce sûr, et l'annonce sur Telegram", "Lancé précoce (test entrée plus tôt)"),
+    "precoce_w_mise":     (0.05, 0.001, 10, "⏩ Wallet test : mise fictive par achat (SOL)", "Lancé précoce (test entrée plus tôt)"),
+    "precoce_w_objectif": (2, 1.1, 100, "⏩ Wallet test : tout revendre à ce multiple (×)", "Lancé précoce (test entrée plus tôt)"),
+    "precoce_w_stop":     (30, 5, 95, "⏩ Wallet test : tout revendre si ça perd ce pourcentage (%)", "Lancé précoce (test entrée plus tôt)"),
+    "precoce_w_temps_h":  (2, 0.25, 48, "⏩ Wallet test : sinon tout revendre au bout de (heures)", "Lancé précoce (test entrée plus tôt)"),
     "esc_actif":          (True, None, None, "Repérer les vieux tokens qui montent en escalier (observation, aucun message)", "Montée en escalier (observation)"),
     "esc_hausse_2h":      (50, 10, 100000, "Hausse minimum sur 2 h (%)", "Montée en escalier (observation)"),
     "esc_x_max":          (3, 1.2, 100, "Au-delà de x… sur 2 h : trop tard", "Montée en escalier (observation)"),
@@ -127,6 +132,16 @@ def lire():
                 os.replace(FICHIER + ".tmp", FICHIER)
             except OSError:
                 pass
+        if not brut.get("_precoce100k"):   # une seule fois : test « entrer plus tot » a 100 k$ (17/12)
+            NOUV = {"precoce_mc_min": 100000, "precoce_vol_min": 60000, "precoce_tx_min": 600}
+            cfg.update(NOUV)
+            try:
+                brut.update(NOUV, _mc5m=True, _lance200k=True, _precoce100k=True)
+                with open(FICHIER + ".tmp", "w") as f:
+                    json.dump(brut, f, ensure_ascii=False, indent=1)
+                os.replace(FICHIER + ".tmp", FICHIER)
+            except OSError:
+                pass
     except (FileNotFoundError, ValueError):
         pass
     return cfg
@@ -161,5 +176,5 @@ def valider(donnees):
 
 def enregistrer(cfg):
     with open(FICHIER + ".tmp", "w") as f:
-        json.dump(dict(cfg, _mc5m=True, _lance200k=True), f, indent=1)
+        json.dump(dict(cfg, _mc5m=True, _lance200k=True, _precoce100k=True), f, indent=1)
     os.replace(FICHIER + ".tmp", FICHIER)
