@@ -423,7 +423,7 @@ fieldset>details>summary{color:var(--txt)}
 <div class="duo"><div class="tok" id="enCours"></div><div class="tok" id="miniGuet"></div></div>
 <details class="tok"><summary>📱 Serveur, mises à jour et derniers passages du robot</summary><div id="serveur"></div><div class="scroll"><table><thead><tr><th>Heure</th><th>Tokens regardés</th><th>Retenus</th><th>Publiés</th><th>Bloqués</th><th>État</th></tr></thead><tbody id="listeP"></tbody></table></div></details>
 <details class="tok"><summary>📊 Bilan détaillé des alertes terminées</summary><pre class="bilan" id="bilan"></pre></details></section>
-<section id="porte"><div class="choix" id="choixW"><button data-w="fictif" class="on">🧪 Wallet fictif</button><button data-w="reel">👛 Vrai wallet</button></div><div id="wallet"></div><div class="tok" id="entr"></div></section>
+<section id="porte"><div class="choix" id="choixW"><button data-w="fictif" class="on">🧪 Wallet fictif</button><button data-w="reel">👛 Vrai wallet</button></div><div id="wallet"></div><div class="tok" id="methodes"></div><div class="tok" id="entr"></div></section>
 <section id="guet"><div class="aide">Les guetteurs cherchent des tokens <b>en plus</b> du robot principal. Ils sont en <b>test</b> : on regarde s'ils trouvent de bons tokens avant de les utiliser pour acheter. Pour chaque trouvaille : le prix au moment où il l'a vue = ×1, puis le plus haut atteint et le prix maintenant.</div><div id="listeG"></div></section>
 <section id="analyse"><div class="tok"><h3>🔬 Analyse complète d'un token</h3><p class="note">Colle l'adresse d'un token ou son lien DexScreener.</p><div class="bar"><input id="anaAddr" placeholder="Adresse ou lien DexScreener" style="flex:1;min-width:0"><button class="btn" id="anaBtn">Analyser</button></div><div id="anaRes"></div></div>
 <div class="bar"><button class="btn" id="scanBtn">Scanner maintenant</button><span class="mut" id="scanInfo"></span></div>
@@ -488,12 +488,18 @@ function rServeur(){const s=D.serveur||{},m=s.maj,a=s.attente||{};
  $('#serveur').innerHTML=h}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b)return;b.disabled=true;
  try{const r=await api('/api/action',{action:b.dataset.action});$('#msgAction').textContent=r.deja?'Déjà demandé, c\'est en cours.':(b.dataset.action==='passage'?'C\'est parti : résultat dans une minute environ (onglets Passages et Alertes, et sur Telegram).':'C\'est parti : s\'il y a du nouveau sur GitHub, il est installé dans la minute.');setTimeout(()=>charger(),60000)}catch(x){$('#msgAction').textContent=x.erreur||'Erreur'}});
+function rMethodes(){const V=D.variantes;let h='<h2>⚖️ Méthodes de vente testées sur le fictif</h2><div class="aide">Chaque méthode « achète » les <b>mêmes alertes au même prix</b>, avec de l\'argent fictif, puis revend à sa façon. La meilleure deviendra la méthode du wallet. Les résultats sont en % de la mise : +10 % = 0,005 SOL gagné pour 0,05 SOL misé.</div>';
+ if(!V||!V.n){$('#methodes').innerHTML=h+'<p class="mut">Le test démarre avec les prochaines alertes (il faut qu\'elles soient toutes neuves pour que la comparaison soit juste).</p>';return}
+ const pc=(t,m)=>{if(!m)return '<span class="mut">—</span>';const v=(t/m-1)*100;return `<b class="${v>=0?'pos':'neg'}">${v>=0?'+':'−'}${Math.abs(v).toFixed(0)} %</b>`};
+ const L=Object.values(V.variantes).map(v=>({...v,l:v.categories['lancé']||{n:0,mise:0,total:0}})).sort((a,b)=>(b.l.mise?b.l.total/b.l.mise:0)-(a.l.mise?a.l.total/a.l.mise:0));
+ h+=`<p class="note">${V.n} alerte${V.n>1?'s':''} testée${V.n>1?'s':''} depuis le ${quand(V.depuis)}. Classées par résultat sur 🟢 lancé (ce que le wallet achète).</p>`;
+ h+=L.map((v,i)=>`<div class="li"><div><div class="nom">${i===0?'🏆 ':''}${E(v.nom)}</div><div class="det">toutes les alertes : ${pc(v.total,v.mise)}</div></div><div class="res">${pc(v.l.total,v.l.mise)}<div class="det">🟢 lancé (${v.l.n})</div></div></div>`).join('');
+ $('#methodes').innerHTML=h}
 function rEntr(){const r=D.entrainement;if(!r){$('#entr').innerHTML='';return}
  const eu=v=>v.toFixed(2).replace('.',',')+' €',sg=(t,m)=>`<span class="${t>=m?'pos':'neg'}">${t>=m?'+':'−'}${eu(Math.abs(t-m))}</span>`;
- let h=`<details><summary>🎮 Entraînement à 5 € sur <b>toutes</b> les alertes, et comparaison des façons de vendre</summary><p class="note">${eu(r.frais.mise)} « achetés » à chaque alerte publiée, revendus avec les règles de sortie, frais comptés (${r.frais.pct} % + ${eu(r.frais.fixe)} par opération). Aucun argent réel.</p>`;
+ let h=`<details><summary>🎮 Entraînement à 5 € sur <b>toutes</b> les alertes (méthode actuelle)</summary><p class="note">${eu(r.frais.mise)} « achetés » à chaque alerte publiée, revendus avec les règles de sortie, frais comptés (${r.frais.pct} % + ${eu(r.frais.fixe)} par opération). Aucun argent réel.</p>`;
  if(!r.n){$('#entr').innerHTML=h+'<p class="mut">Pas encore d\'alerte à simuler.</p></details>';return}
  h+=`<p><b>${r.n} alertes : ${eu(r.mise)} misés → ${eu(r.total)}</b> (${sg(r.total,r.mise)})</p><ul class="r">`+Object.entries(r.categories).map(([c,k])=>`<li>${E(c)} : ${k.n} alerte${k.n>1?'s':''}, ${eu(k.mise)} → ${eu(k.total)} (${sg(k.total,k.mise)})</li>`).join('')+'</ul>';
- const V=D.variantes;if(V&&V.n){h+=`<p><b>⚖️ Comparaison des façons de vendre</b> <span class="mut">(mêmes ${V.n} alerte${V.n>1?'s':''})</span></p><ul class="r">`+Object.values(V.variantes).map(v=>`<li>${E(v.nom)} : <b>${eu(v.total)}</b> (${sg(v.total,v.mise)})</li>`).join('')+'</ul>'}else h+='<p class="mut">⚖️ La comparaison des façons de vendre commence avec les prochaines alertes.</p>';
  h+='<details><summary>Détail par alerte</summary><ul class="r">'+r.lignes.slice().reverse().map(l=>`<li>${E(l.symbol)} [${E(l.categorie)}] : ${eu(l.mise)} → ${eu(l.total)} ${l.ferme?'(vendu)':'(en cours)'}${l.ventes.length?' — '+l.ventes.map(v=>E(v.pourquoi)+' à x'+v.x).join(', '):''}</li>`).join('')+'</ul></details>';
  $('#entr').innerHTML=h+'</details>'}
 const ROND={'TOT (<100k)':'🟡','LANCE':'🟢','REVEIL':'🔵'}, NOMCAT={'TOT (<100k)':'tôt','LANCE':'lancé','REVEIL':'réveil'};
@@ -577,7 +583,7 @@ let formPret=false;async function charger(){const premier=!D;D=await api('/api/e
  $('#moiNom').textContent=D.moi.nom;$('#moiRole').textContent=D.moi.role;$('#moiRole').className='tag '+(patron()?'ok':'');
  $('#blocUsers').classList.toggle('cache',!patron());['#saveR','#resetR'].forEach(i=>$(i).classList.toggle('cache',!patron()));
  if(!patron())$('#msgR').innerHTML='<div class="msg ko">👀 Lecture seule : tu vois les réglages mais tu ne peux pas les changer.</div>';$('#noteR').textContent=patron()?'Les nouveaux réglages s\'appliquent au prochain passage du robot (moins de 5 minutes).':'Lecture seule : ton compte peut voir les réglages mais pas les changer.';
- rAccueil();rServeur();rWallet();rEntr();rGuet();rA();rJ();rP();rRg();if(!formPret){rR();formPret=true}if(premier)chargerU()}
+ rAccueil();rServeur();rWallet();rMethodes();rEntr();rGuet();rA();rJ();rP();rRg();if(!formPret){rR();formPret=true}if(premier)chargerU()}
 $('#anaBtn').onclick=async()=>{const b=$('#anaBtn'),d=$('#anaRes');b.disabled=true;d.innerHTML='<p class="note">Analyse en cours (10 à 30 secondes)…</p>';
  try{d.innerHTML=carteAna(await api('/api/analyse',{addr:$('#anaAddr').value}))}catch(x){d.innerHTML=`<p class="neg">${E(x.erreur||'Erreur')}</p>`}b.disabled=false};
 $('#scanBtn').onclick=async()=>{const b=$('#scanBtn');b.disabled=true;b.textContent='Analyse en cours…';try{scanLive=await api('/api/scanner',{});rA()}catch(e){$('#scanInfo').textContent=e.erreur||'Erreur'}b.disabled=false;b.textContent='Scanner maintenant'};

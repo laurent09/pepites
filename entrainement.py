@@ -84,21 +84,24 @@ def resultats(journal, c=None, now=None, depuis=0):
             "frais": {"pct": c["entr_frais_pct"], "fixe": c["entr_frais_fixe"], "mise": c["entr_mise"]}}
 
 # ---------- Comparaison de facons de vendre (calculees a chaque passage, en parallele, sans rien changer) ----------
-VARIANTES = {
-    "actuelle": ("Règle actuelle (½ à x2, tout à −50 %)", None),
-    "x1_13": ("x2 + revente à x1 si ça chute, dès x1,3", 1.3),
-    "x1_15": ("x2 + revente à x1 si ça chute, dès x1,5", 1.5),
+VARIANTES = {   # cle: (nom, regle) ; regle vide = regle actuelle du robot
+    "actuelle": ("Règle actuelle (½ à ×2, tout à −50 %)", {}),
+    "x1_13": ("×2 + revente à ×1 si ça chute, dès ×1,3", {"x1": 1.3}),
+    "x1_15": ("×2 + revente à ×1 si ça chute, dès ×1,5", {"x1": 1.5}),
+    "temps1h": ("Actuelle + on sort si pas +30 % après 1 h", {"temps": 3600, "temps_x": 1.3}),
+    "x2_2h": ("Tout à ×2, sinon on sort après 2 h", {"tout": 2.0, "temps": 7200, "temps_x": 99}),
+    "petits": ("Petits gains : tout à ×1,3, stop −30 %", {"tout": 1.3, "stop": 0.7}),
+    "x15_1h": ("Tout à ×1,5, stop −30 %, sinon on sort après 1 h", {"tout": 1.5, "stop": 0.7, "temps": 3600, "temps_x": 99}),
 }
 
 def avancer(j, px, liq, now, c):
-    """Fait avancer les portefeuilles fictifs de chaque variante pour cette alerte (appele a chaque passage)."""
+    """Fait avancer les portefeuilles fictifs de chaque variante pour cette alerte (appele a chaque passage).
+    Une variante ne demarre que sur une alerte toute fraiche (moins de 15 min), pour que tout le monde
+    « achete » au meme prix."""
     if not j.get("publie") or "liq0" not in j or not j.get("p0") or not px:
         return
     strat = j.get("strat")
     if strat is None:
-        if now - j["t0"] > 900:          # alerte plus ancienne que la comparaison : on ne la compte pas
-            j["strat"] = {"exclu": True}
-            return
         strat = j["strat"] = {}
     if strat.get("exclu"):
         return
@@ -106,10 +109,15 @@ def avancer(j, px, liq, now, c):
     q = max(c["entr_mise"] - fixe, 0) * (1 - pct)
     x = px / j["p0"]
     rug = j.get("liq0") and liq < j["liq0"] * (1 - c["sortie_rug"] / 100)
-    for cle, (_, seuil) in VARIANTES.items():
-        st = strat.setdefault(cle, {"reste": 1.0, "recu": 0.0, "max": 1.0, "paliers": [], "ferme": False,
-                                    "mise": c["entr_mise"], "ventes": []})
-        if st["ferme"]:
+    for cle, (_, R) in VARIANTES.items():
+        if cle not in strat:
+            if now - j["t0"] > 900:
+                strat[cle] = {"exclu": True}
+                continue
+            strat[cle] = {"reste": 1.0, "recu": 0.0, "max": 1.0, "paliers": [], "ferme": False,
+                          "mise": c["entr_mise"], "ventes": []}
+        st = strat[cle]
+        if st.get("exclu") or st["ferme"]:
             continue
 
         def vendre(part, pourquoi):
@@ -121,17 +129,22 @@ def avancer(j, px, liq, now, c):
                 st["ferme"] = True
 
         st["rug_vu"] = st.get("rug_vu", 0) + 1 if rug else 0
+        stop = R.get("stop", 1 - c["sortie_chute"] / 100)
         if st["rug_vu"] >= 2:
             vendre(1, "rug")
-        elif x <= 1 - c["sortie_chute"] / 100:
+        elif x <= stop:
             vendre(1, "chute")
-        elif seuil and st["max"] >= seuil and x <= 1.0:
+        elif R.get("tout") and x >= R["tout"]:
+            vendre(1, f"objectif ×{R['tout']:g}")
+        elif R.get("temps") and now - j["t0"] >= R["temps"] and st["max"] < R["temps_x"] and not st["paliers"]:
+            vendre(1, "temps")
+        elif R.get("x1") and st["max"] >= R["x1"] and x <= 1.0:
             vendre(1, "x1")
         elif "x2" in st["paliers"] and x <= 0.5 * st["max"]:
             vendre(1, "retombe")
         elif now - j["t0"] > c["sortie_jours"] * 86400:
             vendre(1, "fin")
-        else:
+        elif not R.get("tout"):
             for m in (c["sortie_x"], 5, 10, 50, 100):
                 if m >= c["sortie_x"] and x >= m and f"x{m:g}" not in st["paliers"]:
                     st["paliers"].append(f"x{m:g}")
@@ -147,7 +160,8 @@ def variantes(journal, c=None):
     """Resultat de chaque variante sur les memes alertes (celles suivies depuis l'arrivee de la comparaison)."""
     c = c or reglages.lire()
     pct, fixe = c["entr_frais_pct"] / 100, c["entr_frais_fixe"]
-    alertes = [j for j in journal if (j.get("strat") or {}).get("actuelle")]
+    # comparaison juste : seulement les alertes suivies par TOUTES les facons de vendre
+    alertes = [j for j in journal if all(not (j.get("strat") or {}).get(k, {"exclu": True}).get("exclu") for k in VARIANTES)]
     out = {"n": len(alertes), "depuis": min((j["t0"] for j in alertes), default=None), "variantes": {}}
     for cle, (nom, _) in VARIANTES.items():
         r = {"nom": nom, "mise": 0.0, "total": 0.0, "categories": {}}

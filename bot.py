@@ -469,7 +469,9 @@ def main():
                                 "mc0": t["mc"], "url": t["url"], "publie": sec["ok"] is not False, "bloque": sec["bloque"],
                                 "alertes": sec["alertes"], "infos": sec["infos"], "det_rythme": t.get("det_rythme"), "analyse": t.get("analyse"), "pmax": t["price"],
                                 "liq0": t["liq"], "msg": t.get("msg"),
-                                "p1h": None, "p6h": None, "p24h": None})
+                                "p1h": None, "p6h": None, "p24h": None,
+                                # tout ce que le robot voyait au moment de l'alerte, pour trouver plus tard les signes des bons tokens
+                                "signes": {k: t.get(k) for k in ("age_h", "liq", "vol", "vh1", "b", "s", "h1b", "h1s", "h1p", "h24p", "socials", "site")}})
         try:
             import precoce
             precoce.passage(tous, journal, now, cfg, marches)
