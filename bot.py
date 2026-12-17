@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Robot Telegram des pepites.
-A chaque passage (toutes les 5 min) :
+A chaque passage (toutes les minutes) :
   1. lance le scanner en mode alerte ;
   2. controle chaque nouveau candidat sur rugcheck : bloque les dangereux, publie les autres ;
   3. tient un journal : prix au moment de l'alerte, puis a 1 h, 6 h, 24 h, et le plus haut atteint ;
@@ -523,7 +523,7 @@ def main():
     etat["vus"] = vus
     ecrire(JOURNAL, journal)
     ecrire(ETAT, etat)
-    passages = lire(PASSAGES, [])[-499:] + [passage]
+    passages = lire(PASSAGES, [])[-2999:] + [passage]
     ecrire(PASSAGES, passages)
     print(f"{passage['examines']} examine(s), {passage['candidats']} candidat(s), {passage['publies']} publie(s), "
           f"{passage['bloques']} bloque(s), {passage.get('attente', 0)} en attente, {sum(1 for j in journal if not j.get('fini'))} en suivi"

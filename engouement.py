@@ -4,7 +4,7 @@ Le nombre de detenteurs vient de Rugcheck (deja appele pour la securite). Le rob
   - s'il a une mesure d'il y a 4 min a 3 h, il calcule la hausse reelle depuis cette mesure ;
   - sinon (premiere fois qu'il voit le token), pas de verdict : la moyenne depuis le lancement est gonflee
     par les robots acheteurs des premieres minutes, donc on attend la mesure suivante.
-Un token refuse pour manque d'engouement est re-mesure au passage suivant (5 min plus tard)."""
+Un token refuse pour manque d'engouement est re-mesure aux passages suivants (verdict des 4 min apres la premiere mesure)."""
 import json, os, time
 
 DIR = os.environ.get("PEPITES_DIR", "/var/lib/pepites")

@@ -90,11 +90,11 @@ EOF
 
 cat > /etc/systemd/system/$APP.timer <<EOF
 [Unit]
-Description=Robot des pepites toutes les 5 minutes
+Description=Robot des pepites toutes les minutes
 
 [Timer]
 OnBootSec=2min
-OnUnitActiveSec=5min
+OnUnitActiveSec=1min
 Persistent=true
 
 [Install]
