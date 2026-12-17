@@ -124,6 +124,9 @@ def fmt(t, sec):
     if t.get("mode"):
         o.append(f"🔥 Thème à la mode : « {e(t['mode']['mot'])} »")
     o.append(ligne_securite(sec))
+    if t.get("risque"):
+        o += ["", f"⚠️⚠️ <b>RISQUÉ</b> — les 10 plus gros ont <b>{t['risque']:.0f} %</b>",
+              "👉 Aller-retour rapide seulement : sors vite au moindre doute."]
     o += ["", f"📊 <a href=\"{e(t['url'])}\">DexScreener</a> · 🛡 <a href=\"https://rugcheck.xyz/tokens/{e(t['addr'])}\">Rugcheck</a>"
               f" · 🫧 <a href=\"https://app.bubblemaps.io/sol/token/{e(t['addr'])}\">Bubblemaps</a>",
           f"<code>{e(t['addr'])}</code>",
@@ -327,6 +330,8 @@ def suivre(journal, now, cfg=None):
     for j in actifs:
         p, age = prix.get(j["addr"], 0.0), now - j["t0"]
         j["pmax"] = max(j.get("pmax", j["p0"]), p)
+        if not j.get("publie") and j["addr"] in prix:
+            j["p_actuel"] = p   # tokens bloques : on garde leur prix pour verifier si le blocage etait juste
         for cle, sec in (("p1h", 3600), ("p6h", 6 * 3600), ("p24h", SUIVI)):
             if j.get(cle) is None and age >= sec:
                 j[cle] = p
@@ -422,7 +427,12 @@ def main():
                 if cle in vus:
                     t["deja"] = True
                     continue
-                sec = securite.verifier(t["addr"], cfg) if cfg["sec_actif"] else {"ok": True, "bloque": [], "alertes": ["contrôle de sécurité désactivé"], "infos": {}}
+                tot = t["tag"] == "TOT (<100k)" and cfg.get("tot_top10_max", 0) > cfg["sec_top10_max"]
+                cfg_sec = dict(cfg, sec_top10_max=cfg["tot_top10_max"]) if tot else cfg   # tôt : gros détenteurs tolérés, avec avertissement
+                sec = securite.verifier(t["addr"], cfg_sec) if cfg["sec_actif"] else {"ok": True, "bloque": [], "alertes": ["contrôle de sécurité désactivé"], "infos": {}}
+                top10 = (sec.get("infos") or {}).get("top10")
+                if tot and sec["ok"] is not False and isinstance(top10, (int, float)) and top10 > cfg["sec_top10_max"]:
+                    t["risque"] = top10
                 t["securite"] = sec
                 if sec["ok"] is not False and cfg.get("copie_bloquer"):
                     try:
@@ -475,7 +485,7 @@ def main():
                 journal.append({"addr": t["addr"], "symbol": t["symbol"], "tag": t["tag"], "t0": now, "p0": t["price"],
                                 "mc0": t["mc"], "url": t["url"], "publie": sec["ok"] is not False, "bloque": sec["bloque"],
                                 "alertes": sec["alertes"], "infos": sec["infos"], "det_rythme": t.get("det_rythme"), "analyse": t.get("analyse"), "pmax": t["price"],
-                                "liq0": t["liq"], "msg": t.get("msg"),
+                                "liq0": t["liq"], "msg": t.get("msg"), "risque": t.get("risque"),
                                 "p1h": None, "p6h": None, "p24h": None,
                                 # tout ce que le robot voyait au moment de l'alerte, pour trouver plus tard les signes des bons tokens
                                 "signes": {k: t.get(k) for k in ("age_h", "liq", "vol", "vh1", "b", "s", "h1b", "h1s", "h1p", "h24p", "socials", "site")}})

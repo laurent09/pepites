@@ -46,6 +46,7 @@ SCHEMA = {
     "vol_liq_max":        (50, 2, 10000, "Volume / liquidité maximum (au-delà : faux volume de robots)", "Tous"),
     "sec_actif":          (True, None, None, "Contrôle de sécurité rugcheck", "Sécurité"),
     "sec_top10_max":      (30, 5, 100, "Top 10 détenteurs maximum (%)", "Sécurité"),
+    "tot_top10_max":      (45, 5, 100, "🟡 Tôt : top 10 détenteurs maximum (%) — au-dessus de la limite normale, alerte marquée ⚠️ RISQUÉ", "Sécurité"),
     "sec_max1":           (10, 1, 100, "Un seul portefeuille maximum (%)", "Sécurité"),
     "sec_createur_max":   (10, 0, 100, "Part du créateur maximum (%)", "Sécurité"),
     "sec_inities_alerte": (20, 0, 100, "Réseaux d'initiés : avertir au-delà de (%)", "Sécurité"),
