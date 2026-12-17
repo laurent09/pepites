@@ -64,6 +64,18 @@ def juger(p, c, now):
     if mc and liq > mc: r.append("liquidité plus grosse que la valeur du token (donnée farfelue)")
     return r
 
+RPC = os.environ.get("RPC_URL", "https://api.mainnet-beta.solana.com")
+
+def autorites(addr):
+    """Le createur peut-il encore creer des tokens (mint) ou geler les portefeuilles (freeze) ?
+    Vrai pour les actions tokenisees (ex. « MRNA » = Moderna) : ce ne sont pas des memecoins."""
+    req = urllib.request.Request(RPC, data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "getAccountInfo",
+                                 "params": [addr, {"encoding": "jsonParsed"}]}).encode(),
+                                 headers={"Content-Type": "application/json", "User-Agent": "pepites-scanner/1.0 (script perso)"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        info = ((((json.load(r).get("result") or {}).get("value") or {}).get("data") or {}).get("parsed") or {}).get("info") or {}
+    return [n for n, k in (("mint", "mintAuthority"), ("freeze", "freezeAuthority")) if info.get(k)]
+
 def bougies_15min(pool):
     """Bougies de 15 min des ~3 dernieres heures (GeckoTerminal), de la plus ancienne a la plus recente."""
     req = urllib.request.Request(scanner.GECKO + f"/networks/solana/pools/{pool}/ohlcv/minute?aggregate=15&limit=12&currency=usd",
@@ -183,6 +195,18 @@ def passage(essai=False):
                              "age_j": round((now * 1000 - (p.get("pairCreatedAt") or now * 1000)) / 86400000, 1),
                              "en_tendance": a in tendance, "pmax": float(p.get("priceUsd") or 0), "suivi": {}, **det})
         d["esc_cache"] = cache
+    garder = []
+    for v in nouveaux:   # pas de token dont le createur peut creer ou geler des tokens (actions tokenisees, arnaques)
+        try:
+            auto = autorites(v["addr"])
+        except Exception as e:
+            auto = []
+            print(f"autorites {v['symbol']} : {type(e).__name__}")
+        if auto:
+            print(f"ecarte {v['symbol']} : {' + '.join(auto)} actif")
+        else:
+            garder.append(v)
+    nouveaux = garder
     for v in vus:   # suivi du prix des reperages recents
         p = m.get(v["addr"])
         if not p or now - v["t"] >= SUIVI or not v.get("p"):
