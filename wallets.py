@@ -127,6 +127,68 @@ def principal(c):
     cap = c["achat_capital_fictif"]
     return {"capital": cap, "solde": cap + ferme + ouvert, "n": len(pos), "ouverts": ouv, "gagnants": g, "perdants": pe}
 
+# ---------- Les achats de chaque wallet (même présentation pour tous) ----------
+def _l(symbol, t, ouvert, x, res, pourquoi=None, url=None, note=None):
+    return {"symbol": symbol or "?", "t": t, "ouvert": bool(ouvert), "x": None if x is None else round(x, 2),
+            "resultat": round(res or 0, 6), "pourquoi": pourquoi, "url": url, "note": note}
+
+def _ventes_txt(ventes):
+    import entrainement
+    return " puis ".join(f"{entrainement.raison(r)} à ×{str(x).replace('.', ',')}" for r, x in ventes) or None
+
+def lignes_methode(entrees, cle, c):
+    """Achats d'une des 7 methodes, avec le meme calcul que entrainement.soldes."""
+    pct, fixe, mise = c["entr_frais_pct"] / 100, c["entr_frais_fixe"], c["test_mise"]
+    out = []
+    for j in entrees:
+        st = (j.get("strat") or {}).get(cle)
+        if not st or st.get("exclu") or not st.get("mise"):
+            continue
+        q = max(st["mise"] - fixe, 0) * (1 - pct)
+        val = st["recu"] + (max(q * st["reste"] * st.get("x", 1) * (1 - pct) - fixe, 0) if not st["ferme"] else 0)
+        x = st.get("x") if not st["ferme"] else (st["ventes"][-1][1] if st.get("ventes") else None)
+        out.append(_l(j.get("symbol"), j.get("t0"), not st["ferme"], x, (val / st["mise"] - 1) * mise,
+                      _ventes_txt(st.get("ventes") or []), j.get("url"), j.get("note")))
+    return out
+
+def lignes_principal(c):
+    pos = [p for p in lire("achats/positions.json", []) if not p.get("reel")]
+    prix = (lire("achats/etat.json", {}) or {}).get("prix") or {}
+    out = []
+    for p in pos:
+        reste = p["tokens_restants"] / p["tokens"] if p.get("tokens") else 0
+        v = prix.get(p["addr"])
+        v = v[0] if isinstance(v, (list, tuple)) else v
+        x = ((v or p.get("px_dernier") or p.get("px0") or 0) / p["px0"]) if p.get("px0") else 0
+        res = p["sol_recu"] + (p["mise"] * reste * x if p["ouverte"] else 0) - p["mise"]
+        vt = " puis ".join(f"{e.get('raison')} à ×{str(e.get('x')).replace('.', ',')}" for e in p.get("ventes") or []) or None
+        out.append(_l(p.get("symbol"), p.get("t"), p["ouverte"], x if p["ouverte"] else (p["ventes"][-1]["x"] if p.get("ventes") else x), res, vt, p.get("url")))
+    return out
+
+def lignes_selection(c):
+    import selection
+    out = []
+    for p in selection.lire().get("positions") or []:
+        st = (p["j"].get("strat") or {}).get(selection.METHODE) or {}
+        ouv = selection.ouverte(p)
+        x = st.get("x") if ouv else (st["ventes"][-1][1] if st.get("ventes") else st.get("x"))
+        out.append(_l(p.get("symbol"), p.get("t"), ouv, x, selection.resultat(p, c), _ventes_txt(st.get("ventes") or []), p.get("url"), p.get("note")))
+    return out
+
+def lignes_test(src, c):
+    out = []
+    for v in lire("precoce.json", {}).get("vus", []):
+        wt = v.get("w") or {}
+        if not wt.get("mise") or v.get("src", "precoce") != src:
+            continue
+        if wt.get("ouvert"):
+            x = (v.get("p_actuel") or 0) / v["p"] if v.get("p") else 0
+            res = wt["mise"] * 0.98 * 0.98 * x - wt["mise"]
+        else:
+            x, res = wt.get("x"), wt["recu"] - wt["mise"]
+        out.append(_l(v.get("symbol"), wt.get("t") or v["t"], wt.get("ouvert"), x, res, wt.get("pourquoi"), v.get("url")))
+    return out
+
 # ---------- Classement unique ----------
 def classement(journal=None, c=None):
     """Tous les wallets fictifs, du meilleur au moins bon (en % du capital de depart).
@@ -135,33 +197,40 @@ def classement(journal=None, c=None):
     c = c or reglages.lire()
     journal = journal if journal is not None else lire("journal.json", [])
     out = []
-    def ajouter(nom, groupe, quoi, b):
+    def ajouter(nom, groupe, quoi, b, lignes=None):
         if not b:
             return
         cap = b.get("capital") or 1
+        lignes = sorted(lignes or [], key=lambda l: -(l["t"] or 0))
+        fin = [l for l in lignes if not l["ouvert"]]
         out.append({"nom": nom, "groupe": groupe, "quoi": quoi, "n": b.get("n", 0), "ouverts": b.get("ouverts", 0),
                     "gagnants": b.get("gagnants", 0), "perdants": b.get("perdants", 0),
-                    "capital": round(cap, 6), "solde": round(b["solde"], 6), "pct": round((b["solde"] / cap - 1) * 100, 1)})
+                    "capital": round(cap, 6), "solde": round(b["solde"], 6), "pct": round((b["solde"] / cap - 1) * 100, 1),
+                    "gains": round(sum(l["resultat"] for l in fin if l["resultat"] > 0), 6),
+                    "pertes": round(sum(l["resultat"] for l in fin if l["resultat"] <= 0), 6),
+                    "en_cours": round(sum(l["resultat"] for l in lignes if l["ouvert"]), 6),
+                    "lignes": lignes[:60]})
     try:
-        ajouter("🎯 Sélection 50 €", "argent", "les tokens les mieux notés ⭐", selection.bilan(selection.lire(), c))
+        ajouter("🎯 Sélection 50 €", "argent", "les tokens les mieux notés ⭐", selection.bilan(selection.lire(), c), lignes_selection(c))
     except Exception:
         pass
     try:
-        ajouter("🧪 Wallet principal", "argent", "les alertes 🟢 lancé (copie du futur vrai wallet)", principal(c))
+        ajouter("🧪 Wallet principal", "argent", "les alertes 🟢 lancé (copie du futur vrai wallet)", principal(c), lignes_principal(c))
     except Exception:
         pass
     noms = {k: f"{entrainement.NUMEROS.get(k, '')} {entrainement.COURTS.get(k, k)}" for k in entrainement.VARIANTES}
     for k, s in entrainement.soldes(journal, c).items():
-        ajouter(noms[k], "test", "toutes les vraies alertes", s)
+        ajouter(noms[k], "test", "toutes les vraies alertes", s, lignes_methode(journal, k, c))
     sources = {"precoce": "⏩ Entrée plus tôt", "nouv": "⏩ 🆕 Nouvelle source", "radar": "⏩ 📡 Radar"}
     for k, s in wallet_test(c).items():
-        ajouter(sources.get(k, k), "test", "tokens pas encore alertés", s)
+        ajouter(sources.get(k, k), "test", "tokens pas encore alertés", s, lignes_test(k, c))
     vus = lire("precoce.json", {}).get("vus", [])
     for src, (ic, quoi) in {"radar": ("📡", "tokens du radar"), "precoce": ("⏩", "entrées plus tôt"),
                             "nouv": ("🆕", "nouvelle source")}.items():
         if any(v.get("j") and v.get("src", "precoce") == src for v in vus):
             for k, s in precoce.soldes_radar(vus, c, src).items():
-                ajouter(ic + " " + noms[k], "test", quoi, s)
+                ajouter(ic + " " + noms[k], "test", quoi, s,
+                        lignes_methode([v["j"] for v in vus if v.get("j") and v.get("src", "precoce") == src], k, c))
     out.sort(key=lambda w: (w["groupe"] != "argent", -w["pct"]))
     argent = [w for w in out if w["groupe"] == "argent"]
     tests = sorted((w for w in out if w["groupe"] != "argent"), key=lambda w: -w["pct"])

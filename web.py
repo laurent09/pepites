@@ -476,6 +476,13 @@ p.note{color:var(--mut);font-size:13px}
 .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:12px}
 .duo>.tok,.trio>.tok{margin:0}.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}
 .robots{font-size:13px;color:var(--mut);margin:-4px 0 12px}
+.wal{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}.wal>summary{list-style:none;padding:12px;cursor:pointer;color:var(--txt);margin:0}
+.wal>summary::-webkit-details-marker{display:none}.wal[open]>summary{border-bottom:1px solid var(--line)}
+.wl1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.wl1 .n{font-weight:650;font-size:15px}.wl1 .p{font-size:22px;font-weight:700;white-space:nowrap}
+.wl2{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:12.5px;white-space:nowrap}
+.wal .corps{padding:4px 12px 10px}.wal .voir{color:var(--acc);font-size:12.5px;margin-top:8px}.wal[open] .voir{display:none}
+h2.grp{font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:18px 2px 8px}
 .cl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.cl td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:middle}.cl td.r{text-align:right;white-space:nowrap}
 .cl tr.sep td{border:0;padding-top:14px;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}.cl .q{color:var(--mut);font-size:12px}
 .liens2{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.liens2 a{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-decoration:none}.tok h2{font-size:17px;margin:0 0 8px}
@@ -509,12 +516,8 @@ fieldset>details>summary{color:var(--txt)}
 <div class="tok" id="miniGuet"></div>
 <details class="tok"><summary>📱 Serveur, mises à jour et derniers passages du robot</summary><div id="serveur"></div><div class="scroll"><table><thead><tr><th>Heure</th><th>Tokens regardés</th><th>Retenus</th><th>Publiés</th><th>Bloqués</th><th>État</th></tr></thead><tbody id="listeP"></tbody></table></div></details>
 <details class="tok"><summary>📊 Bilan détaillé des alertes terminées</summary><pre class="bilan" id="bilan"></pre></details></section>
-<section id="porte"><p class="note" id="majP"></p><div class="tok" id="classement"></div>
-<details class="tok"><summary><b>🎯 Sélection 50 €</b> — détail des achats</summary><div id="selW"></div></details>
-<details class="tok"><summary><b>🧪 Wallet principal</b> (fictif, et vrai wallet quand tu l'allumes)</summary><div class="choix" id="choixW"><button data-w="fictif" class="on">🧪 Wallet fictif</button><button data-w="reel">👛 Vrai wallet</button></div><div id="wallet"></div></details>
-<details class="tok"><summary><b>⏩ Wallets test</b> (achats avant les alertes)</summary><div id="wtest"></div></details>
-<details class="tok"><summary><b>⚖️ Les 7 méthodes de vente</b> (alertes et radar)</summary><div id="methodes"></div></details>
-<div class="tok" id="entr"></div></section>
+<section id="porte"><p class="note" id="majP"></p><div id="classement"></div>
+<details class="tok"><summary><b>👛 Vrai wallet et réglages du robot d'achat</b></summary><div class="choix" id="choixW"><button data-w="fictif" class="on">🧪 Wallet fictif</button><button data-w="reel">👛 Vrai wallet</button></div><div id="wallet"></div></details></section>
 <section id="guet"><div class="liens2"><a href="#" data-aller="analyse">🔬 Analyser un token</a></div><div class="aide">Les guetteurs cherchent des tokens <b>en plus</b> du robot principal. Ils sont en <b>test</b> : on regarde s'ils trouvent de bons tokens avant de les utiliser pour acheter. Pour chaque trouvaille : le prix au moment où il l'a vue = ×1, puis le plus haut atteint et le prix maintenant.</div><div id="listeG"></div></section>
 <section id="analyse"><div class="liens2"><a href="#" data-aller="guet">← Retour aux tests</a></div><div class="tok"><h3>🔬 Analyse complète d'un token</h3><p class="note">Colle l'adresse d'un token ou son lien DexScreener.</p><div class="bar"><input id="anaAddr" placeholder="Adresse ou lien DexScreener" style="flex:1;min-width:0"><button class="btn" id="anaBtn">Analyser</button></div><div id="anaRes"></div></div>
 <div class="bar"><button class="btn" id="scanBtn">Scanner maintenant</button><span class="mut" id="scanInfo"></span></div>
@@ -684,7 +687,7 @@ let formPret=false;async function charger(){const premier=!D;D=await api('/api/e
  $('#blocUsers').classList.toggle('cache',!patron());['#saveR','#resetR'].forEach(i=>$(i).classList.toggle('cache',!patron()));
  if(!patron())$('#msgR').innerHTML='<div class="msg ko">👀 Lecture seule : tu vois les réglages mais tu ne peux pas les changer.</div>';$('#noteR').textContent=patron()?'Les nouveaux réglages s\'appliquent au prochain passage du robot (moins d\'une minute).':'Lecture seule : ton compte peut voir les réglages mais pas les changer.';
  $('#majP').textContent='🔄 Mis à jour à '+new Date().toLocaleTimeString('fr-FR')+' (toutes les minutes, et quand tu reviens sur la page)';
- rAccueil();rServeur();rClassement();rWallet();rSel();rWtest();rMethodes();rEntr();rGuet();rA();rJ();rP();rRg();if(!formPret){rR();formPret=true}if(premier)chargerU()}
+ rAccueil();rServeur();rClassement();rWallet();rGuet();rA();rJ();rP();rRg();if(!formPret){rR();formPret=true}if(premier)chargerU()}
 $('#anaBtn').onclick=async()=>{const b=$('#anaBtn'),d=$('#anaRes');b.disabled=true;d.innerHTML='<p class="note">Analyse en cours (10 à 30 secondes)…</p>';
  try{d.innerHTML=carteAna(await api('/api/analyse',{addr:$('#anaAddr').value}))}catch(x){d.innerHTML=`<p class="neg">${E(x.erreur||'Erreur')}</p>`}b.disabled=false};
 $('#scanBtn').onclick=async()=>{const b=$('#scanBtn');b.disabled=true;b.textContent='Analyse en cours…';try{scanLive=await api('/api/scanner',{});rA()}catch(e){$('#scanInfo').textContent=e.erreur||'Erreur'}b.disabled=false;b.textContent='Scanner maintenant'};
@@ -699,13 +702,22 @@ setInterval(()=>{if(D)charger().catch(()=>{})},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)charger().catch(()=>{})});
 window.addEventListener('pageshow',e=>{if(e.persisted&&D)charger().catch(()=>{})});
 const EUR2=s=>{const e=(D.achat.sol||{}).eur;return e?(s*e).toFixed(2).replace('.',',')+' €':SOLf(s)};
-function rClassement(){const L=D.classement||[];if(!L.length){$('#classement').innerHTML='';return}
- const ligne=(w,i)=>`<tr><td>${w.groupe==='test'&&w.n&&i<3?['🥇','🥈','🥉'][i]+' ':''}<b>${E(w.nom)}</b><div class="q">${E(w.quoi)} · ${w.n} achat${w.n>1?'s':''}${w.ouverts?' · '+w.ouverts+' en cours':''}${w.n-w.ouverts>0?` · 🟩 ${w.gagnants} 🟥 ${w.perdants}`:''}</div></td><td class="r"><b class="${w.pct>0?'pos':w.pct<0?'neg':''}">${w.pct>0?'+':w.pct<0?'−':''}${Math.abs(w.pct).toFixed(1).replace('.',',')} %</b><div class="q">${SOLf(w.solde)}</div></td></tr>`;
+function rClassement(){const L=D.classement||[];if(!L.length){$('#classement').innerHTML='<p class="mut">Pas encore de wallet.</p>';return}
+ const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(3).replace('.',',');
+ const ouverts=[];
+ const carte=(w,i)=>{const med=w.groupe==='test'&&i<3?['🥇','🥈','🥉'][i]+' ':'';const k='w'+i+w.groupe;
+  const L2=(w.lignes||[]).map(l=>`<div class="li"><div><div class="nom">${l.url?`<a href="${E(l.url)}" target="_blank" rel="noopener">${E(l.symbol)}</a>`:E(l.symbol)}${l.note!=null?` <span class="tag ${l.note>=70?'ok':''}">⭐ ${l.note}</span>`:''}</div><div class="det">${quand(l.t)}${l.pourquoi?' · '+E(l.pourquoi):''}</div></div><div class="res">${l.ouvert?`<b class="${l.resultat>=0?'pos':'neg'}">${sg(l.resultat)} SOL</b><div class="det">⏳ en cours ${X(l.x)}</div>`:`<b class="${l.resultat>0?'pos':'neg'}">${l.resultat>0?'🟩':'🟥'} ${sg(l.resultat)} SOL</b><div class="det">vendu ${X(l.x)}</div>`}</div></div>`).join('');
+  return `<details class="wal" data-k="${E(w.nom)}"><summary><div class="wl1"><span class="n">${med}${E(w.nom)}</span><span class="p ${w.pct>0?'pos':w.pct<0?'neg':''}">${w.pct>0?'+':w.pct<0?'−':''}${Math.abs(w.pct).toFixed(1).replace('.',',')} %</span></div>
+   <div class="wl2"><span>${E(w.quoi)}</span><span>${SOLf(w.solde)}${EURf(w.solde-w.capital)}</span></div>
+   <div class="chips"><span>🛒 ${w.n} achat${w.n>1?'s':''}</span>${w.gagnants?`<span>🟩 ${w.gagnants} gagné${w.gagnants>1?'s':''} <b class="pos">${sg(w.gains)}</b></span>`:''}${w.perdants?`<span>🟥 ${w.perdants} perdu${w.perdants>1?'s':''} <b class="neg">${sg(w.pertes)}</b></span>`:''}${w.ouverts?`<span>⏳ ${w.ouverts} en cours <b class="${w.en_cours>=0?'pos':'neg'}">${sg(w.en_cours)}</b></span>`:''}</div>
+   <div class="voir">Voir ses achats ▾</div></summary><div class="corps">${L2||'<p class="mut">Pas encore d\'achat.</p>'}</div></details>`};
+ document.querySelectorAll('#classement details[open]').forEach(d=>ouverts.push(d.dataset.k));
  const A=L.filter(w=>w.groupe==='argent'),T=L.filter(w=>w.groupe!=='argent'),Tn=T.filter(w=>w.n),T0=T.filter(w=>!w.n);
- $('#classement').innerHTML='<h2>🏆 Classement des wallets</h2><div class="aide">Tout est <b>fictif</b>. Chaque wallet part de son capital et on compte ce qu\'il a gagné ou perdu, en %. En haut, ceux qui comptent ; en dessous, les essais rangés du meilleur au moins bon.</div><table class="cl">'
-  +'<tr class="sep"><td colspan="2">💶 Ceux qui comptent</td></tr>'+A.map(ligne).join('')
-  +'<tr class="sep"><td colspan="2">🧪 Essais (du meilleur au moins bon)</td></tr>'+Tn.map(ligne).join('')+'</table>'
-  +(T0.length?`<p class="note">Pas encore d\'achat : ${T0.map(w=>E(w.nom)).join(', ')}</p>`:'')}
+ $('#classement').innerHTML='<div class="aide">Tout est <b>fictif</b>. Chaque wallet part de son capital (1 SOL pour les essais) et achète à sa façon. Le % = ce qu\'il a gagné ou perdu depuis le départ. <b>Touche un wallet</b> pour voir ses achats, gains et pertes.</div>'
+  +'<h2 class="grp">💶 Ceux qui comptent</h2>'+A.map(carte).join('')
+  +'<h2 class="grp">🧪 Essais · du meilleur au moins bon</h2>'+Tn.map(carte).join('')
+  +(T0.length?`<p class="note">Pas encore d\'achat : ${T0.map(w=>E(w.nom)).join(', ')}</p>`:'');
+ document.querySelectorAll('#classement details').forEach(d=>{if(ouverts.includes(d.dataset.k))d.open=true});}
 function carteSolde(s){const d=s.solde-s.capital;return `<div class="gros ${d>=0?'pos':'neg'}">${SOLf(s.solde)}</div><div class="mut">parti de ${SOLf(s.capital)} · ${SOLf(d,1)}</div>
  <p>✅ ${s.gagnants} gagnant${s.gagnants>1?'s':''} : <b class="pos">${SOLf(s.gains,1)}</b> · ❌ ${s.perdants} perdant${s.perdants>1?'s':''} : <b class="neg">${SOLf(s.pertes,1)}</b>${s.ouverts?` · ⏳ ${s.ouverts} en cours : ${SOLf(s.en_cours,1)}`:''}</p>`}
 function rSel(){const S=D.selection;if(!S){$('#selW').innerHTML='';return}const b=S.bilan;
