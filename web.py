@@ -114,6 +114,12 @@ def wallet_test():
         s["lignes"] = sorted(s["lignes"], key=lambda l: -l["t"])[:30]
     return out
 
+def soldes_radar():
+    """Solde des 7 methodes de vente sur les tokens du radar 📡 (vide tant qu'aucun achat)."""
+    import precoce
+    vus = lire("precoce.json", {}).get("vus", [])
+    return precoce.soldes_radar(vus) if any(v.get("j") for v in vus) else {}
+
 def achat_resume():
     etat, pos, c = lire("achats/etat.json", None), lire("achats/positions.json", []), reglages.lire()
     prix = (etat or {}).get("prix") or {}
@@ -240,7 +246,7 @@ class H(BaseHTTPRequestHandler):
                                       "precoce": lire("precoce.json", {}).get("vus", []),
                                       "entrainement": entrainement.resultats(journal),
                                       "variantes": entrainement.variantes(journal),
-                                      "soldes": entrainement.soldes(journal), "wtest": wallet_test(),
+                                      "soldes": entrainement.soldes(journal), "wtest": wallet_test(), "soldes_radar": soldes_radar(),
                                       "achat": {"etat": lire("achats/etat.json", None), "positions": lire("achats/positions.json", [])}})
         moi = comptes.session(self.jeton())
         if not moi:
@@ -266,6 +272,7 @@ class H(BaseHTTPRequestHandler):
                 "achat": achat_resume(),
                 "wtest": wallet_test(),
                 "soldes": entrainement.soldes(journal),
+                "soldes_radar": soldes_radar(),
                 "veille": [v for v in lire("veille.json", {}).get("vus", [])][-40:][::-1],
                 "tendance": lire("tendance.json", {}).get("vus", [])[-20:][::-1],
                 "precoce": lire("precoce.json", {}).get("vus", [])[-30:][::-1],
@@ -520,13 +527,14 @@ function rServeur(){const s=D.serveur||{},m=s.maj,a=s.attente||{};
  $('#serveur').innerHTML=h}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b)return;b.disabled=true;
  try{const r=await api('/api/action',{action:b.dataset.action});$('#msgAction').textContent=r.deja?'Déjà demandé, c\'est en cours.':(b.dataset.action==='passage'?'C\'est parti : résultat dans une minute environ (onglets Passages et Alertes, et sur Telegram).':'C\'est parti : s\'il y a du nouveau sur GitHub, il est installé dans la minute.');setTimeout(()=>charger(),60000)}catch(x){$('#msgAction').textContent=x.erreur||'Erreur'}});
+function blocSoldes(S,titre){return `<h3>${titre}</h3>`+Object.entries(S).sort((a,b)=>b[1].solde-a[1].solde).map(([k,s],i)=>{const v=(D.variantes&&D.variantes.variantes||{})[k]||{};const d=s.solde-s.capital;return `<details class="li"><summary style="display:flex;justify-content:space-between;width:100%"><span><span class="nom">${i===0?'🏆 ':''}${E(v.nom||k)}</span><br><span class="det">${s.n} achat${s.n>1?'s':''}${s.ouverts?' · '+s.ouverts+' en cours':''}</span></span><span class="res"><b class="${d>=0?'pos':'neg'}">${SOLf(s.solde)}</b></span></summary>${carteSolde(s)}</details>`}).join('')}
 function rMethodes(){const V=D.variantes;let h='<h2>⚖️ Méthodes de vente testées sur le fictif</h2><div class="aide">Chaque méthode « achète » les <b>mêmes alertes au même prix</b>, avec de l\'argent fictif, puis revend à sa façon. La meilleure deviendra la méthode du wallet. Les résultats sont en % de la mise : +10 % = 0,005 SOL gagné pour 0,05 SOL misé.</div>';
  if(!V||!V.n){$('#methodes').innerHTML=h+'<p class="mut">Le test démarre avec les prochaines alertes (il faut qu\'elles soient toutes neuves pour que la comparaison soit juste).</p>';return}
  const pc=(t,m)=>{if(!m)return '<span class="mut">—</span>';const v=(t/m-1)*100;return `<b class="${v>=0?'pos':'neg'}">${v>=0?'+':'−'}${Math.abs(v).toFixed(0)} %</b>`};
  const L=Object.values(V.variantes).map(v=>({...v,l:v.categories['lancé']||{n:0,mise:0,total:0}})).sort((a,b)=>(b.l.mise?b.l.total/b.l.mise:0)-(a.l.mise?a.l.total/a.l.mise:0));
  h+=`<p class="note">${V.n} alerte${V.n>1?'s':''} testée${V.n>1?'s':''} depuis le ${quand(V.depuis)}. Classées par résultat sur 🟢 lancé (ce que le wallet achète).</p>`;
- const S=D.soldes||{};h+=`<h3>💼 Solde de chaque wallet (parti de ${SOLf(D.reglages.test_capital)}, ${SOLf(D.reglages.test_mise)} par achat)</h3>`;
- h+=Object.entries(S).sort((a,b)=>b[1].solde-a[1].solde).map(([k,s],i)=>{const v=V.variantes[k]||{};const d=s.solde-s.capital;return `<details class="li"><summary style="display:flex;justify-content:space-between;width:100%"><span><span class="nom">${i===0?'🏆 ':''}${E(v.nom||k)}</span><br><span class="det">${s.n} achat${s.n>1?'s':''}${s.ouverts?' · '+s.ouverts+' en cours':''}</span></span><span class="res"><b class="${d>=0?'pos':'neg'}">${SOLf(s.solde)}</b></span></summary>${carteSolde(s)}</details>`}).join('');
+ h+=blocSoldes(D.soldes||{},`💼 Sur les vraies alertes (parti de ${SOLf(D.reglages.test_capital)}, ${SOLf(D.reglages.test_mise)} par achat)`);
+ if(D.soldes_radar&&Object.keys(D.soldes_radar).length)h+=blocSoldes(D.soldes_radar,'📡 Sur les tokens du radar (test)');
  h+=`<h3>Comparaison en % (mêmes alertes pour tous)</h3>`;
  h+=L.map((v,i)=>`<div class="li"><div><div class="nom">${i===0?'🏆 ':''}${E(v.nom)}</div><div class="det">toutes les alertes : ${pc(v.total,v.mise)}</div></div><div class="res">${pc(v.l.total,v.l.mise)}<div class="det">🟢 lancé (${v.l.n})</div></div></div>`).join('');
  $('#methodes').innerHTML=h}

@@ -53,7 +53,8 @@ def passage(tous, journal, now, cfg, marches):
                     acheter(v, t, journal, now, cfg)
                 except Exception as e:
                     print(f"wallet precoce {t['symbol']} : {type(e).__name__} {e}")
-    a_suivre = [v for v in vus if now - v["t"] < SUIVI]
+    a_suivre = [v for v in vus if now - v["t"] < SUIVI or (v.get("j") and now - v["t"] < 3 * 86400
+                and not all(s.get("ferme") or s.get("exclu") for s in (v["j"].get("strat") or {}).values()))]
     if a_suivre:
         try:
             res = marches({v["addr"] for v in a_suivre})
@@ -70,6 +71,10 @@ def passage(tous, journal, now, cfg, marches):
                     gerer(v, v.get("p_actuel") or 0.0, liq, now, cfg, vus)
                 except Exception as e:
                     print(f"wallet precoce {v['symbol']} : {type(e).__name__} {e}")
+                try:
+                    sept_methodes(v, v.get("p_actuel") or 0.0, liq, now, cfg, vus)
+                except Exception as e:
+                    print(f"7 methodes radar {v['symbol']} : {type(e).__name__} {e}")
     for v in vus:   # le vrai robot l'a-t-il alerte ensuite ?
         if "alerte" in v:
             continue
@@ -131,13 +136,25 @@ def acheter(v, t, journal, now, c):
         return
     mise = c["precoce_w_mise"]
     v["w"] = {"mise": mise, "recu": 0.0, "ouvert": True, "max": 1.0, "t": now}
+    sept = v.get("src") == "radar" and c.get("radar_7")
+    if sept:   # les 7 methodes de vente « achetent » aussi ce token (wallets 1️⃣ a 7️⃣ version radar)
+        import entrainement
+        v["j"] = {"publie": True, "symbol": t["symbol"], "tag": v.get("tag_test"), "addr": t["addr"],
+                  "t0": now, "p0": t["price"], "liq0": t.get("liq") or 0}
+        entrainement.avancer(v["j"], t["price"], t.get("liq") or 0, now, c)
     top10 = (sec.get("infos") or {}).get("top10")
     e = html.escape
+    if sept:
+        regle = ("🛒 <b>8 wallets achètent</b> chacun " + sol(mise) + " SOL et revendent à leur façon :\n"
+                 f"⏩ Tout à ×{c['precoce_w_objectif']:g}, stop −{c['precoce_w_stop']:g} %, sortie {c['precoce_w_temps_h']:g} h\n"
+                 + "\n".join(f"{NUM.get(k, '▫️')} {html.escape(COURT.get(k, k))}" for k in ORDRE) + "\n\n")
+    else:
+        regle = f"🎯 Revend tout à <b>×{c['precoce_w_objectif']:g}</b> · stop <b>−{c['precoce_w_stop']:g} %</b> · sinon après {c['precoce_w_temps_h']:g} h\n\n"
+    secu = f"🛡 Sécurité ✅ · les 10 plus gros ont {top10:.0f} %\n" if isinstance(top10, (int, float)) else ""
     envoyer(f"{tete(v)}\n🛒 <b>ACHAT</b> — {sol(mise)} SOL (fictif)\n💎 <b>{e(t['symbol'])}</b>\n\n"
             f"💰 Vaut <b>{scanner.fmt_usd(t['mc'])}</b> · créé il y a {age(t['age_h'])}\n"
             f"📈 {pct(t.get('h1p'))} sur 1 h · {pct(t.get('h24p'))} sur 24 h\n"
-            + (f"🛡 Sécurité ✅ · les 10 plus gros ont {top10:.0f} %\n" if isinstance(top10, (int, float)) else "")
-            + f"🎯 Revend tout à <b>×{c['precoce_w_objectif']:g}</b> · stop <b>−{c['precoce_w_stop']:g} %</b> · sinon après {c['precoce_w_temps_h']:g} h\n\n"
+            + secu + regle +
             f"📊 <a href=\"{e(t['url'])}\">DexScreener</a>\n<code>{e(t['addr'])}</code>\n"
             "<i>Test : le vrai robot n'a pas encore alerté ce token. Aucun argent réel.</i>")
 
@@ -173,6 +190,10 @@ def gerer(v, px, liq, now, c, vus):
     solde = c["test_capital"] + total + en_cours
     gagnes = sum(1 for f in fermes if f["recu"] > f["mise"])
     m = int((now - w["t"]) / 60)
+    if v.get("j"):   # token radar : la ligne ⏩ part avec les ventes des 7 methodes (un seul message)
+        v["vente_w"] = (f"⏩ ×{c['precoce_w_objectif']:g} / stop / {c['precoce_w_temps_h']:g} h : tout à <b>{bot.xx(x)}</b> ({html.escape(pourquoi)}) → "
+                        f"{'✅' if gain >= 0 else '❌'} <b>{'+' if gain >= 0 else '−'}{sol(abs(gain))} SOL</b>\n      💼 solde {sol(solde)} SOL")
+        return
     envoyer(f"{TETES.get(v.get('src'), TETES['precoce'])}\n{'🟩' if gain >= 0 else '🟥'} <b>VENTE</b> — tout à <b>{bot.xx(x)}</b> après {m // 60} h {m % 60:02d}\n"
             f"💎 <b>{html.escape(v['symbol'])}</b>\n{pourquoi}\n"
             f"{'✅' if gain >= 0 else '❌'} Résultat : <b>{'+' if gain >= 0 else '−'}{sol(abs(gain))} SOL</b> ({'+' if gain >= 0 else '−'}{abs(gain) / w['mise'] * 100:.0f} %)\n\n"
@@ -189,3 +210,40 @@ def pct(v):
 
 def sol(v):
     return f"{v:.3f}".rstrip("0").rstrip(".").replace(".", ",") or "0"
+
+
+# ---------- Les 7 methodes de vente sur les tokens du radar (comme les wallets 1️⃣ a 7️⃣ sur les vraies alertes) ----------
+import entrainement
+NUM, COURT, ORDRE = entrainement.NUMEROS, entrainement.COURTS, list(entrainement.VARIANTES)
+
+def soldes_radar(vus, c=None):
+    import entrainement
+    return entrainement.soldes([v["j"] for v in vus if v.get("j")], c)
+
+def sept_methodes(v, px, liq, now, c, vus):
+    """Fait avancer les 7 methodes sur ce token radar ; UN message Telegram par passage s'il y a des ventes."""
+    if not v.get("j"):
+        return
+    import entrainement, bot
+    ev = [e for e in entrainement.avancer(v["j"], px, liq, now, c) if e[1] == "vente"]
+    ligne_w = v.pop("vente_w", None)
+    if not ev and not ligne_w:
+        return
+    so = soldes_radar(vus, c)
+    st = v["j"]["strat"]
+    lignes = [ligne_w] if ligne_w else []
+    hauts = []
+    for k, _, part, pq in ev:
+        s = st[k]
+        xv = s["ventes"][-1][1]
+        hauts.append(xv >= 1)
+        l = f"{NUM.get(k, '▫️')} {html.escape(COURT.get(k, k))} : {'tout' if part >= 1 else f'{part * 100:.0f} %'} à <b>{bot.xx(xv)}</b> ({html.escape(entrainement.raison(pq))})"
+        if s["ferme"]:
+            r = (s["recu"] / s["mise"] - 1) * 100
+            l += (f" → {'✅' if r >= 0 else '❌'} <b>{entrainement.sol(r / 100 * c['test_mise'], True)}</b>"
+                  f"\n      💼 solde {entrainement.sol(so[k]['solde'])}")
+        lignes.append(l)
+    if ligne_w:
+        hauts.append((v.get("w") or {}).get("x", 0) >= 1)
+    icone = "🟩" if all(hauts) else "🟥" if not any(hauts) else "🟨"
+    envoyer(f"{icone} <b>📡 RADAR · WALLETS TEST · VENTE</b>\n💎 <b>{html.escape(v['symbol'])}</b>\n" + "\n".join(lignes))
