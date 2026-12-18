@@ -77,7 +77,9 @@ def source_test(c):
     for chemin in LISTES_TEST:
         addrs.update(gecko_pools(chemin))
         time.sleep(1.5)
-    if addrs:
+    if not addrs:   # GeckoTerminal refuse (trop d'appels) : on garde l'ancienne liste et on ne re-essaie pas avant N minutes
+        addrs = set(d.get("addrs") or [])
+    if True:
         try:
             with open(CACHE_NOUV + ".tmp", "w") as f:
                 json.dump({"t": time.time(), "addrs": sorted(addrs)}, f)

@@ -247,6 +247,7 @@ class H(BaseHTTPRequestHandler):
                                       "entrainement": entrainement.resultats(journal),
                                       "variantes": entrainement.variantes(journal),
                                       "soldes": entrainement.soldes(journal), "wtest": wallet_test(), "soldes_radar": soldes_radar(),
+                                      "radar": {k: v for k, v in lire("radar.json", {}).items() if k in ("dernier", "vivants")},
                                       "achat": {"etat": lire("achats/etat.json", None), "positions": lire("achats/positions.json", [])}})
         moi = comptes.session(self.jeton())
         if not moi:
