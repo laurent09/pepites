@@ -8,7 +8,7 @@ import reglages, entrainement
 
 FICHIER = os.path.join(reglages.DIR, "selection.json")
 METHODE = "x1_15"     # 3️⃣
-TETE = "🎯 <b>SÉLECTION 50 €</b> (fictif)"
+TETE = "🎯 <b>TOP ⭐ · MEILLEURES NOTES</b> (fictif)"
 _SOL = {"t": 0, "eur": None}
 
 def lire():

@@ -129,7 +129,7 @@ def principal(c):
 
 # ---------- Les noms des wallets (un code court + ce qu'il achète + sa façon de revendre) ----------
 NOM_PRINCIPAL = "💼 PRINCIPAL · copie du vrai wallet"
-NOM_SEL = "🎯 SÉLECTION ⭐ · 50 €"
+NOM_SEL = "🎯 TOP ⭐ · meilleures notes"
 SRC_NOM = {"alertes": ("A", "🔔 Alertes"), "radar": ("R", "📡 Radar"), "precoce": ("P", "⏩ Avant-alerte"), "nouv": ("N", "🆕 Nouvelle source")}
 
 def nom_methode(src, k):
@@ -326,7 +326,7 @@ def classement(journal=None, c=None):
                 achete=f"Seulement les tokens notés ⭐ {c['sel_note_min']}/100 ou plus (petits, jeunes, pas encore partis), "
                        f"vus il y a moins de 15 min, sécurité OK. {c['sel_max']} tokens maximum en même temps.",
                 revend="Vend la moitié à ×2, garde le reste pour plus haut. Dès que le prix a fait ×1,5, il revend tout s'il retombe au prix d'achat. Stop : tout vendu à −50 %.",
-                mise=c["sel_mise"], role=f"Le test « petit budget » : {c['sel_capital_eur']:g} € de départ, il ne prend que les meilleurs tokens.")
+                mise=c["sel_mise"], role=f"Il ne prend que les tokens les mieux notés ⭐ (test « petit budget » : {c["sel_capital_eur"]:g} € de départ).")
     except Exception:
         pass
     try:
