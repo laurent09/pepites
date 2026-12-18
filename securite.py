@@ -18,6 +18,9 @@ def verifier(addr, cfg=None):
         if c["sec_bloquer_si_indispo"]:
             return {"ok": False, "bloque": [f"rugcheck indisponible ({type(e).__name__})"], "alertes": [], "infos": {}}
         return {"ok": None, "bloque": [], "alertes": [f"rugcheck indisponible ({type(e).__name__})"], "infos": {}}
+    if not r.get("totalHolders") and not r.get("topHolders"):
+        # Rugcheck n'a pas encore analyse ce token (rapport vide, faux « Low Liquidity ») : on re-verifie au passage suivant
+        return {"ok": None, "pas_pret": True, "bloque": [], "alertes": ["Rugcheck n'a pas encore analysé ce token"], "infos": {}}
     tok = r.get("token") or {}
     supply = tok.get("supply") or 0
     known = r.get("knownAccounts") or {}
@@ -51,6 +54,31 @@ def verifier(addr, cfg=None):
     if inities >= c["sec_inities_alerte"]: alertes.append(f"réseaux d'initiés : {inities:.0f} % de l'offre")
     if 5 < createur <= c["sec_createur_max"]: alertes.append(f"créateur : {createur:.0f} %")
     return {"ok": not bloque, "bloque": bloque, "alertes": alertes, "infos": infos}
+
+def verifier_secours(t, cfg=None):
+    """Plan B quand Rugcheck n'a pas encore analyse le token : controles essentiels via GeckoTerminal.
+    - le createur peut-il creer ou geler des tokens ?
+    - part des 10 plus gros detenteurs, moins la reserve de liquidite (estimee : liquidite / 2 / valeur).
+    Ce qui ne peut pas etre verifie ici (un seul gros portefeuille, createur, initiés) est signale."""
+    import reglages
+    c = cfg or reglages.lire()
+    req = urllib.request.Request(f"https://api.geckoterminal.com/api/v2/networks/solana/tokens/{t['addr']}/info",
+                                 headers={"User-Agent": "pepites-scanner/1.0 (script perso)", "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            a = (json.load(r).get("data") or {}).get("attributes") or {}
+        top10_brut = float(((a.get("holders") or {}).get("distribution_percentage") or {}).get("top_10"))
+    except Exception as e:
+        return {"ok": None, "pas_pret": True, "bloque": [], "alertes": [f"GeckoTerminal indisponible ({type(e).__name__})"], "infos": {}}
+    reserve = 100 * (t.get("liq") or 0) / 2 / t["mc"] if t.get("mc") else 0
+    top10 = max(top10_brut - reserve, 0)
+    bloque = []
+    if a.get("mint_authority") not in ("no", None): bloque.append("le dev peut créer de nouveaux tokens (mint actif)")
+    if a.get("freeze_authority") not in ("no", None): bloque.append("le dev peut geler les portefeuilles (freeze actif)")
+    if top10 > c["sec_top10_max"]: bloque.append(f"top 10 détenteurs ≈ {top10:.0f} % (> {c['sec_top10_max']:g} %)")
+    alertes = ["Rugcheck en retard : contrôle simplifié (GeckoTerminal), gros portefeuille unique et créateur non vérifiés"]
+    return {"ok": not bloque, "bloque": bloque, "alertes": alertes, "secours": True,
+            "infos": {"top10": round(top10, 1), "detenteurs": None, "source": "GeckoTerminal"}}
 
 if __name__ == "__main__":
     import sys

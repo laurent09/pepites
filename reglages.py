@@ -45,6 +45,8 @@ SCHEMA = {
     "mc_liq_max":         (40, 2, 1000, "Market cap / liquidité maximum (au-delà : trop facile à manipuler)", "Tous"),
     "vol_liq_max":        (50, 2, 10000, "Volume / liquidité maximum (au-delà : faux volume de robots)", "Tous"),
     "sec_actif":          (True, None, None, "Contrôle de sécurité rugcheck", "Sécurité"),
+    "sec_secours":        (True, None, None, "Si Rugcheck n'a pas encore analysé un token : attendre, puis faire un contrôle simplifié avec GeckoTerminal", "Sécurité"),
+    "sec_attente_min":    (3, 1, 60, "Attente maximum de Rugcheck avant le contrôle simplifié (minutes)", "Sécurité"),
     "sec_top10_max":      (30, 5, 100, "Top 10 détenteurs maximum (%)", "Sécurité"),
     "tot_top10_max":      (45, 5, 100, "🟡 Tôt : top 10 détenteurs maximum (%) — au-dessus de la limite normale, alerte marquée ⚠️ RISQUÉ", "Sécurité"),
     "sec_max1":           (10, 1, 100, "Un seul portefeuille maximum (%)", "Sécurité"),

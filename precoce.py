@@ -43,6 +43,16 @@ def passage(tous, journal, now, cfg, marches):
                     acheter(v, t, journal, now, cfg)
                 except Exception as e:
                     print(f"wallet precoce {t['symbol']} : {type(e).__name__} {e}")
+    if cfg.get("precoce_wallet") and cfg.get("actif"):   # achats en attente de Rugcheck (15 min maximum)
+        par_addr = {t["addr"]: t for t in tous or [] if t.get("precoce") and t.get("price")}
+        for v in vus:
+            t = par_addr.get(v["addr"])
+            if v.get("w_attente") and "w" not in v and t and now - v["t"] < 900:
+                v.update(p=t["price"], liq0=t.get("liq"), pmax=max(v.get("pmax") or 0, t["price"]), p_actuel=t["price"])
+                try:
+                    acheter(v, t, journal, now, cfg)
+                except Exception as e:
+                    print(f"wallet precoce {t['symbol']} : {type(e).__name__} {e}")
     a_suivre = [v for v in vus if now - v["t"] < SUIVI]
     if a_suivre:
         try:
@@ -98,6 +108,12 @@ def acheter(v, t, journal, now, c):
         v["w"] = {"saute": ["déjà alerté avant par le vrai robot"]}
         return
     sec = securite.verifier(t["addr"], c)
+    if sec.get("pas_pret") and c.get("sec_secours") and now - v["t"] >= c["sec_attente_min"] * 60:
+        sec = securite.verifier_secours(t, c)   # Rugcheck en retard : controle simplifie GeckoTerminal
+    if sec.get("pas_pret"):   # Rugcheck n'a pas encore analyse le token : on re-essaie aux passages suivants
+        v["w_attente"] = v.get("w_attente") or now
+        return
+    v.pop("w_attente", None)
     raisons = list(sec.get("bloque") or [])
     if sec.get("ok") is None:
         raisons.append("sécurité non vérifiable (Rugcheck ne répond pas)")

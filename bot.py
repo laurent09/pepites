@@ -66,7 +66,7 @@ def ligne_securite(sec):
         return "🛡 Sécurité : <b>non vérifiée</b> (Rugcheck ne répond pas), vérifie toi-même"
     if "top10" not in i:
         return "🛡 Sécurité : <b>non vérifiée</b> (contrôle coupé), vérifie toi-même"
-    txt = f"🛡 Sécurité ✅ · les 10 plus gros ont {i['top10']:.0f} % · {i['detenteurs']} détenteurs"
+    txt = f"🛡 Sécurité ✅ · les 10 plus gros ont {i['top10']:.0f} %" + (f" · {i['detenteurs']} détenteurs" if i.get("detenteurs") else " (contrôle simplifié)")
     if sec["alertes"]:
         txt += "\n⚠️ " + html.escape(" · ".join(sec["alertes"]))
     return txt
@@ -430,10 +430,26 @@ def main():
                 tot = t["tag"] == "TOT (<100k)" and cfg.get("tot_top10_max", 0) > cfg["sec_top10_max"]
                 cfg_sec = dict(cfg, sec_top10_max=cfg["tot_top10_max"]) if tot else cfg   # tôt : gros détenteurs tolérés, avec avertissement
                 sec = securite.verifier(t["addr"], cfg_sec) if cfg["sec_actif"] else {"ok": True, "bloque": [], "alertes": ["contrôle de sécurité désactivé"], "infos": {}}
+                t["securite"] = sec
+                if sec.get("pas_pret") and cfg.get("sec_secours"):
+                    rc = etat.setdefault("rc_attente", {})
+                    debut = rc.setdefault(t["addr"], now)
+                    if now - debut >= cfg["sec_attente_min"] * 60:
+                        sec = securite.verifier_secours(t, cfg_sec)
+                        t["securite"] = sec
+                        if not sec.get("pas_pret"):
+                            passage["secours"] = passage.get("secours", 0) + 1
+                            print(f"SECOURS {t['symbol']} : contrôle GeckoTerminal ({'ok' if sec['ok'] else '; '.join(sec['bloque'])})")
+                if sec.get("pas_pret"):
+                    t["attente"] = True
+                    t.setdefault("raisons", []).append("Rugcheck n'a pas encore analysé ce token : re-vérifié au prochain passage")
+                    passage["attente"] = passage.get("attente", 0) + 1
+                    passage["rugcheck_pas_pret"] = passage.get("rugcheck_pas_pret", 0) + 1
+                    print(f"ATTENTE {t['symbol']} : Rugcheck pas encore pret")
+                    continue   # pas note comme vu : re-verifie au prochain passage
                 top10 = (sec.get("infos") or {}).get("top10")
                 if tot and sec["ok"] is not False and isinstance(top10, (int, float)) and top10 > cfg["sec_top10_max"]:
                     t["risque"] = top10
-                t["securite"] = sec
                 if sec["ok"] is not False and cfg.get("copie_bloquer"):
                     try:
                         copie = scanner.original(t, journal, now, cfg)
@@ -521,6 +537,7 @@ def main():
         etat["dernier_bilan"] = jour
 
     etat["vus"] = vus
+    etat["rc_attente"] = {a: d for a, d in (etat.get("rc_attente") or {}).items() if now - d < 3600}
     ecrire(JOURNAL, journal)
     ecrire(ETAT, etat)
     passages = lire(PASSAGES, [])[-2999:] + [passage]
