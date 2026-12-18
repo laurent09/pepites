@@ -277,9 +277,14 @@ def scan(cfg=None):
                     c, lance_mc_min=c["precoce_mc_min"], lance_vol_min=c["precoce_vol_min"], lance_tx_min=c["precoce_tx_min"],
                     lance_age_max_h=max(c["lance_age_max_h"], c["precoce_age_max_j"] * 24))):
                 t["precoce"] = True   # aurait ete « lance » avec des seuils un peu plus bas (observation)
+        if a in test and not t["tag"] and not t.get("precoce") and not commun and c.get("explo_actif"):
+            # exploration (wallets test seulement) : jeunes tokens sans reseaux sociaux sur DexScreener, et le trou 100–200 k$
+            ce = dict(c, tot_x_et_tg=False, tot_mc_max=max(c["tot_mc_max"], c["explo_mc_max"]))
+            if not [r for r in eval_tot(t, ce) if r != "aucun réseau social"]:
+                t["precoce"], t["explo"] = True, True
         if a in test and (t["tag"] or t.get("precoce")):
             # trouve SEULEMENT par une source en test : jamais publie pendant le test, achete par le ⏩ wallet test
-            t["source_test"], t["src_test"], t["tag_test"] = True, test[a], t["tag"] or "LANCE précoce"
+            t["source_test"], t["src_test"], t["tag_test"] = True, test[a], t["tag"] or ("TOT exploration" if t.get("explo") else "LANCE précoce")
             t["tag"], t["precoce"] = None, True
             t["raisons"] = t["raisons"] or ["nouvelle source en test : pas publié"]
         out.append(t)

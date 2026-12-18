@@ -78,6 +78,8 @@ SCHEMA = {
     "sel_max":            (5, 1, 50, "🎯 Sélection : nombre maximum d'achats en cours en même temps", "🎯 Sélection 50 €"),
     "radar_actif":        (True, None, None, "📡 Radar : noter chaque token qui sort de pump.fun (≈1 500 par jour) et les faire examiner par le robot", "📡 Radar (2e robot)"),
     "radar_publier":      (False, None, None, "📡 Radar : publier les vraies alertes des tokens trouvés par le radar (sinon test : seul le ⏩ wallet test les achète)", "📡 Radar (2e robot)"),
+    "explo_actif":        (True, None, None, "🔭 Exploration (wallets test seulement) : acheter aussi les jeunes tokens du radar et de la nouvelle source sans réseaux sociaux sur DexScreener", "📡 Radar (2e robot)"),
+    "explo_mc_max":       (200000, 50000, 1e7, "🔭 Exploration : market cap maximum ($) — comble le trou entre « tôt » (100 k$) et « lancé » (200 k$)", "📡 Radar (2e robot)"),
     "radar_7":            (True, None, None, "📡 Radar : les 7 méthodes de vente achètent aussi les tokens du radar (achats et ventes groupés sur Telegram)", "📡 Radar (2e robot)"),
     "radar_pumpportal":   (True, None, None, "📡 Radar : recevoir en direct de PumpPortal (gratuit) chaque token qui sort de pump.fun", "📡 Radar (2e robot)"),
     "radar_pages":        (2, 1, 10, "📡 Radar : pages de nouveaux pools lues par minute (20 pools par page)", "📡 Radar (2e robot)"),

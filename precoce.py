@@ -102,7 +102,8 @@ FRAIS = 0.02   # 2 % par achat ou vente (echange + glissement de prix), comme le
 TETES = {"precoce": "⏩ <b>WALLET TEST · ENTRÉE PLUS TÔT</b>", "nouv": "⏩ <b>WALLET TEST · 🆕 NOUVELLE SOURCE</b>",
          "radar": "⏩ <b>WALLET TEST · 📡 RADAR</b>"}
 TETES_COURTES = {"precoce": "⏩ Plus tôt", "nouv": "⏩ 🆕", "radar": "⏩ 📡"}
-COMME = {"TOT (<100k)": "🟡 tôt", "LANCE": "🟢 lancé", "REVEIL": "🔵 réveil", "LANCE précoce": "🟢 lancé (seuils plus bas)"}
+COMME = {"TOT (<100k)": "🟡 tôt", "LANCE": "🟢 lancé", "REVEIL": "🔵 réveil", "LANCE précoce": "🟢 lancé (seuils plus bas)",
+         "TOT exploration": "🔭 jeune token sans réseaux sociaux exigés"}
 
 def tete(v):
     t = TETES.get(v.get("src"), TETES["precoce"])
@@ -127,7 +128,7 @@ def envoyer(texte, courts=None):
 def acheter(v, t, journal, now, c):
     """Controle de securite (le meme que les vraies alertes), puis achat fictif et message Telegram."""
     import securite, scanner
-    if any(j.get("addr") == t["addr"] for j in journal):
+    if any(j.get("addr") == t["addr"] and j.get("publie") for j in journal):   # bloqué par le vrai robot : on peut l'acheter en test
         v["w"] = {"saute": ["déjà alerté avant par le vrai robot"]}
         return
     sec = securite.verifier(t["addr"], c)
