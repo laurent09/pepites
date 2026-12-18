@@ -105,6 +105,20 @@ def envoyer(texte):
     except Exception as e:
         print(f"telegram selection : {type(e).__name__}")
 
+def demande_robot(t, now):
+    """Depose une demande pour le robot d'achat (service pepites-achat), marquee « top »."""
+    d = os.path.join(reglages.DIR, "achats", "demandes")
+    if not os.path.isdir(d):
+        return
+    try:
+        f = os.path.join(d, f"{int(now)}_top_{t['addr']}.json")
+        with open(f + ".tmp", "w") as fh:
+            json.dump({"addr": t["addr"], "symbol": t["symbol"], "tag": t.get("tag") or t.get("tag_test"), "t": now,
+                       "url": t.get("url"), "source": "top", "note": t.get("note")}, fh)
+        os.replace(f + ".tmp", f)
+    except OSError as e:
+        print(f"demande robot {t['symbol']} : {e}")
+
 def passage(tous, journal, now, c, marches):
     if not c.get("sel_actif") or not c.get("actif"):
         return
@@ -143,6 +157,7 @@ def passage(tous, journal, now, c, marches):
              "url": t.get("url"), "j": j}
         pos.append(p)
         deja.add(t["addr"])
+        demande_robot(t, now)   # le robot d'achat suit ce wallet si « achat_top » est coché
         b = bilan(d, c)
         envoyer(f"{TETE}\n🛒 <b>ACHAT</b> — {sol(c['sel_mise'])}\n💎 <b>{html.escape(t['symbol'])}</b> {bot.rond(j['tag'])}   ⭐ <b>{t['note']}/100</b>\n\n"
                 f"💰 Vaut <b>{scanner.fmt_usd(t['mc'])}</b> · créé il y a {bot.duree(t['age_h'])}\n"

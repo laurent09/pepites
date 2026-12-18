@@ -125,6 +125,8 @@ SCHEMA = {
     "achat_reel":         (False, None, None, "Mode RÉEL : achète vraiment avec les SOL du wallet (décoché = simulation, aucun ordre envoyé)", "Robot d'achat (ton wallet)"),
     "achat_capital_fictif": (1, 0.1, 1000, "Capital de départ du wallet fictif, pour voir le solde (SOL)", "Robot d'achat (ton wallet)"),
     "achat_mise_sol":     (0.05, 0.01, 2, "Mise par achat (SOL)", "Robot d'achat (ton wallet)"),
+    "achat_top":          (True, None, None, "🎯 Acheter comme le wallet TOP ⭐ (seulement les tokens les mieux notés) — décoché = acheter les alertes des catégories ci-dessous", "Robot d'achat (ton wallet)"),
+    "achat_max_ouverts":  (5, 1, 50, "Nombre maximum de tokens gardés en même temps", "Robot d'achat (ton wallet)"),
     "achat_lance":        (True, None, None, "Acheter les alertes « lancé »", "Robot d'achat (ton wallet)"),
     "achat_reveil":       (False, None, None, "Acheter les alertes « réveil »", "Robot d'achat (ton wallet)"),
     "achat_tot":          (False, None, None, "Acheter les alertes « tôt » (moins de 100 k$)", "Robot d'achat (ton wallet)"),

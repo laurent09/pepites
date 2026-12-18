@@ -331,9 +331,12 @@ def classement(journal=None, c=None):
         pass
     try:
         cats = [n for k, n in (("achat_tot", "🟡 tôt"), ("achat_lance", "🟢 lancé"), ("achat_reveil", "🔵 réveil")) if c.get(k)]
-        ajouter(NOM_PRINCIPAL, "argent", "les alertes " + ", ".join(cats) + " (copie du futur vrai wallet)", principal(c), lignes_principal(c),
-                achete=f"Les vraies alertes {', '.join(cats) or '(aucune catégorie cochée)'}, {c['achat_max_jour']:g} achats maximum par jour.",
-                revend="Vend la moitié à ×2, puis la moitié du reste à chaque palier (×5, ×10…). Tout vendu si le prix chute de moitié après ×2, ou s'il y a un rug.",
+        quoi_p = ("les mêmes tokens que 🎯 TOP ⭐" if c.get("achat_top") else "les alertes " + ", ".join(cats)) + " (simulation du robot d'achat)"
+        ach_p = (f"Les mêmes tokens que le wallet 🎯 TOP ⭐ (notés ⭐ {c['sel_note_min']}/100 ou plus), {c['achat_max_ouverts']} au maximum en même temps."
+                 if c.get("achat_top") else f"Les vraies alertes {', '.join(cats) or '(aucune catégorie cochée)'}, {c['achat_max_jour']:g} achats maximum par jour.")
+        ajouter(NOM_PRINCIPAL, "argent", quoi_p, principal(c), lignes_principal(c),
+                achete=ach_p,
+                revend="Vend la moitié à ×2, puis la moitié du reste à chaque palier (×5, ×10…). " + ("Tout au prix d'achat s'il retombe après ×1,5. " if c.get("achat_top") else "") + "Tout vendu s'il perd 50 %, s'il retombe de moitié après ×2, ou s'il y a un rug.",
                 mise=c["achat_mise_sol"], role="La copie exacte de ton futur vrai wallet : le jour où tu coches « Mode RÉEL », c'est lui qui achète pour de vrai.")
     except Exception:
         pass

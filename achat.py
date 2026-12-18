@@ -163,9 +163,10 @@ def annoncer(texte):
 
 def wallet_nom(reel):
     """Etiquette en tete de chaque message, pour savoir d'un coup d'oeil quel wallet agit."""
-    return "👛 <b>VRAI WALLET</b>" if reel else "🧪 <b>WALLET FICTIF</b>"
+    return "🤖 <b>ROBOT · RÉEL</b>" if reel else "🤖 <b>ROBOT · simulation</b>"
 
-RAISONS = {"chute": "chute de −50 %", "retombe": "ça retombe", "rug": "rug", "fin du suivi": "fin du suivi"}
+RAISONS = {"chute": "stop : chute de −50 %", "retombe": "ça retombe", "rug": "rug", "fin du suivi": "fin du suivi",
+           "x1": "revenu au prix d'achat après ×1,5"}
 
 def raison_claire(r):
     return RAISONS.get(r, r.replace("palier x", "objectif ×"))
@@ -191,12 +192,17 @@ def resultat_jour(positions, prix):
 def acheter(dem, cfg, cle, adresse, positions, etat, prix):
     nom = dem.get("symbol", "?")
     reel = cfg["achat_reel"]
-    if not cfg.get(CATEGORIES.get(dem.get("tag"), ""), False):
+    top = cfg.get("achat_top")
+    if top and dem.get("source") != "top":
+        return None   # le robot suit le wallet TOP : il ignore les autres alertes
+    if not top and (dem.get("source") == "top" or not cfg.get(CATEGORIES.get(dem.get("tag"), ""), False)):
         return None   # categorie non achetee : rien a dire
     if any(p["addr"] == dem["addr"] and p["ouverte"] for p in positions):
         return None
     if time.time() - dem.get("t", 0) > DEMANDE_MAX_AGE:
         return f"⏭ {wallet_nom(reel)} · <b>{html.escape(nom)}</b> pas acheté : alerte trop ancienne, pas d'achat en retard."
+    if top and sum(1 for p in positions if p["ouverte"]) >= cfg["achat_max_ouverts"]:
+        return f"⏭ {wallet_nom(reel)} · <b>{html.escape(nom)}</b> pas acheté : déjà {cfg['achat_max_ouverts']} tokens en cours (limite)."
     du_jour = [p for p in positions if jour(p["t"]) == jour()]
     if len(du_jour) >= cfg["achat_max_jour"]:
         return f"⏭ {wallet_nom(reel)} · <b>{html.escape(nom)}</b> pas acheté : déjà {len(du_jour)} achats aujourd'hui (limite {cfg['achat_max_jour']})."
@@ -225,13 +231,16 @@ def acheter(dem, cfg, cle, adresse, positions, etat, prix):
                       "tag": dem.get("tag"), "url": dem.get("url"), "t": time.time(), "reel": reel,
                       "mise": mise + (0 if reel else FRAIS_SIM), "tokens": tokens, "tokens_restants": tokens,
                       "px0": m[0], "liq0": m[1], "pmax": m[0], "paliers": [], "ventes": [],
-                      "sol_recu": 0.0, "ouverte": True, "sig": sig})
+                      "sol_recu": 0.0, "ouverte": True, "sig": sig, "strategie": "top" if top else "alertes",
+                      "note": dem.get("note")})
     lien = f"\n<a href=\"https://solscan.io/tx/{sig}\">Voir la transaction</a>" if sig else ""
     import bot
     return (f"🛒 {wallet_nom(reel)} · <b>ACHAT</b>\n"
-            f"💎 <b>{html.escape(nom)}</b> {bot.rond(dem.get('tag'))}\n"
+            f"💎 <b>{html.escape(nom)}</b> {bot.rond(dem.get('tag'))}" + (f"   ⭐ {dem['note']}/100" if dem.get("note") is not None else "") + "\n"
             f"💸 {sol(mise)} misés\n"
-            f"<i>Revente auto : moitié à ×{cfg['sortie_x']:g}, tout à −{cfg['sortie_chute']:g} % ou au rug.</i>{lien}")
+            f"<i>Revente auto : moitié à ×{cfg['sortie_x']:g}"
+            + (", tout au prix d'achat s'il retombe après ×1,5" if top else "")
+            + f", tout à −{cfg['sortie_chute']:g} % ou au rug.</i>{lien}")
 
 def vendre(p, part, raison, cfg, cle, adresse, x):
     """Vend `part` (0-1) des tokens restants. Renvoie le message."""
@@ -277,6 +286,8 @@ def surveiller(positions, prix, cfg, cle, adresse):
             action = (1, "rug probable", None)
         elif x <= 1 - cfg["sortie_chute"] / 100:
             action = (1, "chute", None)
+        elif p.get("strategie") == "top" and p["pmax"] >= 1.5 * p["px0"] and x <= 1.0:
+            action = (1, "x1", None)   # methode du wallet TOP : on ne laisse pas un gain redevenir une perte
         elif f"x{cfg['sortie_x']:g}" in p["paliers"] and px <= 0.5 * p["pmax"]:
             action = (1, "retombe", None)
         elif time.time() - p["t"] > cfg["sortie_jours"] * 86400:
