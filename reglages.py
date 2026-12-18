@@ -103,6 +103,8 @@ SCHEMA = {
     "tendance_hausse":    (30, 0, 10000, "Hausse minimum depuis le creux des 10 derniers jours (%)", "Tendance longue (test)"),
     "tableau_actif":      (True, None, None, "Message épinglé « Pépites en cours », mis à jour à chaque passage", "Tableau épinglé"),
     "entr_actif":         (True, None, None, "Bilan quotidien du portefeuille fictif (entraînement, aucun argent réel)", "Entraînement et achat"),
+    "tg_tests_detail":    (False, None, None, "Messages de test un par un sur Telegram (sinon : un seul résumé par heure)", "Telegram"),
+    "tg_resume_min":      (60, 15, 240, "Résumé des tests sur Telegram toutes les … minutes", "Telegram"),
     "methodes_telegram":  (True, None, None, "Messages Telegram des 7 wallets fictifs (achats, ventes, et classement quand ils ont tout revendu)", "Entraînement et achat"),
     "entr_mise":          (5, 0.5, 1000, "Mise fictive par alerte (€)", "Entraînement et achat"),
     "entr_frais_pct":     (2, 0, 50, "Frais simulés par achat ou vente (% : échange + glissement de prix)", "Entraînement et achat"),

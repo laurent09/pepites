@@ -252,6 +252,9 @@ def annoncer(v):
     e = html.escape
     normal = (v.get("v24") or 0) / 288
     fois = f" (volume ×{v['v5'] / normal:.0f} la normale)" if normal and v.get("v5") else ""
+    import wallets
+    if not wallets.detail():
+        return wallets.noter(f"🟣 <a href=\"{e(v['url'] or '')}\">{e(v['symbol'] or '?')}</a> +{v['h5'] or 0:.0f} % en 5 min · vaut {scanner.fmt_usd(v['mc'])}", "reperage")
     try:
         bot.send(f"🟣🟣🟣 <b>GUETTEUR</b> (test) — vieux token qui part maintenant\n💎 <b>{e(v['symbol'] or '?')}</b>\n\n"
                  f"⚡ Prix <b>+{v['h5'] or 0:.0f} %</b> en 5 minutes{fois}\n"

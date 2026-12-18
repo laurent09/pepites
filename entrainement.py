@@ -198,6 +198,26 @@ def messages_wallets(j, ev, c, journal=None):
         out.append(f"{icone} <b>WALLETS FICTIFS · VENTE</b>\n{nom}\n" + "\n".join(lignes))
     return out
 
+def lignes_wallets(j, ev, c):
+    """Version courte des messages des 7 wallets, pour le résumé de l'heure : [(ligne, genre)]."""
+    import bot
+    out, nom = [], f"{html.escape(j['symbol'])} {bot.rond(j.get('tag'))}"
+    if any(t == "achat" for _, t, _, _ in ev):
+        out.append((f"🛒 {nom} : les 7 méthodes achètent", "achat"))
+    for k, t, part, pq in ev:
+        if t != "vente":
+            continue
+        s = j["strat"][k]
+        xv = s["ventes"][-1][1]
+        ligne = f"{NUMEROS.get(k, '▫️')} {nom} : {'tout' if part >= 1 else f'{part * 100:.0f} %'} à {bot.xx(xv)}"
+        if s["ferme"]:
+            r = (s["recu"] / s["mise"] - 1)
+            ligne = f"{'🟩' if r >= 0 else '🟥'} " + ligne + f" → <b>{sol(r * c['test_mise'], True)}</b>"
+            out.append((ligne, "gain" if r >= 0 else "perte"))
+        else:
+            out.append(("🟨 " + ligne, "info"))
+    return out
+
 RAISONS = {"chute": "stop", "retombe": "ça retombe", "rug": "rug", "fin": "fin du suivi", "temps": "pas monté à temps",
            "x1": "revenu au prix d'achat", "objectif": "objectif atteint"}
 

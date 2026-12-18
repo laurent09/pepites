@@ -10,7 +10,7 @@ Usage : bot.py | bot.py --chats | bot.py --test | bot.py --bilan (affiche le bil
 Reglages : TELEGRAM_TOKEN, TELEGRAM_CHAT_ID, PEPITES_DIR (defaut /var/lib/pepites)."""
 import html, json, os, statistics, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
-import analyse, engouement, entrainement, scanner, securite, reglages
+import analyse, engouement, entrainement, scanner, securite, reglages, wallets
 
 TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 CHAT = os.environ.get("TELEGRAM_CHAT_ID", "")
@@ -318,13 +318,16 @@ def suivre(journal, now, cfg=None):
             j["p_actuel"], j["liq_actuelle"] = res[j["addr"]]
             try:
                 ev = entrainement.avancer(j, res[j["addr"]][0], res[j["addr"]][1], now, cfg)
-                if cfg.get("methodes_telegram"):
+                if cfg.get("methodes_telegram") and wallets.detail(cfg):
                     for m in entrainement.messages_wallets(j, ev, cfg, journal):
                         send(m)
                         time.sleep(1)
                     m = entrainement.message_methodes(j, cfg)
                     if m:
                         send(m)
+                elif cfg.get("methodes_telegram"):   # dans le résumé de l'heure
+                    for ligne, genre in entrainement.lignes_wallets(j, ev, cfg):
+                        wallets.noter(ligne, genre)
             except Exception as e:
                 print(f"entrainement {j['symbol']} : {type(e).__name__} {e}")
     sorties(journal, now, cfg, res)
@@ -529,6 +532,12 @@ def main():
             tableau(journal, now, cfg, etat)
         except Exception as e:
             passage["erreur"] = (passage["erreur"] or "") + f" tableau épinglé : {type(e).__name__}"
+
+    if cfg["actif"]:   # résumé des tests (7 méthodes, ⏩, radar, guetteurs) : un message par heure
+        try:
+            wallets.envoyer_si_l_heure(send, cfg, journal)
+        except Exception as e:
+            print(f"resume tests : {type(e).__name__} {e}")
 
     # Bilan du jour, une fois, apres l'heure choisie (heure de Paris)
     ici = datetime.now(PARIS)

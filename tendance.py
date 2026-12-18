@@ -101,6 +101,9 @@ def annoncer(v):
         return
     e = html.escape
     f = lambda x: f"{x:.6g}"
+    import wallets
+    if not wallets.detail():
+        return wallets.noter(f"🟤 <a href=\"{e(v['url'] or '')}\">{e(v['symbol'] or '?')}</a> +{v['hausse']:.0f} % en 10 jours · vaut {scanner.fmt_usd(v['mc'])}", "reperage")
     try:
         bot.send(f"🟤🟤🟤 <b>TENDANCE</b> (test) — monte doucement depuis plusieurs jours\n💎 <b>{e(v['symbol'] or '?')}</b>\n\n"
                  f"📈 Prix <b>+{v['hausse']:.0f} %</b> depuis son point bas des 10 derniers jours\n"

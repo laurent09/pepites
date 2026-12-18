@@ -91,6 +91,7 @@ def passage(tous, journal, now, cfg, marches):
 FRAIS = 0.02   # 2 % par achat ou vente (echange + glissement de prix), comme les autres wallets fictifs
 TETES = {"precoce": "⏩ <b>WALLET TEST · ENTRÉE PLUS TÔT</b>", "nouv": "⏩ <b>WALLET TEST · 🆕 NOUVELLE SOURCE</b>",
          "radar": "⏩ <b>WALLET TEST · 📡 RADAR</b>"}
+TETES_COURTES = {"precoce": "⏩ Plus tôt", "nouv": "⏩ 🆕", "radar": "⏩ 📡"}
 COMME = {"TOT (<100k)": "🟡 tôt", "LANCE": "🟢 lancé", "REVEIL": "🔵 réveil", "LANCE précoce": "🟢 lancé (seuils plus bas)"}
 
 def tete(v):
@@ -100,8 +101,13 @@ def tete(v):
         t += f"\n<i>Trouvé seulement par {qui} · aurait été {COMME.get(v['tag_test'], v['tag_test'])}</i>"
     return t
 
-def envoyer(texte):
-    import bot
+def envoyer(texte, courts=None):
+    """Message de test : en direct si « détail » est coché, sinon quelques lignes dans le résumé de l'heure."""
+    import bot, wallets
+    if courts is not None and not wallets.detail():
+        for ligne, genre in courts:
+            wallets.noter(ligne, genre)
+        return
     try:
         bot.send(texte)
         time.sleep(1)
@@ -156,7 +162,9 @@ def acheter(v, t, journal, now, c):
             f"📈 {pct(t.get('h1p'))} sur 1 h · {pct(t.get('h24p'))} sur 24 h\n"
             + secu + regle +
             f"📊 <a href=\"{e(t['url'])}\">DexScreener</a>\n<code>{e(t['addr'])}</code>\n"
-            "<i>Test : le vrai robot n'a pas encore alerté ce token. Aucun argent réel.</i>")
+            "<i>Test : le vrai robot n'a pas encore alerté ce token. Aucun argent réel.</i>",
+            [(f"🛒 {TETES_COURTES.get(v.get('src'), '⏩')} {e(t['symbol'])} ⭐{t.get('note', '?')} · {scanner.fmt_usd(t['mc'])}"
+              + (" · 8 wallets" if sept else ""), "achat")])
 
 def gerer(v, px, liq, now, c, vus):
     """Vente fictive quand une regle est atteinte."""
@@ -194,13 +202,15 @@ def gerer(v, px, liq, now, c, vus):
         v["vente_w"] = (f"⏩ ×{c['precoce_w_objectif']:g} / stop / {c['precoce_w_temps_h']:g} h : tout à <b>{bot.xx(x)}</b> ({html.escape(pourquoi)}) → "
                         f"{'✅' if gain >= 0 else '❌'} <b>{'+' if gain >= 0 else '−'}{sol(abs(gain))} SOL</b>\n      💼 solde {sol(solde)} SOL")
         return
+    court = [(f"{'🟩' if gain >= 0 else '🟥'} {TETES_COURTES.get(v.get('src'), '⏩')} {html.escape(v['symbol'])} : {bot.xx(x)} → "
+              f"<b>{'+' if gain >= 0 else '−'}{sol(abs(gain))} SOL</b>", "gain" if gain >= 0 else "perte")]
     envoyer(f"{TETES.get(v.get('src'), TETES['precoce'])}\n{'🟩' if gain >= 0 else '🟥'} <b>VENTE</b> — tout à <b>{bot.xx(x)}</b> après {m // 60} h {m % 60:02d}\n"
             f"💎 <b>{html.escape(v['symbol'])}</b>\n{pourquoi}\n"
             f"{'✅' if gain >= 0 else '❌'} Résultat : <b>{'+' if gain >= 0 else '−'}{sol(abs(gain))} SOL</b> ({'+' if gain >= 0 else '−'}{abs(gain) / w['mise'] * 100:.0f} %)\n\n"
             f"📒 Bilan de ce test : {len(fermes)} achat{'s' if len(fermes) > 1 else ''} fini{'s' if len(fermes) > 1 else ''}, "
             f"{gagnes} gagnant{'s' if gagnes > 1 else ''} → <b>{'+' if total >= 0 else '−'}{sol(abs(total))} SOL</b>\n"
             f"💼 Solde du wallet : <b>{sol(solde)} SOL</b> (parti de {sol(c['test_capital'])} SOL"
-            + (f", {len(ouverts)} achat{'s' if len(ouverts) > 1 else ''} en cours)" if ouverts else ")"))
+            + (f", {len(ouverts)} achat{'s' if len(ouverts) > 1 else ''} en cours)" if ouverts else ")"), court)
 
 def age(h):
     return f"{h * 60:.0f} min" if h < 1 else f"{h:.0f} h" if h < 48 else f"{h / 24:.0f} jours"
@@ -233,10 +243,14 @@ def sept_methodes(v, px, liq, now, c, vus):
     st = v["j"]["strat"]
     lignes = [ligne_w] if ligne_w else []
     hauts = []
+    hauts_l = [(v.get("w") or {}).get("x", 0) >= 1] if ligne_w else []
+    finis_l = [True] if ligne_w else []
     for k, _, part, pq in ev:
         s = st[k]
         xv = s["ventes"][-1][1]
         hauts.append(xv >= 1)
+        hauts_l.append((s["recu"] / s["mise"] >= 1) if s["ferme"] else xv >= 1)
+        finis_l.append(bool(s["ferme"]))
         l = f"{NUM.get(k, '▫️')} {html.escape(COURT.get(k, k))} : {'tout' if part >= 1 else f'{part * 100:.0f} %'} à <b>{bot.xx(xv)}</b> ({html.escape(entrainement.raison(pq))})"
         if s["ferme"]:
             r = (s["recu"] / s["mise"] - 1) * 100
@@ -246,4 +260,7 @@ def sept_methodes(v, px, liq, now, c, vus):
     if ligne_w:
         hauts.append((v.get("w") or {}).get("x", 0) >= 1)
     icone = "🟩" if all(hauts) else "🟥" if not any(hauts) else "🟨"
-    envoyer(f"{icone} <b>📡 RADAR · WALLETS TEST · VENTE</b>\n💎 <b>{html.escape(v['symbol'])}</b>\n" + "\n".join(lignes))
+    courts = []
+    for l, haut, fini in zip(lignes, hauts_l, finis_l):
+        courts.append((f"{'🟩' if haut else '🟥'} 📡 {html.escape(v['symbol'])} · " + l.split("\n")[0], ("gain" if haut else "perte") if fini else "info"))
+    envoyer(f"{icone} <b>📡 RADAR · WALLETS TEST · VENTE</b>\n💎 <b>{html.escape(v['symbol'])}</b>\n" + "\n".join(lignes), courts)
