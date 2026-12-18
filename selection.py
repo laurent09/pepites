@@ -119,46 +119,51 @@ def demande_robot(t, now):
     except OSError as e:
         print(f"demande robot {t['symbol']} : {e}")
 
-# ---------- 🛡 Anti-rug (test) : on previent, on n'empeche rien, et on compte qui avait raison ----------
-def antirug_achat(p, c):
-    s = p.get("sec") or {}
-    ini, liq = s.get("inities"), (p.get("j") or {}).get("liq0") or 0
-    raisons = []
+# ---------- 🛡 Anti-rug : le TOP n'achete pas un token dangereux ; on le suit « pour du faux » pour verifier ----------
+def antirug_raisons(sec, liq, c):
+    """Raisons (texte) et detecteurs declenches pour ce token."""
+    s = sec or {}
+    ini, raisons, quoi = s.get("inities"), [], []
     if ini is not None and ini >= c["antirug_seuil"]:
         raisons.append(f"👥 Insiders : <b>{ini:.0f} %</b> du token, dans {s.get('reseaux') or '?'} groupe(s) de wallets liés : "
                        "ils peuvent tout revendre d'un coup.")
-        p.setdefault("antirug_quoi", []).append("insiders")
-    if 0 < liq < c["antirug_liq"]:
+        quoi.append("insiders")
+    if 0 < (liq or 0) < c["antirug_liq"]:
         raisons.append(f"💧 Liquidité : <b>{liq:,.0f} $</b>".replace(",", " ") + " seulement : le token vient d'arriver sur PumpSwap "
                        "et n'a pas encore monté. Sur 21 tokens comme ça, 9 sur 10 se sont effondrés.")
-        p.setdefault("antirug_quoi", []).append("liquidite")
+        quoi.append("liquidite")
+    return raisons, quoi
+
+def antirug_achat(p, c):
+    """Anti-rug coupe (test) : le TOP achete quand meme, on previent."""
+    raisons, quoi = antirug_raisons(p.get("sec"), (p.get("j") or {}).get("liq0"), c)
     if not raisons:
         return
-    p["antirug"] = True
+    p["antirug"], p["antirug_quoi"] = True, quoi
     envoyer(f"🛡 <b>ANTI-RUG (test)</b> · ⚠️ <b>{html.escape(p['symbol'])}</b>\n" + "\n".join(raisons)
             + "\n🧪 Le TOP l'achète quand même : on regarde si l'alerte avait raison.")
 
 def antirug_fin(p, r, d):
+    """Verdict quand un token signale (achete ou evite) est termine, et score de chaque detecteur."""
     if not p.get("antirug") or p.get("antirug_fin"):
         return
     p["antirug_fin"] = True
     sc = d.setdefault("antirug", {"raison": 0, "tort": 0, "evite": 0.0, "rate": 0.0})
-    if r < 0:
-        sc["raison"] += 1; sc["evite"] += -r
-        v = f"✅ <b>Il avait raison</b> : perte de {sol(-r)} qu'on aurait évitée."
-    else:
-        sc["tort"] += 1; sc["rate"] += r
-        v = f"❌ <b>Il s'est trompé</b> : gain de {sol(r)} qu'on aurait raté."
-    for q in p.get("antirug_quoi") or []:   # score de chaque detecteur, pour le bilan
-        k = sc.setdefault("par", {}).setdefault(q, {"raison": 0, "tort": 0, "evite": 0.0, "rate": 0.0})
+    for k in [sc] + [sc.setdefault("par", {}).setdefault(q, {"raison": 0, "tort": 0, "evite": 0.0, "rate": 0.0})
+                     for q in p.get("antirug_quoi") or []]:
         if r < 0:
             k["raison"] += 1; k["evite"] += -r
         else:
             k["tort"] += 1; k["rate"] += r
-    bilan_ar = sc["evite"] - sc["rate"]
-    envoyer(f"🛡 <b>ANTI-RUG (test)</b> · {html.escape(p['symbol'])} est terminé\n{v}\n\n"
-            f"📊 Score : ✅ {sc['raison']} bonne(s) alerte(s) · ❌ {sc['tort']} erreur(s)\n"
-            f"S'il avait été activé : <b>{sol(bilan_ar, True)}</b> pour le TOP.")
+    if p.get("fantome"):
+        v = (f"✅ <b>Bien évité</b> : il aurait fait perdre {sol(-r)}." if r < 0
+             else f"❌ <b>Raté</b> : il aurait rapporté {sol(r)}.")
+    else:
+        v = (f"✅ <b>L'alerte avait raison</b> : perte de {sol(-r)}." if r < 0
+             else f"❌ <b>L'alerte s'est trompée</b> : gain de {sol(r)}.")
+    envoyer(f"🛡 <b>ANTI-RUG</b> · {html.escape(p['symbol'])} est terminé\n{v}\n\n"
+            f"📊 Score : ✅ {sc['raison']} bonne(s) décision(s) · ❌ {sc['tort']} erreur(s)\n"
+            f"Ce que l'anti-rug rapporte au TOP : <b>{sol(sc['evite'] - sc['rate'], True)}</b>")
 
 def passage(tous, journal, now, c, marches):
     if not c.get("sel_actif") or not c.get("actif"):
@@ -169,7 +174,7 @@ def passage(tous, journal, now, c, marches):
     pos = d.setdefault("positions", [])
     if not d.get("capital_sol") and sol_eur():   # 50 € convertis en SOL une fois pour toutes (au cours du jour)
         d["capital_sol"] = round(c["sel_capital_eur"] / sol_eur(), 4)
-    deja = {p["addr"] for p in pos if now - p["t"] < 3 * 86400}
+    deja = {p["addr"] for p in pos + (d.get("fantomes") or []) if now - p["t"] < 3 * 86400}
     # on n'achete qu'un token tout frais : vu pour la premiere fois il y a moins de 15 min (sinon on arrive trop tard)
     vus = {a: t0 for a, t0 in (d.get("vus") or {}).items() if now - t0 < 86400}
     for t in tous or []:
@@ -189,6 +194,20 @@ def passage(tous, journal, now, c, marches):
             break   # plus assez d'argent fictif libre
         ok = securite_ok(t, d, now, c)
         if not ok:
+            continue
+        sec_inf = (t.get("securite") or {}).get("infos") or (d.get("sec") or {}).get(t["addr"], {}).get("infos")
+        raisons, quoi = antirug_raisons(sec_inf, t.get("liq") or 0, c)
+        if raisons and c.get("antirug_actif"):
+            # 🛡 on n'achete pas ; on le suit pour du faux, pour savoir si on a bien fait
+            jf = {"publie": True, "symbol": t["symbol"], "tag": t.get("tag") or t.get("tag_test"), "addr": t["addr"],
+                  "t0": now, "p0": t["price"], "liq0": t.get("liq") or 0}
+            entrainement.avancer(jf, t["price"], t.get("liq") or 0, now, c, cles=[METHODE])
+            d.setdefault("fantomes", []).append({"addr": t["addr"], "symbol": t["symbol"], "t": now, "mise": c["sel_mise"],
+                                                 "note": t["note"], "url": t.get("url"), "j": jf, "sec": sec_inf,
+                                                 "fantome": True, "antirug": True, "antirug_quoi": quoi})
+            deja.add(t["addr"])
+            envoyer(f"🛡 <b>ANTI-RUG</b> · ⛔ <b>{html.escape(t['symbol'])}</b> pas acheté   ⭐ {t['note']}/100\n" + "\n".join(raisons)
+                    + f"\n👀 Je le suis quand même pour du faux, pour vérifier qu'on a eu raison.\n<code>{html.escape(t['addr'])}</code>")
             continue
         j = {"publie": True, "symbol": t["symbol"], "tag": t.get("tag") or t.get("tag_test"), "addr": t["addr"],
              "t0": now, "p0": t["price"], "liq0": t.get("liq") or 0}
@@ -237,6 +256,20 @@ def passage(tous, journal, now, c, marches):
                 envoyer(f"{TETE}\n{icone} <b>VENTE</b> — 💎 <b>{html.escape(p['symbol'])}</b>   ⭐ {p['note']}/100\n"
                         + "\n".join(lignes) + f"\n{fin}\n\n💼 Solde {sol(b['solde'])} (parti de {sol(b['capital'])}) · "
                         f"✅ {b['gagnants']} · ❌ {b['perdants']} · ⏳ {b['ouverts']} en cours")
+    # 3) tokens evites par l'anti-rug : on les suit pour du faux, verdict quand la methode aurait tout revendu
+    fant = [p for p in d.get("fantomes") or [] if ouverte(p)]
+    if fant:
+        try:
+            resf = marches({p["addr"] for p in fant})
+        except Exception:
+            resf = None
+        if resf is not None:
+            for p in fant:
+                px, liq = resf.get(p["addr"]) or (0.0, 0)
+                entrainement.avancer(p["j"], px or 1e-30, liq, now, c, cles=[METHODE])
+                if not ouverte(p):
+                    antirug_fin(p, resultat(p, c), d)
+    d["fantomes"] = [p for p in d.get("fantomes") or [] if ouverte(p) or now - p["t"] < 7 * 86400]
     d["positions"] = [p for p in pos if ouverte(p) or now - p["t"] < 30 * 86400]
     d["bilan"] = bilan(d, c)
     ecrire(d)
