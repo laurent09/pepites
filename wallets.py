@@ -285,9 +285,9 @@ def historique(journal=None, c=None, heures=48):
 # ---------- Classement unique ----------
 REVENTE = {   # comment chaque methode revend, en clair
     "actuelle": "Vend la moitié à ×2, puis la moitié du reste à ×5, ×10… Tout vendu si le prix chute de 50 %.",
-    "x1_13": "Comme 1️⃣, mais dès que le prix a fait ×1,3, il revend tout s'il retombe au prix d'achat.",
-    "x1_15": "Comme 1️⃣, mais dès que le prix a fait ×1,5, il revend tout s'il retombe au prix d'achat.",
-    "temps1h": "Comme 1️⃣, mais s'il n'a pas pris +30 % au bout d'1 heure, il revend tout.",
+    "x1_13": "Comme le n° 1 (moitié à ×2, le reste plus haut), mais dès que le prix a fait ×1,3, il revend tout s'il retombe au prix d'achat.",
+    "x1_15": "Comme le n° 1 (moitié à ×2, le reste plus haut), mais dès que le prix a fait ×1,5, il revend tout s'il retombe au prix d'achat.",
+    "temps1h": "Comme le n° 1 (moitié à ×2, le reste plus haut), mais s'il n'a pas pris +30 % au bout d'1 heure, il revend tout.",
     "x2_2h": "Vend tout à ×2. Sinon, il revend tout au bout de 2 heures.",
     "petits": "Vend tout dès +30 % (×1,3). Stop : revend tout à −30 %.",
     "x15_1h": "Vend tout à ×1,5. Stop à −30 %. Sinon, il revend tout au bout d'1 heure.",
