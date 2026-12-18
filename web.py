@@ -781,7 +781,7 @@ function rRobot(){const A=D.achat||{},e=A.etat||{},r=D.reglages,reel=!!r.achat_r
  h+=`<div class="tok"><h2>📏 Ce qu'il fait</h2><ul class="r regles" style="color:var(--txt)">
   <li>🛒 <b>Il achète :</b> ${r.achat_top?'les mêmes tokens que le wallet <b>🎯 TOP ⭐</b>, c\'est-à-dire seulement les tokens notés ⭐ '+r.sel_note_min+'/100 ou plus (petits, jeunes, pas encore partis), avec la sécurité vérifiée.':'les alertes '+[r.achat_tot&&'🟡 tôt',r.achat_lance&&'🟢 lancé',r.achat_reveil&&'🔵 réveil'].filter(Boolean).join(', ')+'.'}</li>
   <li>💸 <b>Mise :</b> ${SOLf(r.achat_mise_sol)} par token${eur(r.achat_mise_sol)}</li>
-  <li>📦 <b>Au maximum :</b> ${r.achat_max_ouverts} tokens en même temps, ${r.achat_max_jour} achats par jour</li>
+  <li>📦 <b>Au maximum :</b> ${r.achat_max_ouverts} tokens en même temps${r.achat_max_jour>=1000?', pas de limite d\'achats par jour':', '+r.achat_max_jour+' achats par jour'}</li>
   <li>💰 <b>Il revend tout seul :</b> la moitié à ×${String(r.sortie_x).replace('.',',')}, le reste plus haut (×5, ×10…)${r.achat_top?' ; tout au prix d\'achat s\'il retombe après ×1,5':''} ; tout s'il perd ${r.sortie_chute} % ou en cas de rug</li>
   <li>⛔ <b>Sécurité :</b> s'il perd ${SOLf(r.achat_perte_max_jour)}${eur(r.achat_perte_max_jour)} dans la journée, il n'achète plus jusqu'au lendemain</li></ul>
   ${pat?`<details><summary>Changer la mise et les limites</summary><div class="f"><label>Mise par token (SOL)</label><input type="number" step="0.01" id="rbMise" value="${r.achat_mise_sol}"></div>

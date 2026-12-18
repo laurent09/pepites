@@ -130,7 +130,7 @@ SCHEMA = {
     "achat_lance":        (True, None, None, "Acheter les alertes « lancé »", "Robot d'achat (ton wallet)"),
     "achat_reveil":       (False, None, None, "Acheter les alertes « réveil »", "Robot d'achat (ton wallet)"),
     "achat_tot":          (False, None, None, "Acheter les alertes « tôt » (moins de 100 k$)", "Robot d'achat (ton wallet)"),
-    "achat_max_jour":     (10, 1, 100, "Nombre maximum d'achats par jour", "Robot d'achat (ton wallet)"),
+    "achat_max_jour":     (1000, 1, 1000, "Nombre maximum d'achats par jour (1000 = pas de limite)", "Robot d'achat (ton wallet)"),
     "achat_perte_max_jour": (0.5, 0.01, 100, "Arrêt des achats jusqu'au lendemain après cette perte dans la journée (SOL)", "Robot d'achat (ton wallet)"),
     "achat_slippage":     (15, 0.5, 50, "Écart de prix maximum accepté à l'achat et à la vente (%)", "Robot d'achat (ton wallet)"),
     "achat_impact_max":   (5, 0.1, 50, "Pas d'achat si notre achat ferait bouger le prix de plus de (%)", "Robot d'achat (ton wallet)"),
@@ -181,6 +181,15 @@ def lire():
                 os.replace(FICHIER + ".tmp", FICHIER)
             except OSError:
                 pass
+        if not brut.get("_illim1812"):   # une seule fois : plus de limite d'achats par jour (demande du 18/12)
+            cfg["achat_max_jour"] = 1000
+            try:
+                brut.update(achat_max_jour=1000, _illim1812=True)
+                with open(FICHIER + ".tmp", "w") as f:
+                    json.dump(brut, f, ensure_ascii=False, indent=1)
+                os.replace(FICHIER + ".tmp", FICHIER)
+            except OSError:
+                pass
         if not brut.get("_tri1812"):   # une seule fois : tri du 18/12, on garde TOP + les methodes 3, 4, 5
             NOUV = dict(TRI_1812)
             cfg.update(NOUV)
@@ -225,5 +234,5 @@ def valider(donnees):
 
 def enregistrer(cfg):
     with open(FICHIER + ".tmp", "w") as f:
-        json.dump(dict(cfg, _mc5m=True, _lance200k=True, _precoce100k=True, _tri1812=True), f, indent=1)
+        json.dump(dict(cfg, _mc5m=True, _lance200k=True, _precoce100k=True, _tri1812=True, _illim1812=True), f, indent=1)
     os.replace(FICHIER + ".tmp", FICHIER)
