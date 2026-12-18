@@ -248,6 +248,8 @@ class H(BaseHTTPRequestHandler):
                                       "variantes": entrainement.variantes(journal),
                                       "soldes": entrainement.soldes(journal), "wtest": wallet_test(), "soldes_radar": soldes_radar(),
                                       "radar": {k: v for k, v in lire("radar.json", {}).items() if k in ("dernier", "vivants")},
+                                      "pumpportal": (lambda p: {"connecte": p.get("connecte"), "erreur": p.get("erreur"), "t": p.get("t"),
+                                                                "migrations_3h": len(p.get("migrations") or {}), "nouveaux_1h": len(p.get("nouveaux") or [])})(lire("pumpportal.json", {})),
                                       "achat": {"etat": lire("achats/etat.json", None), "positions": lire("achats/positions.json", [])}})
         moi = comptes.session(self.jeton())
         if not moi:

@@ -188,6 +188,33 @@ EOF
 systemctl daemon-reload
 systemctl enable --now $APP-radar.timer >/dev/null 2>&1 || true
 
+# ---------- PumpPortal (flux en direct des tokens qui sortent de pump.fun, pour le radar) ----------
+cat > /etc/systemd/system/$APP-pumpportal.service <<EOF
+[Unit]
+Description=Flux PumpPortal des pepites (tokens qui sortent de pump.fun, en direct)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=$APP
+Environment=PEPITES_DIR=/var/lib/$APP
+WorkingDirectory=/opt/$APP
+ExecStart=/usr/bin/python3 /opt/$APP/pumpportal.py
+Restart=always
+RestartSec=30
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/$APP
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload
+systemctl enable $APP-pumpportal.service >/dev/null 2>&1
+systemctl restart $APP-pumpportal.service
+
 # ---------- Robot d'achat (wallet du patron) : compte systeme a part, cle lisible par lui seul ----------
 python3 -c "import cryptography" 2>/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y -q python3-cryptography >/dev/null || echo "ATTENTION : python3-cryptography pas installe, nouvel essai a la prochaine mise a jour."
 id -u $APP-achat >/dev/null 2>&1 || useradd --system --home /var/lib/$APP-achat --shell /usr/sbin/nologin $APP-achat

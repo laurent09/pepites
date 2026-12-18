@@ -59,7 +59,17 @@ def passage(essai=False):
     now = time.time()
     d = lire()
     suivis = {a: v for a, v in (d.get("suivis") or {}).items() if now - v["t"] < GARDE}
-    trouves, erreurs = nouveaux_pools(c["radar_pages"])
+    pp_vivant, pp_migr = False, []
+    if c.get("radar_pumpportal"):
+        try:
+            import pumpportal
+            pp_vivant, pp_migr = pumpportal.migrations_recentes()
+        except Exception as e:
+            print(f"pumpportal : {type(e).__name__}")
+    # si PumpPortal envoie les sorties de pump.fun en direct, une seule page GeckoTerminal suffit (autres plateformes)
+    trouves, erreurs = nouveaux_pools(1 if pp_vivant else c["radar_pages"])
+    for a in pp_migr:
+        trouves.setdefault(a, "pumpswap (PumpPortal)")
     ajoutes = 0
     for a, dex in trouves.items():
         if a not in suivis:
@@ -96,7 +106,7 @@ def passage(essai=False):
     suivis = {a: v for a, v in suivis.items() if not v.get("oublie")}
     vivants = sorted((a for a, v in suivis.items() if v.get("vivant")), key=lambda a: -suivis[a].get("mc", 0))
     stats = {"t": now, "trouves": len(trouves), "ajoutes": ajoutes, "suivis": len(suivis), "vivants": len(vivants),
-             "verifies": len(a_verifier), "oublies": morts, "erreur_gecko": erreurs}
+             "verifies": len(a_verifier), "oublies": morts, "erreur_gecko": erreurs, "pumpportal": pp_vivant}
     hist = (d.get("historique") or [])[-1439:] + [stats]
     jour = [h for h in hist if now - h["t"] < 86400]
     stats["ajoutes_24h"] = sum(h["ajoutes"] for h in jour)
