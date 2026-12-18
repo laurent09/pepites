@@ -113,6 +113,8 @@ def avancer(j, px, liq, now, c, cles=None):
     for cle, (_, R) in VARIANTES.items():
         if cles is not None and cle not in cles:
             continue
+        if j.get("regle"):   # regle propre a ce token (ex. 🪜 escalier : tout vendre a x1,6)
+            R = dict(R, **j["regle"])
         if cle not in strat:
             if cles is None and c.get("eteint_" + cle):   # wallet éteint (tri) : n'achète plus, garde ses anciens achats
                 strat[cle] = {"exclu": True}
