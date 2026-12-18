@@ -19,6 +19,7 @@ DEMANDES = os.path.join(PUBLIC, "demandes")                    # ecrit par le bo
 PRIVE = os.environ.get("ACHAT_PRIVE", "/var/lib/pepites-achat")  # cle du wallet : ce service seulement
 CLE = os.path.join(PRIVE, "wallet.json")
 ETAT, POSITIONS = os.path.join(PUBLIC, "etat.json"), os.path.join(PUBLIC, "positions.json")
+REMISE = os.path.join(PUBLIC, "remise_1812")   # marque : simulation remise a zero
 RPC = os.environ.get("RPC_URL", "https://api.mainnet-beta.solana.com")
 JUP = "https://lite-api.jup.ag/swap/v1"
 SOL = "So11111111111111111111111111111111111111112"
@@ -346,6 +347,14 @@ def tour(cle, adresse):
     cfg = reglages.lire()
     etat = lire(ETAT, {})
     positions = lire(POSITIONS, [])
+    if not os.path.exists(REMISE):   # une seule fois : la simulation repart de zero (demande du 18/12) ; l'ancienne est archivee
+        archive = os.path.join(PUBLIC, "positions_archive_1812.json")
+        ecrire(archive, [p for p in positions if not p.get("reel")])
+        positions = [p for p in positions if p.get("reel")]
+        ecrire(POSITIONS, positions)
+        with open(REMISE, "w") as fh:
+            fh.write(str(time.time()))
+        etat.pop("arret_jour", None)
     etat.update(adresse=adresse, t=time.time(), mode="réel" if cfg["achat_reel"] else "simulation",
                 actif=cfg["achat_actif"], erreur=None)
     try:
