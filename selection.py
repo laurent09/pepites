@@ -119,6 +119,34 @@ def demande_robot(t, now):
     except OSError as e:
         print(f"demande robot {t['symbol']} : {e}")
 
+# ---------- 🛡 Anti-rug (test) : on previent, on n'empeche rien, et on compte qui avait raison ----------
+def antirug_achat(p, c):
+    s = p.get("sec") or {}
+    ini = s.get("inities")
+    if ini is None or ini < c["antirug_seuil"]:
+        return
+    p["antirug"] = True
+    envoyer(f"🛡 <b>ANTI-RUG (test)</b> · ⚠️ <b>{html.escape(p['symbol'])}</b>\n"
+            f"👥 Insiders : <b>{ini:.0f} %</b> du token, dans {s.get('reseaux') or '?'} groupe(s) de wallets liés\n"
+            f"Danger possible : ces groupes peuvent tout revendre d'un coup.\n"
+            f"🧪 Le TOP l'achète quand même : on regarde si l'alerte avait raison.")
+
+def antirug_fin(p, r, d):
+    if not p.get("antirug") or p.get("antirug_fin"):
+        return
+    p["antirug_fin"] = True
+    sc = d.setdefault("antirug", {"raison": 0, "tort": 0, "evite": 0.0, "rate": 0.0})
+    if r < 0:
+        sc["raison"] += 1; sc["evite"] += -r
+        v = f"✅ <b>Il avait raison</b> : perte de {sol(-r)} qu'on aurait évitée."
+    else:
+        sc["tort"] += 1; sc["rate"] += r
+        v = f"❌ <b>Il s'est trompé</b> : gain de {sol(r)} qu'on aurait raté."
+    bilan_ar = sc["evite"] - sc["rate"]
+    envoyer(f"🛡 <b>ANTI-RUG (test)</b> · {html.escape(p['symbol'])} est terminé\n{v}\n\n"
+            f"📊 Score : ✅ {sc['raison']} bonne(s) alerte(s) · ❌ {sc['tort']} erreur(s)\n"
+            f"S'il avait été activé : <b>{sol(bilan_ar, True)}</b> pour le TOP.")
+
 def passage(tous, journal, now, c, marches):
     if not c.get("sel_actif") or not c.get("actif"):
         return
@@ -168,6 +196,7 @@ def passage(tous, journal, now, c, marches):
                 f"🎯 Revente : moitié à ×2 · revend à ×1 si ça retombe après ×1,5 · stop −50 %\n\n"
                 f"💼 Solde {sol(b['solde'])} · {b['ouverts']}/{c['sel_max']} achats en cours\n"
                 f"📊 <a href=\"{html.escape(t.get('url') or '')}\">DexScreener</a>\n<code>{html.escape(t['addr'])}</code>")
+        antirug_achat(p, c)
     # 2) suivi des positions ouvertes : ventes
     ouv = [p for p in pos if ouverte(p)]
     if ouv:
@@ -187,6 +216,7 @@ def passage(tous, journal, now, c, marches):
                 b = bilan(d, c)
                 if st["ferme"]:
                     r = resultat(p, c)
+                    antirug_fin(p, r, d)
                     fin = f"{'✅' if r >= 0 else '❌'} Résultat : <b>{sol(r, True)}</b>"
                     icone = "🟩" if r >= 0 else "🟥"
                 else:
