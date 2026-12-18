@@ -80,15 +80,15 @@ SCHEMA = {
     "radar_publier":      (False, None, None, "📡 Radar : publier les vraies alertes des tokens trouvés par le radar (sinon test : seul le ⏩ wallet test les achète)", "📡 Radar (2e robot)"),
     "explo_actif":        (True, None, None, "🔭 Exploration (wallets test seulement) : acheter aussi les jeunes tokens du radar et de la nouvelle source sans réseaux sociaux sur DexScreener", "📡 Radar (2e robot)"),
     "explo_mc_max":       (200000, 50000, 1e7, "🔭 Exploration : market cap maximum ($) — comble le trou entre « tôt » (100 k$) et « lancé » (200 k$)", "📡 Radar (2e robot)"),
-    "radar_7":            (True, None, None, "📡 Radar : les 7 méthodes de vente achètent aussi les tokens du radar (achats et ventes groupés sur Telegram)", "📡 Radar (2e robot)"),
+    "radar_7":            (False, None, None, "📡 Radar : les 7 méthodes de vente achètent aussi les tokens du radar (achats et ventes groupés sur Telegram)", "📡 Radar (2e robot)"),
     "radar_pumpportal":   (True, None, None, "📡 Radar : recevoir en direct de PumpPortal (gratuit) chaque token qui sort de pump.fun", "📡 Radar (2e robot)"),
     "radar_pages":        (2, 1, 10, "📡 Radar : pages de nouveaux pools lues par minute (20 pools par page)", "📡 Radar (2e robot)"),
     "radar_mc_min":       (10000, 0, 1e9, "📡 Radar : valeur minimum pour rester suivi ($)", "📡 Radar (2e robot)"),
     "radar_liq_min":      (5000, 0, 1e9, "📡 Radar : liquidité minimum pour rester suivi ($)", "📡 Radar (2e robot)"),
     "radar_verif_max":    (600, 30, 3000, "📡 Radar : tokens revérifiés au maximum par minute", "📡 Radar (2e robot)"),
     "radar_max_scan":     (900, 30, 3000, "📡 Radar : tokens vivants examinés au maximum par passage du robot", "📡 Radar (2e robot)"),
-    "precoce_wallet":     (True, None, None, "⏩ Wallet test : achète (en fictif) chaque token précoce sûr, et l'annonce sur Telegram", "Lancé précoce (test entrée plus tôt)"),
-    "tot_7":              (True, None, None, "⏩ Entrée plus tôt et 🆕 Nouvelle source : les 7 méthodes de vente achètent aussi ces tokens (fictif)", "Lancé précoce (test entrée plus tôt)"),
+    "precoce_wallet":     (False, None, None, "⏩ Wallet test : achète (en fictif) chaque token précoce sûr, et l'annonce sur Telegram", "Lancé précoce (test entrée plus tôt)"),
+    "tot_7":              (False, None, None, "⏩ Entrée plus tôt et 🆕 Nouvelle source : les 7 méthodes de vente achètent aussi ces tokens (fictif)", "Lancé précoce (test entrée plus tôt)"),
     "precoce_w_mise":     (0.05, 0.001, 10, "⏩ Wallet test : mise fictive par achat (SOL)", "Lancé précoce (test entrée plus tôt)"),
     "precoce_w_objectif": (2, 1.1, 100, "⏩ Wallet test : tout revendre à ce multiple (×)", "Lancé précoce (test entrée plus tôt)"),
     "precoce_w_stop":     (30, 5, 95, "⏩ Wallet test : tout revendre si ça perd ce pourcentage (%)", "Lancé précoce (test entrée plus tôt)"),
@@ -108,13 +108,13 @@ SCHEMA = {
     "entr_actif":         (True, None, None, "Bilan quotidien du portefeuille fictif (entraînement, aucun argent réel)", "Entraînement et achat"),
     "tg_tests_detail":    (False, None, None, "Messages de test un par un sur Telegram (sinon : un seul résumé par heure)", "Telegram"),
     "tg_resume_min":      (60, 15, 240, "Résumé des tests sur Telegram toutes les … minutes", "Telegram"),
-    "eteint_actuelle":     (False, None, None, "Éteindre le wallet 1️⃣ Actuelle (il n'achète plus, ses anciens achats restent visibles)", "🏆 Tri des wallets"),
+    "eteint_actuelle":     (True, None, None, "Éteindre le wallet 1️⃣ Actuelle (il n'achète plus, ses anciens achats restent visibles)", "🏆 Tri des wallets"),
     "eteint_x1_13":        (True, None, None, "Éteindre le wallet 2️⃣ Revente ×1 dès ×1,3 (il n'achète plus, ses anciens achats restent visibles)", "🏆 Tri des wallets"),
     "eteint_x1_15":        (False, None, None, "Éteindre le wallet 3️⃣ Revente ×1 dès ×1,5 (il n'achète plus, ses anciens achats restent visibles)", "🏆 Tri des wallets"),
     "eteint_temps1h":      (False, None, None, "Éteindre le wallet 4️⃣ Actuelle + sortie 1 h (il n'achète plus, ses anciens achats restent visibles)", "🏆 Tri des wallets"),
     "eteint_x2_2h":        (False, None, None, "Éteindre le wallet 5️⃣ Tout à ×2 + sortie 2 h (il n'achète plus, ses anciens achats restent visibles)", "🏆 Tri des wallets"),
-    "eteint_petits":       (False, None, None, "Éteindre le wallet 6️⃣ Petits gains ×1,3 (il n'achète plus, ses anciens achats restent visibles)", "🏆 Tri des wallets"),
-    "eteint_x15_1h":       (False, None, None, "Éteindre le wallet 7️⃣ Tout à ×1,5 + sortie 1 h (il n'achète plus, ses anciens achats restent visibles)", "🏆 Tri des wallets"),
+    "eteint_petits":       (True, None, None, "Éteindre le wallet 6️⃣ Petits gains ×1,3 (il n'achète plus, ses anciens achats restent visibles)", "🏆 Tri des wallets"),
+    "eteint_x15_1h":       (True, None, None, "Éteindre le wallet 7️⃣ Tout à ×1,5 + sortie 1 h (il n'achète plus, ses anciens achats restent visibles)", "🏆 Tri des wallets"),
     "methodes_telegram":  (True, None, None, "Messages Telegram des 7 wallets fictifs (achats, ventes, et classement quand ils ont tout revendu)", "Entraînement et achat"),
     "entr_mise":          (5, 0.5, 1000, "Mise fictive par alerte (€)", "Entraînement et achat"),
     "entr_frais_pct":     (2, 0, 50, "Frais simulés par achat ou vente (% : échange + glissement de prix)", "Entraînement et achat"),
@@ -139,6 +139,11 @@ SCHEMA = {
 
 def defauts():
     return {k: v[0] for k, v in SCHEMA.items()}
+
+# Tri du 18/12 (demande du patron) : on garde 🎯 TOP + les 3 meilleures facons de revendre (3, 4, 5) ;
+# 1, 2, 6, 7 « pas rentables » (eteints, gardes pour memoire) ; wallets test des autres sources en pause.
+TRI_1812 = {"eteint_actuelle": True, "eteint_x1_13": True, "eteint_petits": True, "eteint_x15_1h": True,
+            "tot_7": False, "radar_7": False, "precoce_wallet": False}
 
 def lire():
     cfg = defauts()
@@ -171,6 +176,16 @@ def lire():
             cfg.update(NOUV)
             try:
                 brut.update(NOUV, _mc5m=True, _lance200k=True, _precoce100k=True)
+                with open(FICHIER + ".tmp", "w") as f:
+                    json.dump(brut, f, ensure_ascii=False, indent=1)
+                os.replace(FICHIER + ".tmp", FICHIER)
+            except OSError:
+                pass
+        if not brut.get("_tri1812"):   # une seule fois : tri du 18/12, on garde TOP + les methodes 3, 4, 5
+            NOUV = dict(TRI_1812)
+            cfg.update(NOUV)
+            try:
+                brut.update(NOUV, _mc5m=True, _lance200k=True, _precoce100k=True, _tri1812=True)
                 with open(FICHIER + ".tmp", "w") as f:
                     json.dump(brut, f, ensure_ascii=False, indent=1)
                 os.replace(FICHIER + ".tmp", FICHIER)
@@ -210,5 +225,5 @@ def valider(donnees):
 
 def enregistrer(cfg):
     with open(FICHIER + ".tmp", "w") as f:
-        json.dump(dict(cfg, _mc5m=True, _lance200k=True, _precoce100k=True), f, indent=1)
+        json.dump(dict(cfg, _mc5m=True, _lance200k=True, _precoce100k=True, _tri1812=True), f, indent=1)
     os.replace(FICHIER + ".tmp", FICHIER)

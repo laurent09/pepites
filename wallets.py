@@ -62,10 +62,10 @@ def envoyer_si_l_heure(send, c, journal=None):
             f"🛒 {n('achat')} achat{'s' if n('achat') > 1 else ''} · 🟩 {n('gain')} vente{'s' if n('gain') > 1 else ''} gagnante{'s' if n('gain') > 1 else ''}"
             f" · 🟥 {n('perte')} perdante{'s' if n('perte') > 1 else ''} · 👀 {n('reperage')} repérage{'s' if n('reperage') > 1 else ''}\n")
     top = classement(journal, c)
-    tests = [w for w in top if w["groupe"] != "argent" and w["n"]]
+    tests = [w for w in top if w["groupe"] == "test" and w["n"]]
     podium = ""
     if tests:
-        podium = "\n🏆 <b>Meilleurs wallets de test</b>\n" + "\n".join(
+        podium = "\n🏆 <b>Les 3 meilleures façons de revendre</b>\n" + "\n".join(
             f"{['🥇', '🥈', '🥉'][i]} {html.escape(w['nom'])} : <b>{signe(w['pct'])} %</b> ({w['n']} achats)"
             for i, w in enumerate(tests[:3]))
     texte = tete + f"<blockquote expandable>{corps}</blockquote>" + podium + "\n<i>Détail : tableau de bord → 🏆 Wallets</i>"
@@ -357,10 +357,14 @@ def classement(journal=None, c=None):
                 ajouter(nom_methode(src, k), "test", quoi, s,
                         lignes_methode([dict(v["j"], url=v.get("url")) for v in vus if v.get("j") and v.get("src", "precoce") == src], k, c), k,
                         achete=SOURCES[src], revend=REVENTE[k], mise=c["test_mise"], role=role7)
-    out.sort(key=lambda w: (w["groupe"] != "argent", -w["pct"]))
-    argent = [w for w in out if w["groupe"] == "argent"]
-    tests = sorted((w for w in out if w["groupe"] != "argent" and not w["eteint"]), key=lambda w: -w["pct"])
-    eteints = sorted((w for w in out if w["eteint"]), key=lambda w: -w["pct"])
-    for w in eteints:
-        w["groupe"] = "eteint"
-    return argent + tests + eteints
+    # Tri : visibles = 🎯 TOP + les methodes encore allumees sur les vraies alertes (A…) ;
+    # « eteint » = pas rentable (garde pour memoire) ; « pause » = principal (voir 🤖 Robot) et wallets des autres sources
+    for x in out:
+        if x["nom"] == NOM_PRINCIPAL:
+            x["groupe"], x["note_groupe"] = "pause", "C'est la simulation du robot d'achat : tout est sur la page 🤖 Robot."
+        elif x["groupe"] == "test" and x["eteint"]:
+            x["groupe"] = "eteint"
+        elif x["groupe"] == "test" and not x["nom"].startswith("A"):
+            x["groupe"] = "pause"
+    ordre = {"argent": 0, "test": 1, "eteint": 2, "pause": 3}
+    return sorted(out, key=lambda x: (ordre[x["groupe"]], -x["pct"]))

@@ -653,7 +653,7 @@ function rAccueil(){const p=D.passages[0],r=D.reglages;
  const R=D.robots||{};$('#etatRobot').insertAdjacentHTML('beforeend',`<div class="robots">📡 Radar : ${R.radar_vivants||0} tokens vivants suivis${R.radar_t?' ('+ilya(R.radar_t)+')':''} · ⚡ PumpPortal : ${R.pp_connecte?`connecté, ${R.pp_nouveaux_1h} nouveaux tokens/h, ${R.pp_migrations_3h} lancements en 3 h`:'<span class="neg">déconnecté</span>'}</div>`);
  const S=(D.selection||{}).bilan;$('#miniSel').innerHTML=S?`<h2>🎯 TOP ⭐ · meilleures notes</h2><div class="gros ${S.solde>=S.capital?'pos':'neg'}">${EUR2(S.solde)}</div><div class="mut">parti de ${EUR2(S.capital)} · ${SOLf(S.solde)}</div><p>${S.n?`${S.n} achat${S.n>1?'s':''}${S.ouverts?', '+S.ouverts+' en cours':''}`:'Pas encore d\'achat : il attend un token noté ⭐ 70 ou plus.'}</p><a href="#" data-aller="porte">Voir les wallets →</a>`:'<h2>🎯 TOP ⭐ · meilleures notes</h2><p class="mut">Pas encore démarré.</p>';
  const DJ=D.journal.filter(j=>j.publie).slice(0,5);$('#dernieres').innerHTML='<h2>🔔 Dernières alertes</h2>'+(DJ.length?DJ.map(j=>`<div class="li"><div><div class="nom">${rond(j.tag)} ${E(j.symbol)}${j.note!=null?` <span class="tag ${j.note>=70?'ok':''}">⭐ ${j.note}</span>`:''}</div><div class="det">${ilya(j.t0)}${j.risque?' · ⚠️ risqué':''}</div></div><div class="res">${j.p0&&j.pmax?`<b class="${cx(j.pmax/j.p0)}">${X(j.pmax/j.p0)}</b><div class="det">plus haut</div>`:''}</div></div>`).join(''):'<p class="mut">Pas encore d\'alerte.</p>')+'<a href="#" data-aller="alertes">Toutes les alertes →</a>';
- const W=D.achat.fictif;$('#miniWallet').innerHTML=`<h2>💼 PRINCIPAL</h2><div class="mut" style="margin:-6px 0 4px">copie du vrai wallet</div><div class="gros ${W.solde>=W.capital?'pos':'neg'}">${SOLf(W.solde)}</div><div class="mut">parti de ${SOLf(W.capital)} · résultat ${SOLf(W.solde-W.capital,1)}${EURf(W.solde-W.capital)}</div><p>${W.n?`${W.gagnants} achat${W.gagnants>1?'s':''} gagnant${W.gagnants>1?'s':''}, ${W.perdants} perdant${W.perdants>1?'s':''}${W.ouvertes?', '+W.ouvertes+' en cours':''}`:'Pas encore d\'achat fictif.'}</p><a href="#" data-aller="porte">Voir les wallets →</a>`;
+ const W=D.achat.fictif;$('#miniWallet').innerHTML=`<h2>🤖 Robot d'achat</h2><div class="mut" style="margin:-6px 0 4px">${D.reglages.achat_reel?'🟢 vrai argent':'🧪 simulation'}</div><div class="gros ${W.solde>=W.capital?'pos':'neg'}">${SOLf(W.solde)}</div><div class="mut">parti de ${SOLf(W.capital)} · résultat ${SOLf(W.solde-W.capital,1)}${EURf(W.solde-W.capital)}</div><p>${W.n?`${W.gagnants} achat${W.gagnants>1?'s':''} gagnant${W.gagnants>1?'s':''}, ${W.perdants} perdant${W.perdants>1?'s':''}${W.ouvertes?', '+W.ouvertes+' en cours':''}`:'Pas encore d\'achat fictif.'}</p><a href="#" data-aller="robot">Voir le robot →</a>`;
  const V=vivants();$('#enCours').innerHTML='<h2>🔥 Pépites en cours</h2>'+(V.length?V.slice(0,8).map(j=>`<div class="li"><div><div class="nom">${rond(j.tag)} ${E(j.symbol)}</div><div class="det">${quand(j.t0)} · plus haut ${X(j.pmax/j.p0)}</div></div><div class="res"><b class="${cx(j.p_actuel/j.p0)}">${X(j.p_actuel/j.p0)}</b><div class="det">maintenant</div></div></div>`).join(''):'<p class="mut">Aucune alerte encore vivante pour l\'instant.</p>');
  const G=[...D.veille.filter(v=>!(v.p&&(v.pmax||v.p)/v.p>1000)).map(v=>({...v,ic:v.genre==='escalier'?'📶':'🟣'})),...D.tendance.map(v=>({...v,ic:'🟤'}))].sort((a,b)=>b.t-a.t).slice(0,6);
  $('#miniGuet').innerHTML='<details><summary><b>👀 Dernières trouvailles des guetteurs</b> (test)</summary>'+(G.length?G.map(ligneG).join(''):'<p class="mut">Rien pour l\'instant.</p>')+'<a href="#" data-aller="guet">Tout voir →</a></details>';
@@ -734,7 +734,7 @@ setInterval(()=>{if(D)charger().catch(()=>{})},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)charger().catch(()=>{})});
 window.addEventListener('pageshow',e=>{if(e.persisted&&D)charger().catch(()=>{})});
 const EUR2=s=>{const e=(D.achat.sol||{}).eur;return e?(s*e).toFixed(2).replace('.',',')+' €':SOLf(s)};
-function rHisto(){const H=(D.historique||[]).slice().reverse();const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(3).replace('.',',');
+function rHisto(){const OK=new Set((D.classement||[]).filter(w=>w.groupe==='argent'||w.groupe==='test').map(w=>w.nom));const H=(D.historique||[]).filter(m=>OK.has(m.w)).slice().reverse();const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(3).replace('.',',');
  const hm=t=>new Date(t*1000).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
  const jour=t=>new Date(t*1000).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
  const COUL=['#6cb6ff','#f69d50','#c297ff','#57ab5a','#e5534b','#daaa3f','#39c5cf','#ff80c0','#96d0ff','#b4f0a0'];
@@ -802,8 +802,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rb]');if
  else if(a==='pause')robotRegle({achat_actif:false},'⏸ Robot en pause : il n\'achète plus, il revend.');
  else if(a==='reprendre')robotRegle({achat_actif:true},'▶️ Achats repris.')});
 function rWallets(){const L=D.classement||[];if(wSel&&!L.some(w=>w.nom===wSel))wSel='';
- const vis=L.filter(w=>w.n||w.groupe==='argent');
- $('#wnav').innerHTML=`<button data-wsel="" class="${wSel?'':'on'}">💬 Tous<small class="mut">fil + classement</small></button>`+vis.map(w=>`<button data-wsel="${E(w.nom)}" class="${wSel===w.nom?'on':''} ${w.groupe==='eteint'?'off':''}">${E(w.nom)}<small class="${w.pct>0?'pos':w.pct<0?'neg':'mut'}">${w.pct>0?'+':w.pct<0?'−':''}${Math.abs(w.pct).toFixed(1).replace('.',',')} %${w.groupe==='eteint'?' · éteint':''}</small></button>`).join('');
+ const vis=L.filter(w=>w.groupe==='argent'||w.groupe==='test');
+ $('#wnav').innerHTML=`<button data-wsel="" class="${wSel?'':'on'}">💬 Tous<small class="mut">fil + classement</small></button>`+vis.map(w=>`<button data-wsel="${E(w.nom)}" class="${wSel===w.nom?'on':''}">${E(w.nom)}<small class="${w.pct>0?'pos':w.pct<0?'neg':'mut'}">${w.pct>0?'+':w.pct<0?'−':''}${Math.abs(w.pct).toFixed(1).replace('.',',')} %</small></button>`).join('');
  const b=$('#wnav button.on'),nv=$('#wnav');if(b)nv.scrollLeft=b.offsetLeft-nv.clientWidth/2+b.clientWidth/2;
  if(!wSel){if(!$('#histo'))$('#wvue').innerHTML='<div class="tok" id="histo"></div><div id="classement"></div>';rHisto();rClassement();return}
  const w=L.find(x=>x.nom===wSel),Lg=w.lignes||[],ouv=Lg.filter(l=>l.ouvert),fin=Lg.filter(l=>!l.ouvert);
@@ -821,12 +821,13 @@ function rClassement(){const L=D.classement||[];if(!L.length){$('#classement').i
  const carte=(w,i)=>{const med=w.groupe==='test'&&i<3?['🥇','🥈','🥉'][i]+' ':'';
   return `<div class="wcarte" data-wsel="${E(w.nom)}"><div class="wl1"><span class="n">${med}${E(w.nom)}</span><span class="p">${pctW(w)}</span></div>
    <div class="wl2"><span>${E(w.quoi)}</span><span>${SOLf(w.solde)}${EURf(w.solde-w.capital)}</span></div>${w.revend?`<div class="q mut" style="font-size:12.5px;margin-top:4px">💸 ${E(w.revend)}</div>`:''}${chipsW(w)}<div class="voir">Voir ses tokens et son historique →</div></div>`};
- const A=L.filter(w=>w.groupe==='argent'),T=L.filter(w=>w.groupe==='test'),Tn=T.filter(w=>w.n),T0=T.filter(w=>!w.n),X0=L.filter(w=>w.groupe==='eteint');
+ const A=L.filter(w=>w.groupe==='argent'),T=L.filter(w=>w.groupe==='test'),Tn=T.filter(w=>w.n),T0=T.filter(w=>!w.n),X0=L.filter(w=>w.groupe==='eteint'),P0=L.filter(w=>w.groupe==='pause');
  $('#classement').innerHTML='<div class="aide">Tout est <b>fictif</b>. Choisis un wallet en haut (ou touche-le ici) pour voir ses tokens en cours et son historique.</div>'
-  +'<h2 class="grp">💶 Ceux qui comptent</h2>'+A.map(carte).join('')
-  +'<h2 class="grp">🧪 Essais · du meilleur au moins bon</h2>'+Tn.map(carte).join('')
+  +'<h2 class="grp">🎯 Le wallet qu\'on suit</h2>'+A.map(carte).join('')
+  +'<h2 class="grp">🏆 Les 3 meilleures façons de revendre</h2>'+Tn.map(carte).join('')
   +(T0.length?`<p class="note">Pas encore d\'achat : ${T0.map(w=>E(w.nom)).join(', ')}</p>`:'')
-  +(X0.length?'<h2 class="grp">💤 Éteints (tri)</h2>'+X0.map(carte).join(''):'')}
+  +(X0.length?`<details class="tok"><summary>💤 Pas rentables (${X0.length}) — éteints, gardés pour mémoire</summary>${X0.map(w=>`<div class="li"><div><div class="nom">${E(w.nom)}</div><div class="det">${w.n} achats · 💸 ${E(w.revend||'')}</div></div><div class="res">${pctW(w)}</div></div>`).join('')}</details>`:'')
+  +(P0.length?`<details class="tok"><summary>⏸ En pause (${P0.length})</summary>${P0.map(w=>`<div class="li"><div><div class="nom">${E(w.nom)}</div><div class="det">${E(w.note_groupe||(w.n+' achats · '+w.quoi))}</div></div><div class="res">${pctW(w)}</div></div>`).join('')}</details>`:'')}
 function carteSolde(s){const d=s.solde-s.capital;return `<div class="gros ${d>=0?'pos':'neg'}">${SOLf(s.solde)}</div><div class="mut">parti de ${SOLf(s.capital)} · ${SOLf(d,1)}</div>
  <p>✅ ${s.gagnants} gagnant${s.gagnants>1?'s':''} : <b class="pos">${SOLf(s.gains,1)}</b> · ❌ ${s.perdants} perdant${s.perdants>1?'s':''} : <b class="neg">${SOLf(s.pertes,1)}</b>${s.ouverts?` · ⏳ ${s.ouverts} en cours : ${SOLf(s.en_cours,1)}`:''}</p>`}
 function rSel(){const S=D.selection;if(!S){$('#selW').innerHTML='';return}const b=S.bilan;

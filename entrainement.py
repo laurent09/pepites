@@ -207,7 +207,8 @@ def lignes_wallets(j, ev, c):
     import bot
     out, nom = [], f"{html.escape(j['symbol'])} {bot.rond(j.get('tag'))}"
     if any(t == "achat" for _, t, _, _ in ev):
-        out.append((f"🛒 {nom} : les wallets A1 à A7 achètent", "achat"))
+        codes = ", ".join(f"A{list(VARIANTES).index(k) + 1}" for k, t, _, _ in ev if t == "achat")
+        out.append((f"🛒 {nom} : {codes} achètent", "achat"))
     for k, t, part, pq in ev:
         if t != "vente":
             continue
