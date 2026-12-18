@@ -114,6 +114,9 @@ def avancer(j, px, liq, now, c, cles=None):
         if cles is not None and cle not in cles:
             continue
         if cle not in strat:
+            if cles is None and c.get("eteint_" + cle):   # wallet éteint (tri) : n'achète plus, garde ses anciens achats
+                strat[cle] = {"exclu": True}
+                continue
             if now - j["t0"] > 900:
                 strat[cle] = {"exclu": True}
                 continue
