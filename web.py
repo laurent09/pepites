@@ -759,14 +759,16 @@ function rWallets(){const L=D.classement||[];if(wSel&&!L.some(w=>w.nom===wSel))w
  const note=l=>l.note!=null?` <span class="tag ${l.note>=70?'ok':''}">⭐ ${l.note}</span>`:'';
  let h=`<div class="tok"><h2>${E(w.nom)}${w.groupe==='eteint'?' <span class="tag">éteint</span>':''}</h2><div class="mut" style="margin:-4px 0 8px">Achète : ${E(w.quoi)}</div>
   <div class="wl1"><span class="gros ${w.solde>=w.capital?'pos':'neg'}">${SOLf(w.solde)}</span><span class="p">${pctW(w)}</span></div>
-  <div class="mut">parti de ${SOLf(w.capital)} · résultat ${SOLf(w.solde-w.capital,1)}${EURf(w.solde-w.capital)}</div>${chipsW(w)}</div>`;
+  <div class="mut">parti de ${SOLf(w.capital)} · résultat ${SOLf(w.solde-w.capital,1)}${EURf(w.solde-w.capital)}</div>${chipsW(w)}</div>
+  <div class="tok"><h3 style="margin-top:0">❓ C'est quoi ce wallet ?</h3>${w.role?`<p>${E(w.role)}</p>`:''}<ul class="r" style="color:var(--txt)">
+   <li><b>🛒 Il achète :</b> ${E(w.achete||w.quoi)}</li>${w.mise?`<li><b>💰 Mise :</b> ${SOLf(w.mise)} par token${EURf(w.mise).replace('−','')}</li>`:''}<li><b>💸 Il revend :</b> ${E(w.revend||'—')}</li></ul></div>`;
  h+=`<div class="tit3">⏳ Tokens en cours (${ouv.length})</div><div class="tok">`+(ouv.length?ouv.map(l=>`<div class="li"><div><div class="nom">${tok(l)}${note(l)}</div><div class="det">acheté ${quand(l.t)}${l.mise?' · '+SOLf(l.mise):''}${l.pourquoi?' · déjà vendu en partie : '+E(l.pourquoi):''}</div></div><div class="res"><b class="${l.resultat>=0?'pos':'neg'}">${sg3(l.resultat)} SOL</b><div class="det">vaut ${X(l.x)}</div></div></div>`).join(''):'<p class="mut">Aucun token en cours.</p>')+'</div>';
  h+=`<div class="tit3">📜 Historique des tokens vendus (${fin.length})</div><div class="tok">`+(fin.length?fin.map(l=>`<div class="li"><div><div class="nom">${l.resultat>0?'🟩':'🟥'} ${tok(l)}${note(l)}</div><div class="det">acheté ${quand(l.t)}${l.tf?' · vendu '+quand(l.tf):''}${l.pourquoi?'<br>'+E(l.pourquoi):''}</div></div><div class="res"><b class="${l.resultat>0?'pos':'neg'}">${sg3(l.resultat)} SOL</b><div class="det">vendu ${X(l.x)}</div></div></div>`).join(''):'<p class="mut">Pas encore de token vendu.</p>')+'</div>';
  $('#wvue').innerHTML=h}
 function rClassement(){const L=D.classement||[];if(!L.length){$('#classement').innerHTML='<p class="mut">Pas encore de wallet.</p>';return}
  const carte=(w,i)=>{const med=w.groupe==='test'&&i<3?['🥇','🥈','🥉'][i]+' ':'';
   return `<div class="wcarte" data-wsel="${E(w.nom)}"><div class="wl1"><span class="n">${med}${E(w.nom)}</span><span class="p">${pctW(w)}</span></div>
-   <div class="wl2"><span>${E(w.quoi)}</span><span>${SOLf(w.solde)}${EURf(w.solde-w.capital)}</span></div>${chipsW(w)}<div class="voir">Voir ses tokens →</div></div>`};
+   <div class="wl2"><span>${E(w.quoi)}</span><span>${SOLf(w.solde)}${EURf(w.solde-w.capital)}</span></div>${w.revend?`<div class="q mut" style="font-size:12.5px;margin-top:4px">💸 ${E(w.revend)}</div>`:''}${chipsW(w)}<div class="voir">Voir ses tokens et son historique →</div></div>`};
  const A=L.filter(w=>w.groupe==='argent'),T=L.filter(w=>w.groupe==='test'),Tn=T.filter(w=>w.n),T0=T.filter(w=>!w.n),X0=L.filter(w=>w.groupe==='eteint');
  $('#classement').innerHTML='<div class="aide">Tout est <b>fictif</b>. Choisis un wallet en haut (ou touche-le ici) pour voir ses tokens en cours et son historique.</div>'
   +'<h2 class="grp">💶 Ceux qui comptent</h2>'+A.map(carte).join('')
