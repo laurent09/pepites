@@ -65,28 +65,29 @@ LISTES_TEST = ("/networks/solana/trending_pools?duration=5m&page=1", "/networks/
 
 def source_test(c):
     """🆕 Nouvelle source (TEST) : plus de listes GeckoTerminal (tendances 5 min / 1 h / 6 h, tokens « diplômés »
-    de pump.fun les plus échangés). Relue toutes les N minutes seulement, pour rester sous la limite de GeckoTerminal."""
+    de pump.fun les plus échangés). UNE seule liste relue par passage, à tour de rôle (GeckoTerminal refuse
+    les rafales d'appels) ; on garde chaque liste lue pendant 30 min."""
     try:
         with open(CACHE_NOUV) as f:
             d = json.load(f)
     except (FileNotFoundError, ValueError):
         d = {}
-    if time.time() - d.get("t", 0) < c["nouv_minutes"] * 60:
-        return set(d.get("addrs") or [])
-    addrs = set()
-    for chemin in LISTES_TEST:
-        addrs.update(gecko_pools(chemin))
-        time.sleep(1.5)
-    if not addrs:   # GeckoTerminal refuse (trop d'appels) : on garde l'ancienne liste et on ne re-essaie pas avant N minutes
-        addrs = set(d.get("addrs") or [])
-    if True:
+    listes = d.get("listes") or {}
+    now = time.time()
+    if now - d.get("t", 0) >= 50:   # au plus une liste par minute
+        chemin = min(LISTES_TEST, key=lambda ch: (listes.get(ch) or {}).get("t", 0))
+        res = gecko_pools(chemin)
+        if res:
+            listes[chemin] = {"t": now, "addrs": res}
+        else:   # refuse : on la remet en fin de file
+            listes.setdefault(chemin, {"addrs": []})["t"] = now
         try:
             with open(CACHE_NOUV + ".tmp", "w") as f:
-                json.dump({"t": time.time(), "addrs": sorted(addrs)}, f)
+                json.dump({"t": now, "listes": listes}, f)
             os.replace(CACHE_NOUV + ".tmp", CACHE_NOUV)
         except OSError:
             pass
-    return addrs
+    return {a for l in listes.values() if now - l.get("t", 0) < 30 * 60 for a in l.get("addrs") or []}
 
 def mots(texte):
     return {m for m in re.findall(r"[a-z]{4,}", (texte or "").lower()) if m not in MOTS_VIDES}
