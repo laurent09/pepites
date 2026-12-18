@@ -45,9 +45,19 @@ def passage(tous, journal, now, cfg, marches):
                     print(f"wallet precoce {t['symbol']} : {type(e).__name__} {e}")
     if cfg.get("precoce_wallet") and cfg.get("actif"):   # achats en attente de Rugcheck (15 min maximum)
         par_addr = {t["addr"]: t for t in tous or [] if t.get("precoce") and t.get("price")}
-        for v in vus:
+        attente = [v for v in vus if v.get("w_attente") and "w" not in v and now - v["t"] < 900]
+        absents = [v["addr"] for v in attente if v["addr"] not in par_addr and v.get("t_att")]
+        if absents:   # plus dans la liste du moment (les sources tournent) : on reprend la photo du token, au prix actuel
+            try:
+                px = marches(set(absents))
+            except Exception:
+                px = {}
+            for v in attente:
+                if v["addr"] in px and px[v["addr"]][0]:
+                    par_addr[v["addr"]] = dict(v["t_att"], price=px[v["addr"]][0], liq=px[v["addr"]][1])
+        for v in attente:
             t = par_addr.get(v["addr"])
-            if v.get("w_attente") and "w" not in v and t and now - v["t"] < 900:
+            if t:
                 v.update(p=t["price"], liq0=t.get("liq"), pmax=max(v.get("pmax") or 0, t["price"]), p_actuel=t["price"])
                 try:
                     acheter(v, t, journal, now, cfg)
@@ -125,8 +135,10 @@ def acheter(v, t, journal, now, c):
         sec = securite.verifier_secours(t, c)   # Rugcheck en retard : controle simplifie GeckoTerminal
     if sec.get("pas_pret"):   # Rugcheck n'a pas encore analyse le token : on re-essaie aux passages suivants
         v["w_attente"] = v.get("w_attente") or now
+        v["t_att"] = {k: x for k, x in t.items() if k != "securite"}   # photo du token, pour re-essayer s'il sort de la liste
         return
     v.pop("w_attente", None)
+    v.pop("t_att", None)
     raisons = list(sec.get("bloque") or [])
     if sec.get("ok") is None:
         raisons.append("sécurité non vérifiable (Rugcheck ne répond pas)")
