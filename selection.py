@@ -122,14 +122,21 @@ def demande_robot(t, now):
 # ---------- 🛡 Anti-rug (test) : on previent, on n'empeche rien, et on compte qui avait raison ----------
 def antirug_achat(p, c):
     s = p.get("sec") or {}
-    ini = s.get("inities")
-    if ini is None or ini < c["antirug_seuil"]:
+    ini, liq = s.get("inities"), (p.get("j") or {}).get("liq0") or 0
+    raisons = []
+    if ini is not None and ini >= c["antirug_seuil"]:
+        raisons.append(f"👥 Insiders : <b>{ini:.0f} %</b> du token, dans {s.get('reseaux') or '?'} groupe(s) de wallets liés : "
+                       "ils peuvent tout revendre d'un coup.")
+        p.setdefault("antirug_quoi", []).append("insiders")
+    if 0 < liq < c["antirug_liq"]:
+        raisons.append(f"💧 Liquidité : <b>{liq:,.0f} $</b>".replace(",", " ") + " seulement : le token vient d'arriver sur PumpSwap "
+                       "et n'a pas encore monté. Sur 21 tokens comme ça, 9 sur 10 se sont effondrés.")
+        p.setdefault("antirug_quoi", []).append("liquidite")
+    if not raisons:
         return
     p["antirug"] = True
-    envoyer(f"🛡 <b>ANTI-RUG (test)</b> · ⚠️ <b>{html.escape(p['symbol'])}</b>\n"
-            f"👥 Insiders : <b>{ini:.0f} %</b> du token, dans {s.get('reseaux') or '?'} groupe(s) de wallets liés\n"
-            f"Danger possible : ces groupes peuvent tout revendre d'un coup.\n"
-            f"🧪 Le TOP l'achète quand même : on regarde si l'alerte avait raison.")
+    envoyer(f"🛡 <b>ANTI-RUG (test)</b> · ⚠️ <b>{html.escape(p['symbol'])}</b>\n" + "\n".join(raisons)
+            + "\n🧪 Le TOP l'achète quand même : on regarde si l'alerte avait raison.")
 
 def antirug_fin(p, r, d):
     if not p.get("antirug") or p.get("antirug_fin"):
@@ -142,6 +149,12 @@ def antirug_fin(p, r, d):
     else:
         sc["tort"] += 1; sc["rate"] += r
         v = f"❌ <b>Il s'est trompé</b> : gain de {sol(r)} qu'on aurait raté."
+    for q in p.get("antirug_quoi") or []:   # score de chaque detecteur, pour le bilan
+        k = sc.setdefault("par", {}).setdefault(q, {"raison": 0, "tort": 0, "evite": 0.0, "rate": 0.0})
+        if r < 0:
+            k["raison"] += 1; k["evite"] += -r
+        else:
+            k["tort"] += 1; k["rate"] += r
     bilan_ar = sc["evite"] - sc["rate"]
     envoyer(f"🛡 <b>ANTI-RUG (test)</b> · {html.escape(p['symbol'])} est terminé\n{v}\n\n"
             f"📊 Score : ✅ {sc['raison']} bonne(s) alerte(s) · ❌ {sc['tort']} erreur(s)\n"

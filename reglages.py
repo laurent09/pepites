@@ -76,6 +76,7 @@ SCHEMA = {
     "sel_capital_eur":    (50, 1, 100000, "🎯 Sélection : capital fictif de départ (€, converti en SOL au premier achat)", "🎯 Sélection 50 €"),
     "sel_mise":           (0.1, 0.001, 100, "🎯 Sélection : mise par token (SOL)", "🎯 Sélection 50 €"),
     "antirug_seuil":      (25, 1, 100, "🛡 Anti-rug (test) : prévenir sur Telegram quand le TOP achète un token dont les insiders (groupes de wallets liés) détiennent au moins ce % — il achète quand même, on regarde si l'alerte avait raison", "🎯 Sélection 50 €"),
+    "antirug_liq":        (10500, 0, 1e7, "🛡 Anti-rug (test) : prévenir aussi quand le TOP achète un token dont la liquidité est sous ce montant ($) — un token tout juste arrivé sur PumpSwap qui n'a pas encore monté (≈10 000 $) s'effondre très souvent", "🎯 Sélection 50 €"),
     "sel_max":            (5, 1, 50, "🎯 Sélection : nombre maximum d'achats en cours en même temps", "🎯 Sélection 50 €"),
     "radar_actif":        (True, None, None, "📡 Radar : noter chaque token qui sort de pump.fun (≈1 500 par jour) et les faire examiner par le robot", "📡 Radar (2e robot)"),
     "radar_publier":      (False, None, None, "📡 Radar : publier les vraies alertes des tokens trouvés par le radar (sinon test : seul le ⏩ wallet test les achète)", "📡 Radar (2e robot)"),
