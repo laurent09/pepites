@@ -157,9 +157,11 @@ def classement(journal=None, c=None):
     for k, s in wallet_test(c).items():
         ajouter(sources.get(k, k), "test", "tokens pas encore alertés", s)
     vus = lire("precoce.json", {}).get("vus", [])
-    if any(v.get("j") for v in vus):
-        for k, s in precoce.soldes_radar(vus, c).items():
-            ajouter("📡 " + noms[k], "test", "tokens du radar", s)
+    for src, (ic, quoi) in {"radar": ("📡", "tokens du radar"), "precoce": ("⏩", "entrées plus tôt"),
+                            "nouv": ("🆕", "nouvelle source")}.items():
+        if any(v.get("j") and v.get("src", "precoce") == src for v in vus):
+            for k, s in precoce.soldes_radar(vus, c, src).items():
+                ajouter(ic + " " + noms[k], "test", quoi, s)
     out.sort(key=lambda w: (w["groupe"] != "argent", -w["pct"]))
     argent = [w for w in out if w["groupe"] == "argent"]
     tests = sorted((w for w in out if w["groupe"] != "argent"), key=lambda w: -w["pct"])

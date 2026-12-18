@@ -148,6 +148,13 @@ def soldes_radar():
     vus = lire("precoce.json", {}).get("vus", [])
     return precoce.soldes_radar(vus) if any(v.get("j") for v in vus) else {}
 
+def soldes_sept():
+    """Soldes des 7 methodes sur les entrees plus tot ⏩ et la nouvelle source 🆕."""
+    import precoce
+    vus = lire("precoce.json", {}).get("vus", [])
+    return {s: precoce.soldes_radar(vus, None, s) for s in ("precoce", "nouv")
+            if any(v.get("j") and v.get("src", "precoce") == s for v in vus)}
+
 def achat_resume():
     etat, pos, c = lire("achats/etat.json", None), lire("achats/positions.json", []), reglages.lire()
     prix = (etat or {}).get("prix") or {}
@@ -304,6 +311,7 @@ class H(BaseHTTPRequestHandler):
                 "wtest": wallet_test(),
                 "soldes": entrainement.soldes(journal),
                 "soldes_radar": soldes_radar(),
+                "soldes_sept": soldes_sept(),
                 "selection": selection_resume(),
                 "classement": classement(journal),
                 "robots": robots(),
@@ -580,6 +588,7 @@ function rMethodes(){const V=D.variantes;let h='<h2>⚖️ Méthodes de vente te
  h+=`<p class="note">${V.n} alerte${V.n>1?'s':''} testée${V.n>1?'s':''} depuis le ${quand(V.depuis)}. Classées par résultat sur 🟢 lancé (ce que le wallet achète).</p>`;
  h+=blocSoldes(D.soldes||{},`💼 Sur les vraies alertes (parti de ${SOLf(D.reglages.test_capital)}, ${SOLf(D.reglages.test_mise)} par achat)`);
  if(D.soldes_radar&&Object.keys(D.soldes_radar).length)h+=blocSoldes(D.soldes_radar,'📡 Sur les tokens du radar (test)');
+ const SS=D.soldes_sept||{};if(SS.precoce)h+=blocSoldes(SS.precoce,'⏩ Sur les entrées plus tôt (test)');if(SS.nouv)h+=blocSoldes(SS.nouv,'🆕 Sur la nouvelle source (test)');
  h+=`<h3>Comparaison en % (mêmes alertes pour tous)</h3>`;
  h+=L.map((v,i)=>`<div class="li"><div><div class="nom">${i===0?'🏆 ':''}${E(v.nom)}</div><div class="det">toutes les alertes : ${pc(v.total,v.mise)}</div></div><div class="res">${pc(v.l.total,v.l.mise)}<div class="det">🟢 lancé (${v.l.n})</div></div></div>`).join('');
  $('#methodes').innerHTML=h}

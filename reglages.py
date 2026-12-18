@@ -86,6 +86,7 @@ SCHEMA = {
     "radar_verif_max":    (600, 30, 3000, "📡 Radar : tokens revérifiés au maximum par minute", "📡 Radar (2e robot)"),
     "radar_max_scan":     (900, 30, 3000, "📡 Radar : tokens vivants examinés au maximum par passage du robot", "📡 Radar (2e robot)"),
     "precoce_wallet":     (True, None, None, "⏩ Wallet test : achète (en fictif) chaque token précoce sûr, et l'annonce sur Telegram", "Lancé précoce (test entrée plus tôt)"),
+    "tot_7":              (True, None, None, "⏩ Entrée plus tôt et 🆕 Nouvelle source : les 7 méthodes de vente achètent aussi ces tokens (fictif)", "Lancé précoce (test entrée plus tôt)"),
     "precoce_w_mise":     (0.05, 0.001, 10, "⏩ Wallet test : mise fictive par achat (SOL)", "Lancé précoce (test entrée plus tôt)"),
     "precoce_w_objectif": (2, 1.1, 100, "⏩ Wallet test : tout revendre à ce multiple (×)", "Lancé précoce (test entrée plus tôt)"),
     "precoce_w_stop":     (30, 5, 95, "⏩ Wallet test : tout revendre si ça perd ce pourcentage (%)", "Lancé précoce (test entrée plus tôt)"),

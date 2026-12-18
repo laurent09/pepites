@@ -154,7 +154,7 @@ def acheter(v, t, journal, now, c):
         return
     mise = c["precoce_w_mise"]
     v["w"] = {"mise": mise, "recu": 0.0, "ouvert": True, "max": 1.0, "t": now}
-    sept = v.get("src") == "radar" and c.get("radar_7")
+    sept = c.get("radar_7") if v.get("src") == "radar" else c.get("tot_7")
     if sept:   # les 7 methodes de vente « achetent » aussi ce token (wallets 1️⃣ a 7️⃣ version radar)
         import entrainement
         v["j"] = {"publie": True, "symbol": t["symbol"], "tag": v.get("tag_test"), "addr": t["addr"],
@@ -238,9 +238,13 @@ def sol(v):
 import entrainement
 NUM, COURT, ORDRE = entrainement.NUMEROS, entrainement.COURTS, list(entrainement.VARIANTES)
 
-def soldes_radar(vus, c=None):
+def soldes_radar(vus, c=None, src="radar"):
+    """Soldes des 7 methodes sur les tokens d'une source (radar, precoce ou nouv)."""
     import entrainement
-    return entrainement.soldes([v["j"] for v in vus if v.get("j")], c)
+    return entrainement.soldes([v["j"] for v in vus if v.get("j") and v.get("src", "precoce") == src], c)
+
+SEPT_TETES = {"radar": "📡 RADAR", "precoce": "⏩ ENTRÉE PLUS TÔT", "nouv": "🆕 NOUVELLE SOURCE"}
+SEPT_COURTS = {"radar": "📡", "precoce": "⏩", "nouv": "🆕"}
 
 def sept_methodes(v, px, liq, now, c, vus):
     """Fait avancer les 7 methodes sur ce token radar ; UN message Telegram par passage s'il y a des ventes."""
@@ -251,7 +255,8 @@ def sept_methodes(v, px, liq, now, c, vus):
     ligne_w = v.pop("vente_w", None)
     if not ev and not ligne_w:
         return
-    so = soldes_radar(vus, c)
+    src = v.get("src", "precoce")
+    so = soldes_radar(vus, c, src)
     st = v["j"]["strat"]
     lignes = [ligne_w] if ligne_w else []
     hauts = []
@@ -274,5 +279,5 @@ def sept_methodes(v, px, liq, now, c, vus):
     icone = "🟩" if all(hauts) else "🟥" if not any(hauts) else "🟨"
     courts = []
     for l, haut, fini in zip(lignes, hauts_l, finis_l):
-        courts.append((f"{'🟩' if haut else '🟥'} 📡 {html.escape(v['symbol'])} · " + l.split("\n")[0], ("gain" if haut else "perte") if fini else "info"))
-    envoyer(f"{icone} <b>📡 RADAR · WALLETS TEST · VENTE</b>\n💎 <b>{html.escape(v['symbol'])}</b>\n" + "\n".join(lignes), courts)
+        courts.append((f"{'🟩' if haut else '🟥'} {SEPT_COURTS.get(src, '⏩')} {html.escape(v['symbol'])} · " + l.split("\n")[0], ("gain" if haut else "perte") if fini else "info"))
+    envoyer(f"{icone} <b>{SEPT_TETES.get(src, src)} · WALLETS TEST · VENTE</b>\n💎 <b>{html.escape(v['symbol'])}</b>\n" + "\n".join(lignes), courts)
