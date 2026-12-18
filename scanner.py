@@ -189,13 +189,27 @@ def scan(cfg=None):
         # pas les dizaines de copies creees aujourd'hui
         ilya = time.time() * 1000 - c["reveil_age_min_j"] * 86400 * 1000
         pairs = [p for p in pairs if (p.get("pairCreatedAt") or 9e15) <= ilya]
-    test = set()
+    test = {}   # adresse -> source en test ("nouv" ou "radar") : jamais publiees pendant le test
+    deja = addrs | {p["baseToken"]["address"] for p in pairs if p.get("baseToken")}
     if c.get("nouv_actif"):
         try:
-            test = source_test(c) - addrs - {p["baseToken"]["address"] for p in pairs if p.get("baseToken")}
+            for a in source_test(c) - deja:
+                test[a] = "nouv"
         except Exception:
-            test = set()
-        addrs.update(test)
+            pass
+    if c.get("radar_actif"):
+        try:
+            import radar
+            for a in radar.vivants(c):
+                if a in deja or a in test:
+                    continue
+                if c.get("radar_publier"):
+                    addrs.add(a)   # le radar alimente le vrai robot
+                else:
+                    test[a] = "radar"
+        except Exception as e:
+            print(f"radar : {type(e).__name__} {e}")
+    addrs.update(test)
     addrs = list(addrs)
     for i in range(0, len(addrs), 30):
         pairs += get("/tokens/v1/solana/" + ",".join(addrs[i:i + 30]))
@@ -245,8 +259,8 @@ def scan(cfg=None):
                     lance_age_max_h=max(c["lance_age_max_h"], c["precoce_age_max_j"] * 24))):
                 t["precoce"] = True   # aurait ete « lance » avec des seuils un peu plus bas (observation)
         if a in test and (t["tag"] or t.get("precoce")):
-            # trouve SEULEMENT par la nouvelle source : jamais publie pendant le test, achete par le ⏩ wallet test
-            t["source_test"], t["tag_test"] = True, t["tag"] or "LANCE précoce"
+            # trouve SEULEMENT par une source en test : jamais publie pendant le test, achete par le ⏩ wallet test
+            t["source_test"], t["src_test"], t["tag_test"] = True, test[a], t["tag"] or "LANCE précoce"
             t["tag"], t["precoce"] = None, True
             t["raisons"] = t["raisons"] or ["nouvelle source en test : pas publié"]
         out.append(t)

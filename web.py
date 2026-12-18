@@ -563,7 +563,7 @@ function rGuet(){const blocs=[['🟣 Guetteur rapide','Vieux token qui bondit da
  ['📶 Montée en escalier','Vieux token qui monte régulièrement depuis 2 heures (observation : aucun message Telegram).',D.veille.filter(v=>v.genre==='escalier'),'📶'],
  ['🟤 Tendance longue','Token qui monte doucement depuis plusieurs jours, avant l\'explosion (publié sur Telegram, en test).',D.tendance,'🟤'],
  ['⏩ Lancé précoce · wallet test','Token qui aurait été « lancé » avec des seuils plus bas (dès 100 k$), ou token de 1 à 7 jours (⏳). Le ⏩ wallet test l\'achète en fictif s\'il passe la sécurité (tout à ×2, stop −30 %, sinon sortie après 2 h). 🆕 = trouvé seulement par la nouvelle source (en test, jamais publié). « alerté ensuite ×2 » = le vrai robot l\'a alerté plus tard, 2 fois plus cher.',D.precoce||[],'⏩']];
- $('#listeG').innerHTML=blocs.map(([t,d,l,ic])=>{const ok=l.filter(v=>v.p&&(v.pmax||v.p)/v.p>=1.3).length;return `<div class="tok"><h2>${t}</h2><p class="note">${d}</p>${l.length?`<p><b>${l.length}</b> trouvaille${l.length>1?'s':''} · <b class="pos">${ok}</b> sont montées d'au moins +30 % après</p>`+l.map(v=>ligneG({...v,ic:v.src==='nouv'?'🆕':ic})).join(''):'<p class="mut">Rien trouvé pour l\'instant.</p>'}</div>`}).join('')}
+ $('#listeG').innerHTML=blocs.map(([t,d,l,ic])=>{const ok=l.filter(v=>v.p&&(v.pmax||v.p)/v.p>=1.3).length;return `<div class="tok"><h2>${t}</h2><p class="note">${d}</p>${l.length?`<p><b>${l.length}</b> trouvaille${l.length>1?'s':''} · <b class="pos">${ok}</b> sont montées d'au moins +30 % après</p>`+l.map(v=>ligneG({...v,ic:v.src==='nouv'?'🆕':v.src==='radar'?'📡':ic})).join(''):'<p class="mut">Rien trouvé pour l\'instant.</p>'}</div>`}).join('')}
 function rWallet(){const A=D.achat,e=A.etat||{},r=D.reglages,W=A[fW],reel=fW==='reel';
  let h='<div class="tok">';
  if(reel){h+=`<h2>👛 Vrai wallet ${r.achat_reel?'<span class="tag ko">MODE RÉEL ACTIVÉ</span>':'<span class="tag">pas encore activé</span>'}</h2>`;
@@ -635,7 +635,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)charger
 window.addEventListener('pageshow',e=>{if(e.persisted&&D)charger().catch(()=>{})});
 function carteSolde(s){const d=s.solde-s.capital;return `<div class="gros ${d>=0?'pos':'neg'}">${SOLf(s.solde)}</div><div class="mut">parti de ${SOLf(s.capital)} · ${SOLf(d,1)}</div>
  <p>✅ ${s.gagnants} gagnant${s.gagnants>1?'s':''} : <b class="pos">${SOLf(s.gains,1)}</b> · ❌ ${s.perdants} perdant${s.perdants>1?'s':''} : <b class="neg">${SOLf(s.pertes,1)}</b>${s.ouverts?` · ⏳ ${s.ouverts} en cours : ${SOLf(s.en_cours,1)}`:''}</p>`}
-function rWtest(){const T=D.wtest||{},noms={precoce:'⏩ Entrée plus tôt (dès 100 k$)',nouv:'⏩ 🆕 Nouvelle source'};
+function rWtest(){const T=D.wtest||{},noms={precoce:'⏩ Entrée plus tôt (dès 100 k$)',nouv:'⏩ 🆕 Nouvelle source',radar:'⏩ 📡 Radar'};
  let h='<h2>⏩ Wallet test (fictif)</h2><div class="aide">Achète 0,05 SOL de chaque token repéré <b>avant</b> les vraies alertes, et revend tout à ×2, stop −30 %, sinon après 2 h. Mêmes messages sur Telegram (« WALLET TEST »).</div>';
  const ks=Object.keys(noms).filter(k=>T[k]);if(!ks.length){$('#wtest').innerHTML=h+'<p class="mut">Pas encore d\'achat.</p>';return}
  for(const k of ks){const s=T[k];h+=`<h3>${noms[k]}</h3>`+carteSolde(s);

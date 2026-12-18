@@ -35,7 +35,7 @@ def passage(tous, journal, now, cfg, marches):
         if t.get("precoce") and t["addr"] not in deja and t.get("price"):
             v = {"addr": t["addr"], "symbol": t["symbol"], "t": now, "p": t["price"], "mc": t["mc"],
                  "vol": t["vol"], "tx": t["b"] + t["s"], "url": t["url"], "age_h": round(t["age_h"], 1), "pmax": t["price"], "p_actuel": t["price"],
-                 "liq0": t.get("liq"), "src": "nouv" if t.get("source_test") else "precoce", "tag_test": t.get("tag_test")}
+                 "liq0": t.get("liq"), "src": t.get("src_test") or "precoce", "tag_test": t.get("tag_test")}
             vus.append(v)
             deja.add(t["addr"])
             if cfg.get("precoce_wallet") and cfg.get("actif"):
@@ -84,13 +84,15 @@ def passage(tous, journal, now, cfg, marches):
 
 # ---------- ⏩ Wallet test (fictif) : on achete des le reperage precoce, pour voir si entrer plus tot rapporte ----------
 FRAIS = 0.02   # 2 % par achat ou vente (echange + glissement de prix), comme les autres wallets fictifs
-TETES = {"precoce": "⏩ <b>WALLET TEST · ENTRÉE PLUS TÔT</b>", "nouv": "⏩ <b>WALLET TEST · 🆕 NOUVELLE SOURCE</b>"}
+TETES = {"precoce": "⏩ <b>WALLET TEST · ENTRÉE PLUS TÔT</b>", "nouv": "⏩ <b>WALLET TEST · 🆕 NOUVELLE SOURCE</b>",
+         "radar": "⏩ <b>WALLET TEST · 📡 RADAR</b>"}
 COMME = {"TOT (<100k)": "🟡 tôt", "LANCE": "🟢 lancé", "REVEIL": "🔵 réveil", "LANCE précoce": "🟢 lancé (seuils plus bas)"}
 
 def tete(v):
     t = TETES.get(v.get("src"), TETES["precoce"])
-    if v.get("src") == "nouv" and v.get("tag_test"):
-        t += f"\n<i>Trouvé seulement par la nouvelle source · aurait été {COMME.get(v['tag_test'], v['tag_test'])}</i>"
+    if v.get("src") in ("nouv", "radar") and v.get("tag_test"):
+        qui = "le radar 📡" if v["src"] == "radar" else "la nouvelle source"
+        t += f"\n<i>Trouvé seulement par {qui} · aurait été {COMME.get(v['tag_test'], v['tag_test'])}</i>"
     return t
 
 def envoyer(texte):

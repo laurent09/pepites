@@ -152,6 +152,42 @@ EOF
 systemctl daemon-reload
 systemctl enable --now $APP-veille.timer >/dev/null 2>&1 || true
 
+# ---------- Radar (2e robot, toutes les minutes) : note chaque token qui sort de pump.fun ----------
+cat > /etc/systemd/system/$APP-radar.service <<EOF
+[Unit]
+Description=Radar des pepites (tokens qui sortent de pump.fun)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=$APP
+EnvironmentFile=/etc/$APP.env
+Environment=PEPITES_DIR=/var/lib/$APP
+WorkingDirectory=/opt/$APP
+ExecStart=/usr/bin/python3 /opt/$APP/radar.py
+TimeoutStartSec=55
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/$APP
+ProtectHome=true
+PrivateTmp=true
+EOF
+cat > /etc/systemd/system/$APP-radar.timer <<EOF
+[Unit]
+Description=Radar des pepites toutes les minutes
+
+[Timer]
+OnBootSec=4min
+OnUnitActiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
+EOF
+systemctl daemon-reload
+systemctl enable --now $APP-radar.timer >/dev/null 2>&1 || true
+
 # ---------- Robot d'achat (wallet du patron) : compte systeme a part, cle lisible par lui seul ----------
 python3 -c "import cryptography" 2>/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y -q python3-cryptography >/dev/null || echo "ATTENTION : python3-cryptography pas installe, nouvel essai a la prochaine mise a jour."
 id -u $APP-achat >/dev/null 2>&1 || useradd --system --home /var/lib/$APP-achat --shell /usr/sbin/nologin $APP-achat
