@@ -89,6 +89,21 @@ def source_test(c):
             pass
     return {a for l in listes.values() if now - l.get("t", 0) < 30 * 60 for a in l.get("addrs") or []}
 
+def note(t):
+    """⭐ Note sur 100 : les tokens qui ont fait ×2 etaient petits, jeunes et pas encore partis trop haut
+    (analyse de 50 alertes, 18/12). Les flops avaient deja explose quand on les voyait."""
+    n, mc = 0, t.get("mc") or 0
+    n += 25 if mc < 100e3 else 10 if mc < 250e3 else 0
+    a = t.get("age_h") if t.get("age_h") is not None else 99
+    n += 20 if a < 0.5 else 10 if a < 2 else 0
+    h1 = t.get("h1p") or 0
+    n += 20 if 15 <= h1 <= 100 else 8 if 0 < h1 <= 200 else 0
+    h24 = t.get("h24p") or 0
+    n += 20 if h24 <= 150 else 8 if h24 <= 400 else 0
+    v = (t.get("vol") or 0) / mc if mc else 9
+    n += 15 if v < 1.5 else 5 if v < 3 else 0
+    return n
+
 def mots(texte):
     return {m for m in re.findall(r"[a-z]{4,}", (texte or "").lower()) if m not in MOTS_VIDES}
 
@@ -245,6 +260,7 @@ def scan(cfg=None):
                    key=lambda x: x[1], default=None)
         if mode:
             t["mode"] = {"mot": mode[0], "nouveaux": mode[1]}
+        t["note"] = note(t)
         commun = eval_commun(t, c)
         refus = {"tôt": eval_tot(t, c), "lancé": eval_lance(t, c), "réveil": eval_reveil(t, c)}
         tags = {"tôt": "TOT (<100k)", "lancé": "LANCE", "réveil": "REVEIL"}

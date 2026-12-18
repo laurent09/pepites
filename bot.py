@@ -114,7 +114,8 @@ def fmt(t, sec):
     """Message d'alerte : l'essentiel en haut, une info par ligne."""
     e = html.escape
     c, nom, quoi = COULEURS.get(t["tag"], ("⚪", t["tag"], ""))
-    o = [f"{c}{c}{c} <b>{nom}</b> — {quoi}", f"💎 <b>{e(t['symbol'])}</b>", ""]
+    o = [f"{c}{c}{c} <b>{nom}</b> — {quoi}", f"💎 <b>{e(t['symbol'])}</b>"
+         + (f"   ⭐ <b>{t['note']}/100</b>" if t.get("note") is not None else ""), ""]
     o.append(f"💰 Vaut <b>{scanner.fmt_usd(t['mc'])}</b> · créé il y a {duree(t['age_h'])}")
     o.append(f"📈 Prix : <b>{pc(t['h1p'])}</b> sur 1 h · {pc(t['h24p'])} sur 24 h")
     if t["tag"] == "REVEIL" and t.get("vol"):
@@ -501,7 +502,7 @@ def main():
                 journal.append({"addr": t["addr"], "symbol": t["symbol"], "tag": t["tag"], "t0": now, "p0": t["price"],
                                 "mc0": t["mc"], "url": t["url"], "publie": sec["ok"] is not False, "bloque": sec["bloque"],
                                 "alertes": sec["alertes"], "infos": sec["infos"], "det_rythme": t.get("det_rythme"), "analyse": t.get("analyse"), "pmax": t["price"],
-                                "liq0": t["liq"], "msg": t.get("msg"), "risque": t.get("risque"),
+                                "liq0": t["liq"], "msg": t.get("msg"), "risque": t.get("risque"), "note": t.get("note"),
                                 "p1h": None, "p6h": None, "p24h": None,
                                 # tout ce que le robot voyait au moment de l'alerte, pour trouver plus tard les signes des bons tokens
                                 "signes": {k: t.get(k) for k in ("age_h", "liq", "vol", "vh1", "b", "s", "h1b", "h1s", "h1p", "h24p", "socials", "site")}})
@@ -510,6 +511,11 @@ def main():
             precoce.passage(tous, journal, now, cfg, marches)
         except Exception as e:
             print(f"precoce : {type(e).__name__} {e}")
+        try:
+            import selection
+            selection.passage(tous, journal, now, cfg, marches)
+        except Exception as e:
+            print(f"selection : {type(e).__name__} {e}")
         # Derniere analyse complete, pour le tableau de bord
         ecrire(ANALYSE, {"t": now, "tokens": tous})
     journal = [j for j in journal if j["p0"]]   # sans prix de depart, pas de mesure possible

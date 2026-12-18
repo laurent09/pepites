@@ -114,6 +114,18 @@ def wallet_test():
         s["lignes"] = sorted(s["lignes"], key=lambda l: -l["t"])[:30]
     return out
 
+def selection_resume():
+    """🎯 Wallet Sélection 50 € : bilan + achats (du plus recent au plus ancien)."""
+    import selection
+    d, c = selection.lire(), reglages.lire()
+    lignes = []
+    for p in sorted(d.get("positions") or [], key=lambda p: -p["t"])[:40]:
+        st = (p["j"].get("strat") or {}).get(selection.METHODE) or {}
+        lignes.append({"symbol": p["symbol"], "t": p["t"], "note": p.get("note"), "source": p.get("source"), "url": p.get("url"),
+                       "ouvert": selection.ouverte(p), "x": st.get("x"), "max": st.get("max"),
+                       "resultat": round(selection.resultat(p, c), 6), "ventes": st.get("ventes") or []})
+    return {"bilan": selection.bilan(d, c), "lignes": lignes}
+
 def soldes_radar():
     """Solde des 7 methodes de vente sur les tokens du radar 📡 (vide tant qu'aucun achat)."""
     import precoce
@@ -246,7 +258,7 @@ class H(BaseHTTPRequestHandler):
                                       "precoce": lire("precoce.json", {}).get("vus", []),
                                       "entrainement": entrainement.resultats(journal),
                                       "variantes": entrainement.variantes(journal),
-                                      "soldes": entrainement.soldes(journal), "wtest": wallet_test(), "soldes_radar": soldes_radar(),
+                                      "soldes": entrainement.soldes(journal), "wtest": wallet_test(), "soldes_radar": soldes_radar(), "selection": selection_resume(),
                                       "radar": {k: v for k, v in lire("radar.json", {}).items() if k in ("dernier", "vivants")},
                                       "pumpportal": (lambda p: {"connecte": p.get("connecte"), "erreur": p.get("erreur"), "t": p.get("t"),
                                                                 "migrations_3h": len(p.get("migrations") or {}), "nouveaux_1h": len(p.get("nouveaux") or [])})(lire("pumpportal.json", {})),
@@ -276,6 +288,7 @@ class H(BaseHTTPRequestHandler):
                 "wtest": wallet_test(),
                 "soldes": entrainement.soldes(journal),
                 "soldes_radar": soldes_radar(),
+                "selection": selection_resume(),
                 "veille": [v for v in lire("veille.json", {}).get("vus", [])][-40:][::-1],
                 "tendance": lire("tendance.json", {}).get("vus", [])[-20:][::-1],
                 "precoce": lire("precoce.json", {}).get("vus", [])[-30:][::-1],
@@ -465,7 +478,7 @@ fieldset>details>summary{color:var(--txt)}
 <div class="duo"><div class="tok" id="enCours"></div><div class="tok" id="miniGuet"></div></div>
 <details class="tok"><summary>📱 Serveur, mises à jour et derniers passages du robot</summary><div id="serveur"></div><div class="scroll"><table><thead><tr><th>Heure</th><th>Tokens regardés</th><th>Retenus</th><th>Publiés</th><th>Bloqués</th><th>État</th></tr></thead><tbody id="listeP"></tbody></table></div></details>
 <details class="tok"><summary>📊 Bilan détaillé des alertes terminées</summary><pre class="bilan" id="bilan"></pre></details></section>
-<section id="porte"><div class="choix" id="choixW"><button data-w="fictif" class="on">🧪 Wallet fictif</button><button data-w="reel">👛 Vrai wallet</button></div><p class="note" id="majP"></p><div id="wallet"></div><div class="tok" id="wtest"></div><div class="tok" id="methodes"></div><div class="tok" id="entr"></div></section>
+<section id="porte"><div class="choix" id="choixW"><button data-w="fictif" class="on">🧪 Wallet fictif</button><button data-w="reel">👛 Vrai wallet</button></div><p class="note" id="majP"></p><div id="wallet"></div><div class="tok" id="selW"></div><div class="tok" id="wtest"></div><div class="tok" id="methodes"></div><div class="tok" id="entr"></div></section>
 <section id="guet"><div class="aide">Les guetteurs cherchent des tokens <b>en plus</b> du robot principal. Ils sont en <b>test</b> : on regarde s'ils trouvent de bons tokens avant de les utiliser pour acheter. Pour chaque trouvaille : le prix au moment où il l'a vue = ×1, puis le plus haut atteint et le prix maintenant.</div><div id="listeG"></div></section>
 <section id="analyse"><div class="tok"><h3>🔬 Analyse complète d'un token</h3><p class="note">Colle l'adresse d'un token ou son lien DexScreener.</p><div class="bar"><input id="anaAddr" placeholder="Adresse ou lien DexScreener" style="flex:1;min-width:0"><button class="btn" id="anaBtn">Analyser</button></div><div id="anaRes"></div></div>
 <div class="bar"><button class="btn" id="scanBtn">Scanner maintenant</button><span class="mut" id="scanInfo"></span></div>
@@ -630,7 +643,7 @@ let formPret=false;async function charger(){const premier=!D;D=await api('/api/e
  $('#blocUsers').classList.toggle('cache',!patron());['#saveR','#resetR'].forEach(i=>$(i).classList.toggle('cache',!patron()));
  if(!patron())$('#msgR').innerHTML='<div class="msg ko">👀 Lecture seule : tu vois les réglages mais tu ne peux pas les changer.</div>';$('#noteR').textContent=patron()?'Les nouveaux réglages s\'appliquent au prochain passage du robot (moins d\'une minute).':'Lecture seule : ton compte peut voir les réglages mais pas les changer.';
  $('#majP').textContent='🔄 Mis à jour à '+new Date().toLocaleTimeString('fr-FR')+' (toutes les minutes, et quand tu reviens sur la page)';
- rAccueil();rServeur();rWallet();rWtest();rMethodes();rEntr();rGuet();rA();rJ();rP();rRg();if(!formPret){rR();formPret=true}if(premier)chargerU()}
+ rAccueil();rServeur();rWallet();rSel();rWtest();rMethodes();rEntr();rGuet();rA();rJ();rP();rRg();if(!formPret){rR();formPret=true}if(premier)chargerU()}
 $('#anaBtn').onclick=async()=>{const b=$('#anaBtn'),d=$('#anaRes');b.disabled=true;d.innerHTML='<p class="note">Analyse en cours (10 à 30 secondes)…</p>';
  try{d.innerHTML=carteAna(await api('/api/analyse',{addr:$('#anaAddr').value}))}catch(x){d.innerHTML=`<p class="neg">${E(x.erreur||'Erreur')}</p>`}b.disabled=false};
 $('#scanBtn').onclick=async()=>{const b=$('#scanBtn');b.disabled=true;b.textContent='Analyse en cours…';try{scanLive=await api('/api/scanner',{});rA()}catch(e){$('#scanInfo').textContent=e.erreur||'Erreur'}b.disabled=false;b.textContent='Scanner maintenant'};
@@ -646,6 +659,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)charger
 window.addEventListener('pageshow',e=>{if(e.persisted&&D)charger().catch(()=>{})});
 function carteSolde(s){const d=s.solde-s.capital;return `<div class="gros ${d>=0?'pos':'neg'}">${SOLf(s.solde)}</div><div class="mut">parti de ${SOLf(s.capital)} · ${SOLf(d,1)}</div>
  <p>✅ ${s.gagnants} gagnant${s.gagnants>1?'s':''} : <b class="pos">${SOLf(s.gains,1)}</b> · ❌ ${s.perdants} perdant${s.perdants>1?'s':''} : <b class="neg">${SOLf(s.pertes,1)}</b>${s.ouverts?` · ⏳ ${s.ouverts} en cours : ${SOLf(s.en_cours,1)}`:''}</p>`}
+function rSel(){const S=D.selection;if(!S){$('#selW').innerHTML='';return}const b=S.bilan;
+ let h=`<h2>🎯 Sélection 50 € (fictif)</h2><div class="aide">Achète <b>seulement les tokens les mieux notés</b> (⭐ ${D.reglages.sel_note_min}/100 ou plus), ${SOLf(D.reglages.sel_mise)} par token, ${D.reglages.sel_max} en même temps au maximum. Revente : moitié à ×2, revend à ×1 si ça retombe après ×1,5, stop −50 %.</div>`+carteSolde(b);
+ h+=S.lignes.length?S.lignes.map(l=>`<div class="li"><div><div class="nom">${E(l.symbol)} <span class="tag">⭐ ${l.note}</span></div><div class="det">${quand(l.t)} · ${E(l.source||'')}${l.ventes.length?' · '+l.ventes.map(v=>E(v[0])+' ×'+String(v[1]).replace('.',',')).join(', '):''}</div></div><div class="res"><b class="${l.resultat>=0?'pos':'neg'}">${SOLf(l.resultat,1)}</b><div class="det">${l.ouvert?'en cours '+X(l.x):'fini'}</div></div></div>`).join(''):'<p class="mut">Pas encore d\'achat : il attend un token noté assez haut.</p>';
+ $('#selW').innerHTML=h}
 function rWtest(){const T=D.wtest||{},noms={precoce:'⏩ Entrée plus tôt (dès 100 k$)',nouv:'⏩ 🆕 Nouvelle source',radar:'⏩ 📡 Radar'};
  let h='<h2>⏩ Wallet test (fictif)</h2><div class="aide">Achète 0,05 SOL de chaque token repéré <b>avant</b> les vraies alertes, et revend tout à ×2, stop −30 %, sinon après 2 h. Mêmes messages sur Telegram (« WALLET TEST »).</div>';
  const ks=Object.keys(noms).filter(k=>T[k]);if(!ks.length){$('#wtest').innerHTML=h+'<p class="mut">Pas encore d\'achat.</p>';return}

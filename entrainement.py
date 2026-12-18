@@ -94,7 +94,7 @@ VARIANTES = {   # cle: (nom, regle) ; regle vide = regle actuelle du robot
     "x15_1h": ("Tout à ×1,5, stop −30 %, sinon on sort après 1 h", {"tout": 1.5, "stop": 0.7, "temps": 3600, "temps_x": 99}),
 }
 
-def avancer(j, px, liq, now, c):
+def avancer(j, px, liq, now, c, cles=None):
     """Fait avancer les portefeuilles fictifs de chaque variante pour cette alerte (appele a chaque passage).
     Une variante ne demarre que sur une alerte toute fraiche (moins de 15 min), pour que tout le monde
     « achete » au meme prix."""
@@ -111,6 +111,8 @@ def avancer(j, px, liq, now, c):
     x = px / j["p0"]
     rug = j.get("liq0") and liq < j["liq0"] * (1 - c["sortie_rug"] / 100)
     for cle, (_, R) in VARIANTES.items():
+        if cles is not None and cle not in cles:
+            continue
         if cle not in strat:
             if now - j["t0"] > 900:
                 strat[cle] = {"exclu": True}
@@ -200,6 +202,8 @@ RAISONS = {"chute": "stop", "retombe": "ça retombe", "rug": "rug", "fin": "fin 
            "x1": "revenu au prix d'achat", "objectif": "objectif atteint"}
 
 def raison(pq):
+    if pq == "x1":
+        return RAISONS["x1"]
     if pq.startswith("x") and pq[1:2].isdigit():
         return "objectif ×" + pq[1:]
     return RAISONS.get(pq.split(" ")[0], pq)
