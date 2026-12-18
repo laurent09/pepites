@@ -126,9 +126,10 @@ def avancer(j, px, liq, now, c, cles=None):
 
         def vendre(part, pourquoi):
             f = st["reste"] * part
-            st["recu"] += max(q * f * x * (1 - pct) - fixe, 0)
+            recu = max(q * f * x * (1 - pct) - fixe, 0)
+            st["recu"] += recu
             st["reste"] -= f
-            st["ventes"].append([pourquoi, round(x, 2)])
+            st["ventes"].append([pourquoi, round(x, 2), round(now), round(recu / st["mise"], 4)])   # [raison, ×, heure, part de la mise récupérée]
             if part >= 1 or st["reste"] <= 1e-9:
                 st["ferme"] = True
             ev.append((cle, "vente", part, pourquoi))

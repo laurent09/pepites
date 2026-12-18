@@ -135,6 +135,14 @@ def classement(journal):
         return [{"nom": f"classement indisponible ({type(e).__name__})", "groupe": "test", "quoi": "", "n": 0, "ouverts": 0,
                  "gagnants": 0, "perdants": 0, "capital": 1, "solde": 1, "pct": 0}]
 
+def historique(journal):
+    try:
+        import wallets
+        return wallets.historique(journal, reglages.lire())
+    except Exception as e:
+        print(f"historique : {type(e).__name__} {e}")
+        return []
+
 def robots():
     """État des robots chercheurs pour l'accueil : radar et PumpPortal."""
     r, pp = lire("radar.json", {}), lire("pumpportal.json", {})
@@ -314,6 +322,7 @@ class H(BaseHTTPRequestHandler):
                 "soldes_sept": soldes_sept(),
                 "selection": selection_resume(),
                 "classement": classement(journal),
+                "historique": historique(journal),
                 "robots": robots(),
                 "veille": [v for v in lire("veille.json", {}).get("vus", [])][-40:][::-1],
                 "tendance": lire("tendance.json", {}).get("vus", [])[-20:][::-1],
@@ -483,6 +492,9 @@ p.note{color:var(--mut);font-size:13px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:12.5px;white-space:nowrap}
 .wal .corps{padding:4px 12px 10px}.wal .voir{color:var(--acc);font-size:12.5px;margin-top:8px}.wal[open] .voir{display:none}
 h2.grp{font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:18px 2px 8px}
+.mv{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:flex-start}.mv:last-child{border:0}
+.mv .h{color:var(--mut);font-size:12.5px;min-width:40px;padding-top:2px;font-variant-numeric:tabular-nums}.mv .c{flex:1;min-width:0}
+.mv .t{font-weight:600}.mv .q{color:var(--mut);font-size:12.5px;line-height:1.45}.mv .m{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.cl td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:middle}.cl td.r{text-align:right;white-space:nowrap}
 .cl tr.sep td{border:0;padding-top:14px;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}.cl .q{color:var(--mut);font-size:12px}
 .liens2{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.liens2 a{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-decoration:none}.tok h2{font-size:17px;margin:0 0 8px}
@@ -516,7 +528,7 @@ fieldset>details>summary{color:var(--txt)}
 <div class="tok" id="miniGuet"></div>
 <details class="tok"><summary>📱 Serveur, mises à jour et derniers passages du robot</summary><div id="serveur"></div><div class="scroll"><table><thead><tr><th>Heure</th><th>Tokens regardés</th><th>Retenus</th><th>Publiés</th><th>Bloqués</th><th>État</th></tr></thead><tbody id="listeP"></tbody></table></div></details>
 <details class="tok"><summary>📊 Bilan détaillé des alertes terminées</summary><pre class="bilan" id="bilan"></pre></details></section>
-<section id="porte"><p class="note" id="majP"></p><div id="classement"></div>
+<section id="porte"><p class="note" id="majP"></p><div class="tok" id="histo"></div><div id="classement"></div>
 <details class="tok"><summary><b>👛 Vrai wallet et réglages du robot d'achat</b></summary><div class="choix" id="choixW"><button data-w="fictif" class="on">🧪 Wallet fictif</button><button data-w="reel">👛 Vrai wallet</button></div><div id="wallet"></div></details></section>
 <section id="guet"><div class="liens2"><a href="#" data-aller="analyse">🔬 Analyser un token</a></div><div class="aide">Les guetteurs cherchent des tokens <b>en plus</b> du robot principal. Ils sont en <b>test</b> : on regarde s'ils trouvent de bons tokens avant de les utiliser pour acheter. Pour chaque trouvaille : le prix au moment où il l'a vue = ×1, puis le plus haut atteint et le prix maintenant.</div><div id="listeG"></div></section>
 <section id="analyse"><div class="liens2"><a href="#" data-aller="guet">← Retour aux tests</a></div><div class="tok"><h3>🔬 Analyse complète d'un token</h3><p class="note">Colle l'adresse d'un token ou son lien DexScreener.</p><div class="bar"><input id="anaAddr" placeholder="Adresse ou lien DexScreener" style="flex:1;min-width:0"><button class="btn" id="anaBtn">Analyser</button></div><div id="anaRes"></div></div>
@@ -687,7 +699,7 @@ let formPret=false;async function charger(){const premier=!D;D=await api('/api/e
  $('#blocUsers').classList.toggle('cache',!patron());['#saveR','#resetR'].forEach(i=>$(i).classList.toggle('cache',!patron()));
  if(!patron())$('#msgR').innerHTML='<div class="msg ko">👀 Lecture seule : tu vois les réglages mais tu ne peux pas les changer.</div>';$('#noteR').textContent=patron()?'Les nouveaux réglages s\'appliquent au prochain passage du robot (moins d\'une minute).':'Lecture seule : ton compte peut voir les réglages mais pas les changer.';
  $('#majP').textContent='🔄 Mis à jour à '+new Date().toLocaleTimeString('fr-FR')+' (toutes les minutes, et quand tu reviens sur la page)';
- rAccueil();rServeur();rClassement();rWallet();rGuet();rA();rJ();rP();rRg();if(!formPret){rR();formPret=true}if(premier)chargerU()}
+ rAccueil();rServeur();rHisto();rClassement();rWallet();rGuet();rA();rJ();rP();rRg();if(!formPret){rR();formPret=true}if(premier)chargerU()}
 $('#anaBtn').onclick=async()=>{const b=$('#anaBtn'),d=$('#anaRes');b.disabled=true;d.innerHTML='<p class="note">Analyse en cours (10 à 30 secondes)…</p>';
  try{d.innerHTML=carteAna(await api('/api/analyse',{addr:$('#anaAddr').value}))}catch(x){d.innerHTML=`<p class="neg">${E(x.erreur||'Erreur')}</p>`}b.disabled=false};
 $('#scanBtn').onclick=async()=>{const b=$('#scanBtn');b.disabled=true;b.textContent='Analyse en cours…';try{scanLive=await api('/api/scanner',{});rA()}catch(e){$('#scanInfo').textContent=e.erreur||'Erreur'}b.disabled=false;b.textContent='Scanner maintenant'};
@@ -702,6 +714,20 @@ setInterval(()=>{if(D)charger().catch(()=>{})},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)charger().catch(()=>{})});
 window.addEventListener('pageshow',e=>{if(e.persisted&&D)charger().catch(()=>{})});
 const EUR2=s=>{const e=(D.achat.sol||{}).eur;return e?(s*e).toFixed(2).replace('.',',')+' €':SOLf(s)};
+function rHisto(){const H=D.historique||[];const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(3).replace('.',',');
+ const G=[];const idx={};for(const m of H){const k=m.s+'|'+m.g+'|'+Math.floor(m.t/180);if(!(k in idx)){idx[k]=G.length;G.push({s:m.s,g:m.g,t:m.t,url:m.url,l:[]})}G[idx[k]].l.push(m)}
+ const hm=t=>new Date(t*1000).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+ const jour=t=>new Date(t*1000).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+ let dj='';const ligne=g=>{let h='';const d=jour(g.t);if(d!==dj){dj=d;h+=`<div class="q" style="margin-top:8px;text-transform:capitalize"><b>${E(d)}</b></div>`}
+  const nom=g.url?`<a href="${E(g.url)}" target="_blank" rel="noopener">${E(g.s||'?')}</a>`:E(g.s||'?');
+  if(g.g==='achat'){const tot=g.l.reduce((a,m)=>a+(m.sol||0),0);
+   return h+`<div class="mv"><div class="h">${hm(g.t)}</div><div class="c"><div class="t">🛒 Achat ${nom}</div><div class="q">${g.l.length>1?g.l.length+' wallets : ':''}${g.l.map(m=>E(m.w)).join(' · ')}</div></div><div class="m"><b>${SOLf(tot)}</b><div class="q">misé${g.l.length>1?'s':''}</div></div></div>`}
+  const fin=g.l.filter(m=>m.res!=null),tot=fin.reduce((a,m)=>a+m.res,0),ic=!fin.length?'🟨':tot>=0?'🟩':'🟥';
+  return h+`<div class="mv"><div class="h">${hm(g.t)}</div><div class="c"><div class="t">${ic} Vente ${nom}</div><div class="q">${g.l.map(m=>`${E(m.w)} : ${m.res!=null?'tout fini à '+X(m.x)+` → <b class="${m.res>=0?'pos':'neg'}">${sg(m.res)} SOL</b>`:'une partie à '+X(m.x)+' ('+SOLf(m.sol)+' récupérés)'}${m.pq?' <span class="mut">('+E(m.pq)+')</span>':''}`).join('<br>')}</div></div><div class="m">${fin.length?`<b class="${tot>=0?'pos':'neg'}">${sg(tot)} SOL</b><div class="q">${tot>=0?'gagné':'perdu'}</div>`:'<div class="q">le reste continue</div>'}</div></div>`};
+ const n=G.length,vis=G.slice(0,12).map(ligne).join(''),plus=G.slice(12).map(ligne).join('');
+ const ach=H.filter(m=>m.g==='achat'&&m.t>Date.now()/1000-86400).length,fins=H.filter(m=>m.res!=null&&m.t>Date.now()/1000-86400),res=fins.reduce((a,m)=>a+m.res,0);
+ $('#histo').innerHTML=`<h2>📜 Mouvements de tous les wallets</h2><div class="q mut" style="margin-bottom:6px">Sur 24 h : 🛒 ${ach} achats · ${fins.length} ventes finies → <b class="${res>=0?'pos':'neg'}">${sg(res)} SOL</b> au total</div>`
+  +(n?vis+(plus?`<details><summary>Voir les mouvements plus anciens (${n-12})</summary>${plus}</details>`:''):'<p class="mut">Aucun mouvement depuis 48 h.</p>')}
 function rClassement(){const L=D.classement||[];if(!L.length){$('#classement').innerHTML='<p class="mut">Pas encore de wallet.</p>';return}
  const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(3).replace('.',',');
  const ouverts=[];

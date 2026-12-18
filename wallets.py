@@ -134,7 +134,7 @@ def _l(symbol, t, ouvert, x, res, pourquoi=None, url=None, note=None):
 
 def _ventes_txt(ventes):
     import entrainement
-    return " puis ".join(f"{entrainement.raison(r)} à ×{str(x).replace('.', ',')}" for r, x in ventes) or None
+    return " puis ".join(f"{entrainement.raison(r)} à ×{str(x).replace('.', ',')}" for r, x, *_ in ventes) or None
 
 def lignes_methode(entrees, cle, c):
     """Achats d'une des 7 methodes, avec le meme calcul que entrainement.soldes."""
@@ -188,6 +188,78 @@ def lignes_test(src, c):
             x, res = wt.get("x"), wt["recu"] - wt["mise"]
         out.append(_l(v.get("symbol"), wt.get("t") or v["t"], wt.get("ouvert"), x, res, wt.get("pourquoi"), v.get("url")))
     return out
+
+# ---------- Historique de tous les mouvements (achats et ventes de tous les wallets) ----------
+def _mvts_strat(nom, entrees, cle, mise, c, t_achat=None):
+    """Achats et ventes d'une methode ; les ventes n'ont une heure que depuis le 18/12 (avant : non listees)."""
+    pct, fixe = c["entr_frais_pct"] / 100, c["entr_frais_fixe"]
+    out = []
+    for j, ta in entrees:
+        st = (j.get("strat") or {}).get(cle)
+        if not st or st.get("exclu") or not st.get("mise"):
+            continue
+        out.append({"t": ta or j.get("t0"), "w": nom, "s": j.get("symbol"), "g": "achat", "sol": mise, "url": j.get("url")})
+        vs = st.get("ventes") or []
+        for i, v in enumerate(vs):
+            if len(v) < 4:
+                continue
+            fin = st["ferme"] and i == len(vs) - 1
+            m = {"t": v[2], "w": nom, "s": j.get("symbol"), "g": "vente", "sol": round(v[3] * mise, 6), "x": v[1],
+                 "pq": v[0], "url": j.get("url")}
+            if fin:
+                m["res"] = round((st["recu"] / st["mise"] - 1) * mise, 6)
+            out.append(m)
+    return out
+
+def historique(journal=None, c=None, heures=48):
+    """Tous les mouvements des wallets fictifs des dernieres heures, du plus recent au plus ancien."""
+    import entrainement, selection
+    c = c or reglages.lire()
+    journal = journal if journal is not None else lire("journal.json", [])
+    mise = c["test_mise"]
+    noms = {k: f"{entrainement.NUMEROS.get(k, '')} {entrainement.COURTS.get(k, k)}" for k in entrainement.VARIANTES}
+    ev = []
+    for k in entrainement.VARIANTES:
+        ev += _mvts_strat(noms[k], [(j, None) for j in journal], k, mise, c)
+    vus = lire("precoce.json", {}).get("vus", [])
+    ic = {"radar": "📡", "precoce": "⏩", "nouv": "🆕"}
+    for src, i in ic.items():
+        ent = [(dict(v["j"], url=v.get("url")), (v.get("w") or {}).get("t")) for v in vus if v.get("j") and v.get("src", "precoce") == src]
+        for k in entrainement.VARIANTES:
+            ev += _mvts_strat(i + " " + noms[k], ent, k, mise, c)
+    sources = {"precoce": "⏩ Entrée plus tôt", "nouv": "⏩ 🆕 Nouvelle source", "radar": "⏩ 📡 Radar"}
+    for v in vus:
+        wt = v.get("w") or {}
+        if not wt.get("mise"):
+            continue
+        nom = sources.get(v.get("src", "precoce"), "⏩")
+        ev.append({"t": wt.get("t") or v["t"], "w": nom, "s": v.get("symbol"), "g": "achat", "sol": wt["mise"], "url": v.get("url")})
+        if not wt.get("ouvert") and wt.get("fin"):
+            ev.append({"t": wt["fin"], "w": nom, "s": v.get("symbol"), "g": "vente", "sol": wt.get("recu"), "x": wt.get("x"),
+                       "pq": wt.get("pourquoi"), "res": round(wt.get("recu", 0) - wt["mise"], 6), "url": v.get("url")})
+    try:
+        for p in selection.lire().get("positions") or []:
+            ev += _mvts_strat("🎯 Sélection 50 €", [(dict(p["j"], url=p.get("url")), p.get("t"))], selection.METHODE, p.get("mise") or c["sel_mise"], c)
+    except Exception:
+        pass
+    for p in lire("achats/positions.json", []):
+        if p.get("reel"):
+            continue
+        nom = "🧪 Wallet principal"
+        ev.append({"t": p.get("t"), "w": nom, "s": p.get("symbol"), "g": "achat", "sol": p.get("mise"), "url": p.get("url")})
+        vs = p.get("ventes") or []
+        for i, v in enumerate(vs):
+            m = {"t": v.get("t"), "w": nom, "s": p.get("symbol"), "g": "vente", "sol": round(v.get("sol") or 0, 6), "x": v.get("x"),
+                 "pq": v.get("raison"), "url": p.get("url")}
+            if not p.get("ouverte") and i == len(vs) - 1:
+                m["res"] = round(p["sol_recu"] - p["mise"], 6)
+            ev.append(m)
+    limite = time.time() - heures * 3600
+    ev = [m for m in ev if (m.get("t") or 0) >= limite]
+    for m in ev:
+        if m.get("pq"):
+            m["pq"] = entrainement.raison(m["pq"]) if not str(m["pq"])[:1] in "🎯🛑⏰🟥" else m["pq"]
+    return sorted(ev, key=lambda m: -m["t"])[:400]
 
 # ---------- Classement unique ----------
 def classement(journal=None, c=None):
