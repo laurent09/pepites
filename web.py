@@ -492,6 +492,13 @@ p.note{color:var(--mut);font-size:13px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:12.5px;white-space:nowrap}
 .wal .corps{padding:4px 12px 10px}.wal .voir{color:var(--acc);font-size:12.5px;margin-top:8px}.wal[open] .voir{display:none}
 h2.grp{font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:18px 2px 8px}
+.fil{height:52vh;min-height:280px;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;-webkit-overflow-scrolling:touch}
+.fil .jr{text-align:center;color:var(--mut);font-size:12px;margin:10px 0 6px;text-transform:capitalize}
+.bul{border-radius:12px;padding:8px 10px;margin:6px 0;border-left:4px solid var(--line);background:var(--card)}
+.bul.a{border-left-color:#5b8def}.bul.g{border-left-color:var(--ok)}.bul.p{border-left-color:var(--ko)}.bul.m{border-left-color:#d9a400}
+.bul .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.bul .hd .t{font-weight:650}.bul .hd .m{font-weight:700;white-space:nowrap}
+.bul .q{color:var(--mut);font-size:12.5px;line-height:1.45;margin-top:2px}.bul .hr{color:var(--mut);font-size:11.5px;font-weight:400;margin-left:6px}
+.nouv{text-align:center;margin-top:6px}
 .mv{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:flex-start}.mv:last-child{border:0}
 .mv .h{color:var(--mut);font-size:12.5px;min-width:40px;padding-top:2px;font-variant-numeric:tabular-nums}.mv .c{flex:1;min-width:0}
 .mv .t{font-weight:600}.mv .q{color:var(--mut);font-size:12.5px;line-height:1.45}.mv .m{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -580,12 +587,12 @@ $('#uBtn').onclick=async()=>{await actionU({action:'ajouter',nom:$('#uNom').valu
 document.addEventListener('click',e=>{const m=e.target.closest('[data-umdp]'),s=e.target.closest('[data-usup]');
  if(m){const v=prompt('Nouveau mot de passe pour '+m.dataset.umdp+' (6 caractères minimum) :');if(v)actionU({action:'mdp',nom:m.dataset.umdp,mdp:v},'✅ Mot de passe de '+m.dataset.umdp+' changé.')}
  if(s&&confirm('Supprimer le compte '+s.dataset.usup+' ?'))actionU({action:'supprimer',nom:s.dataset.usup},'✅ Compte supprimé.')});
-document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.s).classList.add('on')});
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.s).classList.add('on');if(b.dataset.s==='porte'){const f=$('#fil');if(f)f.scrollTop=f.scrollHeight}});
 function filtres(id,set){document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll(id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');set(b.dataset.f)})}
 filtres('#filtreA',f=>{fA=f;rA()});filtres('#filtreJ',f=>{fJ=f;rJ()});
 document.querySelectorAll('#choixW button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#choixW button').forEach(x=>x.classList.remove('on'));b.classList.add('on');fW=b.dataset.w;rWallet()});
 const PARENT={analyse:'guet',regles:'reglages'};
-function aller(s){document.querySelectorAll('#nav button,section').forEach(x=>x.classList.remove('on'));const b=$('#nav [data-s="'+(PARENT[s]||s)+'"]');if(b)b.classList.add('on');$('#'+s).classList.add('on');window.scrollTo(0,0)}
+function aller(s){document.querySelectorAll('#nav button,section').forEach(x=>x.classList.remove('on'));const b=$('#nav [data-s="'+(PARENT[s]||s)+'"]');if(b)b.classList.add('on');$('#'+s).classList.add('on');window.scrollTo(0,0);if(s==='porte'){const f=$('#fil');if(f)f.scrollTop=f.scrollHeight}}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-aller]');if(a){e.preventDefault();aller(a.dataset.aller)}});
 function rServeur(){const s=D.serveur||{},m=s.maj,a=s.attente||{};
  let h='';
@@ -714,20 +721,22 @@ setInterval(()=>{if(D)charger().catch(()=>{})},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)charger().catch(()=>{})});
 window.addEventListener('pageshow',e=>{if(e.persisted&&D)charger().catch(()=>{})});
 const EUR2=s=>{const e=(D.achat.sol||{}).eur;return e?(s*e).toFixed(2).replace('.',',')+' €':SOLf(s)};
-function rHisto(){const H=D.historique||[];const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(3).replace('.',',');
+function rHisto(){const H=(D.historique||[]).slice().reverse();const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(3).replace('.',',');
  const G=[];const idx={};for(const m of H){const k=m.s+'|'+m.g+'|'+Math.floor(m.t/180);if(!(k in idx)){idx[k]=G.length;G.push({s:m.s,g:m.g,t:m.t,url:m.url,l:[]})}G[idx[k]].l.push(m)}
+ G.forEach(g=>g.l.sort((a,b)=>String(a.w).localeCompare(String(b.w))));
  const hm=t=>new Date(t*1000).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
  const jour=t=>new Date(t*1000).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
- let dj='';const ligne=g=>{let h='';const d=jour(g.t);if(d!==dj){dj=d;h+=`<div class="q" style="margin-top:8px;text-transform:capitalize"><b>${E(d)}</b></div>`}
+ let dj='';const bulle=g=>{let h='';const d=jour(g.t);if(d!==dj){dj=d;h+=`<div class="jr">— ${E(d)} —</div>`}
   const nom=g.url?`<a href="${E(g.url)}" target="_blank" rel="noopener">${E(g.s||'?')}</a>`:E(g.s||'?');
   if(g.g==='achat'){const tot=g.l.reduce((a,m)=>a+(m.sol||0),0);
-   return h+`<div class="mv"><div class="h">${hm(g.t)}</div><div class="c"><div class="t">🛒 Achat ${nom}</div><div class="q">${g.l.length>1?g.l.length+' wallets : ':''}${g.l.map(m=>E(m.w)).join(' · ')}</div></div><div class="m"><b>${SOLf(tot)}</b><div class="q">misé${g.l.length>1?'s':''}</div></div></div>`}
-  const fin=g.l.filter(m=>m.res!=null),tot=fin.reduce((a,m)=>a+m.res,0),ic=!fin.length?'🟨':tot>=0?'🟩':'🟥';
-  return h+`<div class="mv"><div class="h">${hm(g.t)}</div><div class="c"><div class="t">${ic} Vente ${nom}</div><div class="q">${g.l.map(m=>`${E(m.w)} : ${m.res!=null?'tout fini à '+X(m.x)+` → <b class="${m.res>=0?'pos':'neg'}">${sg(m.res)} SOL</b>`:'une partie à '+X(m.x)+' ('+SOLf(m.sol)+' récupérés)'}${m.pq?' <span class="mut">('+E(m.pq)+')</span>':''}`).join('<br>')}</div></div><div class="m">${fin.length?`<b class="${tot>=0?'pos':'neg'}">${sg(tot)} SOL</b><div class="q">${tot>=0?'gagné':'perdu'}</div>`:'<div class="q">le reste continue</div>'}</div></div>`};
- const n=G.length,vis=G.slice(0,12).map(ligne).join(''),plus=G.slice(12).map(ligne).join('');
+   return h+`<div class="bul a"><div class="hd"><span class="t">🛒 Achat ${nom}<span class="hr">${hm(g.t)}</span></span><span class="m">${SOLf(tot)}</span></div><div class="q">${g.l.length>1?'<b>'+g.l.length+' wallets</b> : ':''}${g.l.map(m=>E(m.w)).join(' · ')}</div></div>`}
+  const fin=g.l.filter(m=>m.res!=null),tot=fin.reduce((a,m)=>a+m.res,0),cl=!fin.length?'m':tot>=0?'g':'p',ic={m:'🟨',g:'🟩',p:'🟥'}[cl];
+  return h+`<div class="bul ${cl}"><div class="hd"><span class="t">${ic} Vente ${nom}<span class="hr">${hm(g.t)}</span></span><span class="m ${cl==='g'?'pos':cl==='p'?'neg':''}">${fin.length?sg(tot)+' SOL':'en partie'}</span></div><div class="q">${g.l.map(m=>`${E(m.w)} : ${m.res!=null?'vendu '+X(m.x)+` → <b class="${m.res>=0?'pos':'neg'}">${sg(m.res)}</b>`:'une partie à '+X(m.x)}${m.pq?' <span class="mut">('+E(m.pq)+')</span>':''}`).join('<br>')}</div></div>`};
+ const box=$('#fil'),bas=!box||box.scrollHeight-box.scrollTop-box.clientHeight<40,pos=box?box.scrollTop:0;
  const ach=H.filter(m=>m.g==='achat'&&m.t>Date.now()/1000-86400).length,fins=H.filter(m=>m.res!=null&&m.t>Date.now()/1000-86400),res=fins.reduce((a,m)=>a+m.res,0);
- $('#histo').innerHTML=`<h2>📜 Mouvements de tous les wallets</h2><div class="q mut" style="margin-bottom:6px">Sur 24 h : 🛒 ${ach} achats · ${fins.length} ventes finies → <b class="${res>=0?'pos':'neg'}">${sg(res)} SOL</b> au total</div>`
-  +(n?vis+(plus?`<details><summary>Voir les mouvements plus anciens (${n-12})</summary>${plus}</details>`:''):'<p class="mut">Aucun mouvement depuis 48 h.</p>')}
+ $('#histo').innerHTML=`<h2>📜 Le fil des wallets</h2><div class="q mut" style="margin-bottom:8px">Sur 24 h : 🛒 ${ach} achats · ${fins.length} ventes finies → <b class="${res>=0?'pos':'neg'}">${sg(res)} SOL</b> · le plus récent en bas</div>`
+  +`<div class="fil" id="fil">${G.length?G.map(bulle).join(''):'<p class="mut">Aucun mouvement depuis 48 h.</p>'}</div>`;
+ const f=$('#fil');f.scrollTop=bas?f.scrollHeight:pos}
 function rClassement(){const L=D.classement||[];if(!L.length){$('#classement').innerHTML='<p class="mut">Pas encore de wallet.</p>';return}
  const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(3).replace('.',',');
  const ouverts=[];
