@@ -37,7 +37,8 @@ def verifier(addr, cfg=None):
         lp = max((m.get("lp") or {}).get("lpLockedPct") or 0 for m in mk)
     infos = {"top10": round(top10, 1), "max1": round(max1, 1), "createur": round(createur, 1),
              "inities": round(inities, 1), "detenteurs": r.get("totalHolders"), "lp_verrou": None if lp is None else round(lp),
-             "score": r.get("score_normalised")}
+             "score": r.get("score_normalised"), "reseaux": len(r.get("insiderNetworks") or []),
+             "inities_vus": r.get("graphInsidersDetected")}
 
     bloque, alertes = [], []
     if r.get("rugged"): bloque.append("déjà signalé comme arnaque (rugged)")

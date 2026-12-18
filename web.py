@@ -123,7 +123,8 @@ def selection_resume():
         st = (p["j"].get("strat") or {}).get(selection.METHODE) or {}
         lignes.append({"symbol": p["symbol"], "t": p["t"], "note": p.get("note"), "source": p.get("source"), "url": p.get("url"),
                        "ouvert": selection.ouverte(p), "x": st.get("x"), "max": st.get("max"),
-                       "resultat": round(selection.resultat(p, c), 6), "ventes": st.get("ventes") or []})
+                       "resultat": round(selection.resultat(p, c), 6), "ventes": st.get("ventes") or [],
+                       "addr": p.get("addr"), "sec": p.get("sec")})
     return {"bilan": selection.bilan(d, c), "lignes": lignes}
 
 def classement(journal):

@@ -94,7 +94,7 @@ def securite_ok(t, d, now, c):
         if r.get("pas_pret"):
             return None
     ok = r.get("ok") is not False
-    cache[t["addr"]] = {"t": now, "ok": ok, "pourquoi": (r.get("bloque") or [])[:2]}
+    cache[t["addr"]] = {"t": now, "ok": ok, "pourquoi": (r.get("bloque") or [])[:2], "infos": r.get("infos")}
     return ok
 
 def envoyer(texte):
@@ -154,7 +154,9 @@ def passage(tous, journal, now, c, marches):
         entrainement.avancer(j, t["price"], t.get("liq") or 0, now, c, cles=[METHODE])
         p = {"addr": t["addr"], "symbol": t["symbol"], "t": now, "mise": c["sel_mise"], "note": t["note"],
              "source": "vraie alerte" if t.get("tag") else {"radar": "radar 📡", "nouv": "nouvelle source 🆕"}.get(t.get("src_test"), "entrée plus tôt ⏩"),
-             "url": t.get("url"), "j": j}
+             "url": t.get("url"), "j": j,
+             # observation anti-rug : la fiche Rugcheck au moment de l'achat (rien n'est decide avec, pour l'instant)
+             "sec": ((t.get("securite") or {}).get("infos") or (d.get("sec") or {}).get(t["addr"], {}).get("infos"))}
         pos.append(p)
         deja.add(t["addr"])
         demande_robot(t, now)   # le robot d'achat suit ce wallet si « achat_top » est coché
