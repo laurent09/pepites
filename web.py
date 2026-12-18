@@ -499,6 +499,7 @@ h2.grp{font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.
 .bul .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.bul .hd .t{font-weight:650}.bul .hd .m{font-weight:700;white-space:nowrap}
 .bul .q{color:var(--mut);font-size:12.5px;line-height:1.45;margin-top:2px}.bul .hr{color:var(--mut);font-size:11.5px;font-weight:400;margin-left:6px}
 .nouv{text-align:center;margin-top:6px}
+.cl1{font-size:13.5px;line-height:1.45;padding:3px 2px;border-bottom:1px solid rgba(127,127,127,.08)}.cl1 .hr{color:var(--mut);font-size:11.5px;font-variant-numeric:tabular-nums}.cl1 a{text-decoration:none}
 .mv{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:flex-start}.mv:last-child{border:0}
 .mv .h{color:var(--mut);font-size:12.5px;min-width:40px;padding-top:2px;font-variant-numeric:tabular-nums}.mv .c{flex:1;min-width:0}
 .mv .t{font-weight:600}.mv .q{color:var(--mut);font-size:12.5px;line-height:1.45}.mv .m{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -722,20 +723,20 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)charger
 window.addEventListener('pageshow',e=>{if(e.persisted&&D)charger().catch(()=>{})});
 const EUR2=s=>{const e=(D.achat.sol||{}).eur;return e?(s*e).toFixed(2).replace('.',',')+' €':SOLf(s)};
 function rHisto(){const H=(D.historique||[]).slice().reverse();const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(3).replace('.',',');
- const G=[];const idx={};for(const m of H){const k=m.s+'|'+m.g+'|'+Math.floor(m.t/180);if(!(k in idx)){idx[k]=G.length;G.push({s:m.s,g:m.g,t:m.t,url:m.url,l:[]})}G[idx[k]].l.push(m)}
- G.forEach(g=>g.l.sort((a,b)=>String(a.w).localeCompare(String(b.w))));
  const hm=t=>new Date(t*1000).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
  const jour=t=>new Date(t*1000).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
- let dj='';const bulle=g=>{let h='';const d=jour(g.t);if(d!==dj){dj=d;h+=`<div class="jr">— ${E(d)} —</div>`}
-  const nom=g.url?`<a href="${E(g.url)}" target="_blank" rel="noopener">${E(g.s||'?')}</a>`:E(g.s||'?');
-  if(g.g==='achat'){const tot=g.l.reduce((a,m)=>a+(m.sol||0),0);
-   return h+`<div class="bul a"><div class="hd"><span class="t">🛒 Achat ${nom}<span class="hr">${hm(g.t)}</span></span><span class="m">${SOLf(tot)}</span></div><div class="q">${g.l.length>1?'<b>'+g.l.length+' wallets</b> : ':''}${g.l.map(m=>E(m.w)).join(' · ')}</div></div>`}
-  const fin=g.l.filter(m=>m.res!=null),tot=fin.reduce((a,m)=>a+m.res,0),cl=!fin.length?'m':tot>=0?'g':'p',ic={m:'🟨',g:'🟩',p:'🟥'}[cl];
-  return h+`<div class="bul ${cl}"><div class="hd"><span class="t">${ic} Vente ${nom}<span class="hr">${hm(g.t)}</span></span><span class="m ${cl==='g'?'pos':cl==='p'?'neg':''}">${fin.length?sg(tot)+' SOL':'en partie'}</span></div><div class="q">${g.l.map(m=>`${E(m.w)} : ${m.res!=null?'vendu '+X(m.x)+` → <b class="${m.res>=0?'pos':'neg'}">${sg(m.res)}</b>`:'une partie à '+X(m.x)}${m.pq?' <span class="mut">('+E(m.pq)+')</span>':''}`).join('<br>')}</div></div>`};
+ const COUL=['#6cb6ff','#f69d50','#c297ff','#57ab5a','#e5534b','#daaa3f','#39c5cf','#ff80c0','#96d0ff','#b4f0a0'];
+ const coul=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.codePointAt(0))>>>0;return COUL[h%COUL.length]};
+ let dj='';const ligne=m=>{let h='';const d=jour(m.t);if(d!==dj){dj=d;h+=`<div class="jr">— ${E(d)} —</div>`}
+  const tok=m.url?`<a href="${E(m.url)}" target="_blank" rel="noopener"><b>${E(m.s||'?')}</b></a>`:`<b>${E(m.s||'?')}</b>`;
+  let msg;if(m.g==='achat')msg=`🛒 achète ${tok} · ${SOLf(m.sol||0)}`;
+  else if(m.res!=null)msg=`${m.res>=0?'🟩':'🟥'} vend ${tok} à ${X(m.x)} → <b class="${m.res>=0?'pos':'neg'}">${sg(m.res)} SOL</b>${m.pq?' <span class="mut">('+E(m.pq)+')</span>':''}`;
+  else msg=`🟨 vend une partie de ${tok} à ${X(m.x)}${m.pq?' <span class="mut">('+E(m.pq)+')</span>':''}`;
+  return h+`<div class="cl1"><span class="hr">${hm(m.t)}</span> <b style="color:${coul(m.w)}">${E(m.w)}</b> : ${msg}</div>`};
  const box=$('#fil'),bas=!box||box.scrollHeight-box.scrollTop-box.clientHeight<40,pos=box?box.scrollTop:0;
  const ach=H.filter(m=>m.g==='achat'&&m.t>Date.now()/1000-86400).length,fins=H.filter(m=>m.res!=null&&m.t>Date.now()/1000-86400),res=fins.reduce((a,m)=>a+m.res,0);
- $('#histo').innerHTML=`<h2>📜 Le fil des wallets</h2><div class="q mut" style="margin-bottom:8px">Sur 24 h : 🛒 ${ach} achats · ${fins.length} ventes finies → <b class="${res>=0?'pos':'neg'}">${sg(res)} SOL</b> · le plus récent en bas</div>`
-  +`<div class="fil" id="fil">${G.length?G.map(bulle).join(''):'<p class="mut">Aucun mouvement depuis 48 h.</p>'}</div>`;
+ $('#histo').innerHTML=`<h2>💬 Le fil des wallets</h2><div class="q mut" style="margin-bottom:8px">Sur 24 h : 🛒 ${ach} achats · ${fins.length} ventes finies → <b class="${res>=0?'pos':'neg'}">${sg(res)} SOL</b> · le plus récent en bas</div>`
+  +`<div class="fil" id="fil">${H.length?H.map(ligne).join(''):'<p class="mut">Aucun mouvement depuis 48 h.</p>'}</div>`;
  const f=$('#fil');f.scrollTop=bas?f.scrollHeight:pos}
 function rClassement(){const L=D.classement||[];if(!L.length){$('#classement').innerHTML='<p class="mut">Pas encore de wallet.</p>';return}
  const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(3).replace('.',',');
