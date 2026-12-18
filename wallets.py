@@ -127,6 +127,21 @@ def principal(c):
     cap = c["achat_capital_fictif"]
     return {"capital": cap, "solde": cap + ferme + ouvert, "n": len(pos), "ouverts": ouv, "gagnants": g, "perdants": pe}
 
+# ---------- Les noms des wallets (un code court + ce qu'il achète + sa façon de revendre) ----------
+NOM_PRINCIPAL = "💼 PRINCIPAL · copie du vrai wallet"
+NOM_SEL = "🎯 SÉLECTION ⭐ · 50 €"
+SRC_NOM = {"alertes": ("A", "🔔 Alertes"), "radar": ("R", "📡 Radar"), "precoce": ("P", "⏩ Avant-alerte"), "nouv": ("N", "🆕 Nouvelle source")}
+
+def nom_methode(src, k):
+    """Ex. « A6 · 🔔 Alertes · Rapide +30 % » : A = achète les vraies alertes, 6 = 6e façon de revendre."""
+    import entrainement
+    lettre, quoi = SRC_NOM[src]
+    return f"{lettre}{list(entrainement.VARIANTES).index(k) + 1} · {quoi} · {entrainement.COURTS.get(k, k)}"
+
+def nom_simple(src, c):
+    lettre, quoi = SRC_NOM[src]
+    return f"{lettre}0 · {quoi} · Tout à ×{c['precoce_w_objectif']:g} · stop −{c['precoce_w_stop']:g} %"
+
 # ---------- Les achats de chaque wallet (même présentation pour tous) ----------
 def _l(symbol, t, ouvert, x, res, pourquoi=None, url=None, note=None, tf=None, mise=None):
     return {"symbol": symbol or "?", "t": t, "ouvert": bool(ouvert), "x": None if x is None else round(x, 2),
@@ -225,35 +240,33 @@ def historique(journal=None, c=None, heures=48):
     c = c or reglages.lire()
     journal = journal if journal is not None else lire("journal.json", [])
     mise = c["test_mise"]
-    noms = {k: f"{entrainement.NUMEROS.get(k, '')} {entrainement.COURTS.get(k, k)}" for k in entrainement.VARIANTES}
     ev = []
     for k in entrainement.VARIANTES:
-        ev += _mvts_strat(noms[k], [(j, None) for j in journal], k, mise, c)
+        ev += _mvts_strat(nom_methode("alertes", k), [(j, None) for j in journal], k, mise, c)
     vus = lire("precoce.json", {}).get("vus", [])
     ic = {"radar": "📡", "precoce": "⏩", "nouv": "🆕"}
     for src, i in ic.items():
         ent = [(dict(v["j"], url=v.get("url")), (v.get("w") or {}).get("t")) for v in vus if v.get("j") and v.get("src", "precoce") == src]
         for k in entrainement.VARIANTES:
-            ev += _mvts_strat(i + " " + noms[k], ent, k, mise, c)
-    sources = {"precoce": "⏩ Entrée plus tôt", "nouv": "⏩ 🆕 Nouvelle source", "radar": "⏩ 📡 Radar"}
+            ev += _mvts_strat(nom_methode(src, k), ent, k, mise, c)
     for v in vus:
         wt = v.get("w") or {}
         if not wt.get("mise"):
             continue
-        nom = sources.get(v.get("src", "precoce"), "⏩")
+        nom = nom_simple(v.get("src", "precoce"), c)
         ev.append({"t": wt.get("t") or v["t"], "w": nom, "s": v.get("symbol"), "g": "achat", "sol": wt["mise"], "url": v.get("url")})
         if not wt.get("ouvert") and wt.get("fin"):
             ev.append({"t": wt["fin"], "w": nom, "s": v.get("symbol"), "g": "vente", "sol": wt.get("recu"), "x": wt.get("x"),
                        "pq": wt.get("pourquoi"), "res": round(wt.get("recu", 0) - wt["mise"], 6), "url": v.get("url")})
     try:
         for p in selection.lire().get("positions") or []:
-            ev += _mvts_strat("🎯 Sélection 50 €", [(dict(p["j"], url=p.get("url")), p.get("t"))], selection.METHODE, p.get("mise") or c["sel_mise"], c)
+            ev += _mvts_strat(NOM_SEL, [(dict(p["j"], url=p.get("url")), p.get("t"))], selection.METHODE, p.get("mise") or c["sel_mise"], c)
     except Exception:
         pass
     for p in lire("achats/positions.json", []):
         if p.get("reel"):
             continue
-        nom = "🧪 Wallet principal"
+        nom = NOM_PRINCIPAL
         ev.append({"t": p.get("t"), "w": nom, "s": p.get("symbol"), "g": "achat", "sol": p.get("mise"), "url": p.get("url")})
         vs = p.get("ventes") or []
         for i, v in enumerate(vs):
@@ -309,7 +322,7 @@ def classement(journal=None, c=None):
                     "lignes": lignes[:80], "eteint": bool(cle and c.get("eteint_" + cle)),
                     "achete": achete, "revend": revend, "mise": mise, "role": role})
     try:
-        ajouter("🎯 Sélection 50 €", "argent", "les tokens les mieux notés ⭐", selection.bilan(selection.lire(), c), lignes_selection(c),
+        ajouter(NOM_SEL, "argent", "les tokens les mieux notés ⭐", selection.bilan(selection.lire(), c), lignes_selection(c),
                 achete=f"Seulement les tokens notés ⭐ {c['sel_note_min']}/100 ou plus (petits, jeunes, pas encore partis), "
                        f"vus il y a moins de 15 min, sécurité OK. {c['sel_max']} tokens maximum en même temps.",
                 revend="Vend la moitié à ×2, garde le reste pour plus haut. Dès que le prix a fait ×1,5, il revend tout s'il retombe au prix d'achat. Stop : tout vendu à −50 %.",
@@ -318,20 +331,19 @@ def classement(journal=None, c=None):
         pass
     try:
         cats = [n for k, n in (("achat_tot", "🟡 tôt"), ("achat_lance", "🟢 lancé"), ("achat_reveil", "🔵 réveil")) if c.get(k)]
-        ajouter("🧪 Wallet principal", "argent", "les alertes " + ", ".join(cats) + " (copie du futur vrai wallet)", principal(c), lignes_principal(c),
+        ajouter(NOM_PRINCIPAL, "argent", "les alertes " + ", ".join(cats) + " (copie du futur vrai wallet)", principal(c), lignes_principal(c),
                 achete=f"Les vraies alertes {', '.join(cats) or '(aucune catégorie cochée)'}, {c['achat_max_jour']:g} achats maximum par jour.",
                 revend="Vend la moitié à ×2, puis la moitié du reste à chaque palier (×5, ×10…). Tout vendu si le prix chute de moitié après ×2, ou s'il y a un rug.",
                 mise=c["achat_mise_sol"], role="La copie exacte de ton futur vrai wallet : le jour où tu coches « Mode RÉEL », c'est lui qui achète pour de vrai.")
     except Exception:
         pass
-    noms = {k: f"{entrainement.NUMEROS.get(k, '')} {entrainement.COURTS.get(k, k)}" for k in entrainement.VARIANTES}
-    role7 = "Un des 7 wallets d'essai : ils achètent tous les mêmes tokens au même moment, et ne diffèrent que par leur façon de revendre."
+    role7 = ("Wallet d'essai. La lettre dit ce qu'il achète (A = vraies alertes, R = radar, P = avant-alerte, N = nouvelle source), "
+             "le chiffre sa façon de revendre (1 à 7). Tous les wallets d'une même lettre achètent les mêmes tokens au même moment.")
     for k, s in entrainement.soldes(journal, c).items():
-        ajouter(noms[k], "test", "toutes les vraies alertes", s, lignes_methode(journal, k, c), k,
+        ajouter(nom_methode("alertes", k), "test", "toutes les vraies alertes", s, lignes_methode(journal, k, c), k,
                 achete=SOURCES["alertes"], revend=REVENTE[k], mise=c["test_mise"], role=role7)
-    sources = {"precoce": "⏩ Entrée plus tôt", "nouv": "⏩ 🆕 Nouvelle source", "radar": "⏩ 📡 Radar"}
     for k, s in wallet_test(c).items():
-        ajouter(sources.get(k, k), "test", "tokens pas encore alertés", s, lignes_test(k, c),
+        ajouter(nom_simple(k, c), "test", "tokens pas encore alertés", s, lignes_test(k, c),
                 achete=SOURCES.get(k, ""), revend=f"Vend tout à ×{c['precoce_w_objectif']:g}. Stop à −{c['precoce_w_stop']:g} %. Sinon, il revend tout au bout de {c['precoce_w_temps_h']:g} h.",
                 mise=c["precoce_w_mise"], role="Teste si acheter AVANT les vraies alertes rapporte plus.")
     vus = lire("precoce.json", {}).get("vus", [])
@@ -339,7 +351,7 @@ def classement(journal=None, c=None):
                             "nouv": ("🆕", "nouvelle source")}.items():
         if any(v.get("j") and v.get("src", "precoce") == src for v in vus):
             for k, s in precoce.soldes_radar(vus, c, src).items():
-                ajouter(ic + " " + noms[k], "test", quoi, s,
+                ajouter(nom_methode(src, k), "test", quoi, s,
                         lignes_methode([dict(v["j"], url=v.get("url")) for v in vus if v.get("j") and v.get("src", "precoce") == src], k, c), k,
                         achete=SOURCES[src], revend=REVENTE[k], mise=c["test_mise"], role=role7)
     out.sort(key=lambda w: (w["groupe"] != "argent", -w["pct"]))

@@ -167,9 +167,9 @@ def avancer(j, px, liq, now, c, cles=None):
     return ev
 
 NUMEROS = {"actuelle": "1️⃣", "x1_13": "2️⃣", "x1_15": "3️⃣", "temps1h": "4️⃣", "x2_2h": "5️⃣", "petits": "6️⃣", "x15_1h": "7️⃣"}
-COURTS = {"actuelle": "Actuelle", "x1_13": "Revente ×1 dès ×1,3", "x1_15": "Revente ×1 dès ×1,5",
-          "temps1h": "Actuelle + sortie 1 h", "x2_2h": "Tout à ×2 + sortie 2 h", "petits": "Petits gains ×1,3",
-          "x15_1h": "Tout à ×1,5 + sortie 1 h"}
+COURTS = {"actuelle": "Patient ×2", "x1_13": "Prudent ×1,3", "x1_15": "Prudent ×1,5",
+          "temps1h": "Patient · 1 h", "x2_2h": "Tout à ×2 · 2 h", "petits": "Rapide +30 %",
+          "x15_1h": "Rapide ×1,5 · 1 h"}   # noms courts des 7 façons de revendre (wallets 1 à 7)
 
 def messages_wallets(j, ev, c, journal=None):
     """Un message par passage et par alerte : quels wallets fictifs (numero + methode) achetent ou vendent."""
@@ -207,13 +207,13 @@ def lignes_wallets(j, ev, c):
     import bot
     out, nom = [], f"{html.escape(j['symbol'])} {bot.rond(j.get('tag'))}"
     if any(t == "achat" for _, t, _, _ in ev):
-        out.append((f"🛒 {nom} : les 7 méthodes achètent", "achat"))
+        out.append((f"🛒 {nom} : les wallets A1 à A7 achètent", "achat"))
     for k, t, part, pq in ev:
         if t != "vente":
             continue
         s = j["strat"][k]
         xv = s["ventes"][-1][1]
-        ligne = f"{NUMEROS.get(k, '▫️')} {nom} : {'tout' if part >= 1 else f'{part * 100:.0f} %'} à {bot.xx(xv)}"
+        ligne = f"<b>A{list(VARIANTES).index(k) + 1}</b> {html.escape(COURTS.get(k, k))} · {nom} : {'tout' if part >= 1 else f'{part * 100:.0f} %'} à {bot.xx(xv)}"
         if s["ferme"]:
             r = (s["recu"] / s["mise"] - 1)
             ligne = f"{'🟩' if r >= 0 else '🟥'} " + ligne + f" → <b>{sol(r * c['test_mise'], True)}</b>"

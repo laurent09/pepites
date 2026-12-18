@@ -164,9 +164,11 @@ def acheter(v, t, journal, now, c):
     top10 = (sec.get("infos") or {}).get("top10")
     e = html.escape
     if sept:
-        regle = ("🛒 <b>8 wallets achètent</b> chacun " + sol(mise) + " SOL et revendent à leur façon :\n"
-                 f"⏩ Tout à ×{c['precoce_w_objectif']:g}, stop −{c['precoce_w_stop']:g} %, sortie {c['precoce_w_temps_h']:g} h\n"
-                 + "\n".join(f"{NUM.get(k, '▫️')} {html.escape(COURT.get(k, k))}" for k in ORDRE) + "\n\n")
+        L = { "radar": "R", "precoce": "P", "nouv": "N"}.get(v.get("src"), "?")
+        actifs = [k for k in ORDRE if not c.get("eteint_" + k)]
+        regle = (f"🛒 <b>{1 + len(actifs)} wallets achètent</b> chacun {sol(mise)} SOL et revendent à leur façon :\n"
+                 f"<b>{L}0</b> Tout à ×{c['precoce_w_objectif']:g}, stop −{c['precoce_w_stop']:g} %, sortie {c['precoce_w_temps_h']:g} h\n"
+                 + "\n".join(f"<b>{L}{ORDRE.index(k) + 1}</b> {html.escape(COURT.get(k, k))}" for k in actifs) + "\n\n")
     else:
         regle = f"🎯 Revend tout à <b>×{c['precoce_w_objectif']:g}</b> · stop <b>−{c['precoce_w_stop']:g} %</b> · sinon après {c['precoce_w_temps_h']:g} h\n\n"
     secu = f"🛡 Sécurité ✅ · les 10 plus gros ont {top10:.0f} %\n" if isinstance(top10, (int, float)) else ""
@@ -177,7 +179,7 @@ def acheter(v, t, journal, now, c):
             f"📊 <a href=\"{e(t['url'])}\">DexScreener</a>\n<code>{e(t['addr'])}</code>\n"
             "<i>Test : le vrai robot n'a pas encore alerté ce token. Aucun argent réel.</i>",
             [(f"🛒 {TETES_COURTES.get(v.get('src'), '⏩')} {e(t['symbol'])} ⭐{t.get('note', '?')} · {scanner.fmt_usd(t['mc'])}"
-              + (" · 8 wallets" if sept else ""), "achat")])
+              + (f" · {1 + sum(1 for k in ORDRE if not c.get('eteint_' + k))} wallets" if sept else ""), "achat")])
 
 def gerer(v, px, liq, now, c, vus):
     """Vente fictive quand une regle est atteinte."""
@@ -212,7 +214,7 @@ def gerer(v, px, liq, now, c, vus):
     gagnes = sum(1 for f in fermes if f["recu"] > f["mise"])
     m = int((now - w["t"]) / 60)
     if v.get("j"):   # token radar : la ligne ⏩ part avec les ventes des 7 methodes (un seul message)
-        v["vente_w"] = (f"⏩ ×{c['precoce_w_objectif']:g} / stop / {c['precoce_w_temps_h']:g} h : tout à <b>{bot.xx(x)}</b> ({html.escape(pourquoi)}) → "
+        v["vente_w"] = (f"<b>{ {'radar': 'R', 'precoce': 'P', 'nouv': 'N'}.get(v.get('src'), '?')}0</b> Tout à ×{c['precoce_w_objectif']:g} : tout à <b>{bot.xx(x)}</b> ({html.escape(pourquoi)}) → "
                         f"{'✅' if gain >= 0 else '❌'} <b>{'+' if gain >= 0 else '−'}{sol(abs(gain))} SOL</b>\n      💼 solde {sol(solde)} SOL")
         return
     court = [(f"{'🟩' if gain >= 0 else '🟥'} {TETES_COURTES.get(v.get('src'), '⏩')} {html.escape(v['symbol'])} : {bot.xx(x)} → "
@@ -269,7 +271,7 @@ def sept_methodes(v, px, liq, now, c, vus):
         hauts.append(xv >= 1)
         hauts_l.append((s["recu"] / s["mise"] >= 1) if s["ferme"] else xv >= 1)
         finis_l.append(bool(s["ferme"]))
-        l = f"{NUM.get(k, '▫️')} {html.escape(COURT.get(k, k))} : {'tout' if part >= 1 else f'{part * 100:.0f} %'} à <b>{bot.xx(xv)}</b> ({html.escape(entrainement.raison(pq))})"
+        l = f"<b>{ {'radar': 'R', 'precoce': 'P', 'nouv': 'N'}.get(src, '?')}{ORDRE.index(k) + 1}</b> {html.escape(COURT.get(k, k))} : {'tout' if part >= 1 else f'{part * 100:.0f} %'} à <b>{bot.xx(xv)}</b> ({html.escape(entrainement.raison(pq))})"
         if s["ferme"]:
             r = (s["recu"] / s["mise"] - 1) * 100
             l += (f" → {'✅' if r >= 0 else '❌'} <b>{entrainement.sol(r / 100 * c['test_mise'], True)}</b>"
