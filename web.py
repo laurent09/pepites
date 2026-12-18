@@ -413,6 +413,17 @@ class H(BaseHTTPRequestHandler):
             if action not in ("passage", "maj"):
                 return self.envoyer(400, {"erreur": "action inconnue"})
             return self.envoyer(200, {"ok": True, "deja": not demander(action)})
+        if self.path == "/api/robot_vendre":
+            addr = str(donnees.get("addr", ""))
+            ouverts = {p["addr"] for p in lire("achats/positions.json", []) if p.get("ouverte")}
+            if addr not in ouverts:
+                return self.envoyer(400, {"erreur": "Ce token n'est plus en cours chez le robot."})
+            try:
+                with open(os.path.join(DIR, "achats", "demandes", f"vendre_{addr}.json"), "w") as fh:
+                    json.dump({"addr": addr, "t": time.time(), "par": nom}, fh)
+            except OSError as e:
+                return self.envoyer(500, {"erreur": f"Demande de vente impossible : {e}"})
+            return self.envoyer(200, {"ok": True})
         if self.path == "/api/reglages":
             if donnees.get("reinitialiser"):
                 cfg, erreurs = reglages.defauts(), []
@@ -760,9 +771,9 @@ function rRobot(){const A=D.achat||{},e=A.etat||{},r=D.reglages,reel=!!r.achat_r
  const eur=v=>{const x=(A.sol||{}).eur;return x?' ≈ '+(v*x).toFixed(2).replace('.',',')+' €':''};
  const vieux=e.t&&Date.now()/1000-e.t>180;
  let h='';
- if(!r.achat_actif)h+=`<div class="etat pause"><div class="big">⏸ En pause</div><div>Il n'achète plus rien. Il continue de revendre ce qu'il a déjà, tout seul.</div></div>`;
- else if(reel)h+=`<div class="etat reel"><div class="big">🟢 EN MARCHE · vrai argent</div><div>Il achète et revend tout seul avec les SOL de son wallet.</div></div>`;
- else h+=`<div class="etat sim"><div class="big">🧪 En simulation</div><div>Il fait exactement comme en vrai, avec les vrais prix, mais <b>sans dépenser d'argent</b>.</div></div>`;
+ if(!r.achat_actif)h+=`<div class="etat pause"><div class="big">⏸ En pause</div><div>Il n'achète plus rien. Il continue de revendre ce qu'il a déjà, tout seul.</div>${pat?'<button class="bt vert" data-rb="reprendre" style="margin-top:10px">▶️ Reprendre les achats</button>':''}</div>`;
+ else if(reel)h+=`<div class="etat reel"><div class="big">🟢 EN MARCHE · vrai argent</div><div>Il achète et revend tout seul avec les SOL de son wallet.</div>${pat?'<button class="bt gris" data-rb="pause" style="margin-top:10px">⏸ Mettre en pause</button>':''}</div>`;
+ else h+=`<div class="etat sim"><div class="big">🧪 En simulation</div><div>Il fait exactement comme en vrai, avec les vrais prix, mais <b>sans dépenser d'argent</b>.</div>${pat?'<button class="bt gris" data-rb="pause" style="margin-top:10px">⏸ Mettre en pause</button>':''}</div>`;
  if(vieux)h+=`<div class="msg ko">⚠️ Le robot ne donne plus de nouvelles depuis ${ilya(e.t)} : il est peut-être arrêté.</div>`;
  if(e.erreur)h+=`<div class="msg ko">⚠️ ${E(e.erreur)}</div>`;
  h+=`<div class="tok"><h2>💰 Le wallet du robot</h2><div class="gros">${e.solde!=null?SOLf(e.solde):'?'}</div><div class="mut">${e.solde!=null?eur(e.solde):''} · vrai solde, vérifié ${e.t?ilya(e.t):'?'}</div>
@@ -783,16 +794,20 @@ function rRobot(){const A=D.achat||{},e=A.etat||{},r=D.reglages,reel=!!r.achat_r
    <div class="etape"><b class="n">3</b><div>Appuie sur le bouton vert. Tu peux revenir en simulation à tout moment.</div></div>
    <button class="bt vert" data-rb="reel">🟢 Démarrer avec de vrais SOL</button>`;
   else h+=`<button class="bt bleu" data-rb="sim">🧪 Arrêter le vrai argent (repasser en simulation)</button><p class="note">Les tokens déjà achetés en vrai continuent d'être revendus tout seuls.</p>`;
-  h+=r.achat_actif?`<button class="bt gris" data-rb="pause">⏸ Mettre en pause (il n'achète plus, il revend)</button>`:`<button class="bt gris" data-rb="reprendre">▶️ Reprendre les achats</button>`;
   h+=`<div id="rbMsg"></div></div>`}
  const Lg=W.lignes||[],ouv=Lg.filter(l=>l.ouverte),fin=Lg.filter(l=>!l.ouverte);
  h+=`<div class="tok"><h2>📈 Ses résultats ${reel?'en vrai':'en simulation'}</h2>${W.n?`<div class="chips"><span>Total <b class="${(W.ferme+W.ouvert)>=0?'pos':'neg'}">${sg3(W.ferme+W.ouvert)} SOL</b></span><span>Aujourd'hui <b class="${W.jour>=0?'pos':'neg'}">${sg3(W.jour)}</b></span><span>🟩 ${W.gagnants} gagnés</span><span>🟥 ${W.perdants} perdus</span><span>⏳ ${W.ouvertes} en cours</span></div>`:'<p class="mut">Pas encore d\'achat'+(reel?' en vrai.':'.')+'</p>'}</div>`;
  const tk=l=>l.url?`<a href="${E(l.url)}" target="_blank" rel="noopener">${E(l.symbol)}</a>`:E(l.symbol);
- if(W.n){h+=`<div class="tit3">⏳ Tokens en cours (${ouv.length})</div><div class="tok">`+(ouv.length?ouv.map(l=>`<div class="li"><div><div class="nom">${tk(l)}</div><div class="det">acheté ${quand(l.t)} · ${SOLf(l.mise)}</div></div><div class="res"><b class="${l.resultat>=0?'pos':'neg'}">${sg3(l.resultat)} SOL</b><div class="det">vaut ${X(l.x)}</div></div></div>`).join(''):'<p class="mut">Aucun.</p>')+'</div>';
+ if(W.n){h+=`<div class="tit3">⏳ Tokens en cours (${ouv.length})</div><div class="tok">`+(ouv.length?ouv.map(l=>`<div class="li"><div><div class="nom">${tk(l)}</div><div class="det">acheté ${quand(l.t)} · ${SOLf(l.mise)}</div></div><div class="res"><b class="${l.resultat>=0?'pos':'neg'}">${sg3(l.resultat)} SOL</b><div class="det">vaut ${X(l.x)}</div>${pat?(venteDem[l.addr]?'<div class="det">⏳ vente demandée…</div>':`<button class="btn sec" data-vendre="${E(l.addr)}" data-sym="${E(l.symbol)}" style="margin-top:6px">💰 Vendre</button>`):''}</div></div>`).join(''):'<p class="mut">Aucun.</p>')+'</div>';
   h+=`<div class="tit3">📜 Historique (${fin.length})</div><div class="tok">`+(fin.length?fin.map(l=>`<div class="li"><div><div class="nom">${l.resultat>0?'🟩':'🟥'} ${tk(l)}</div><div class="det">acheté ${quand(l.t)}${l.ventes.length?' · '+l.ventes.map(v=>E(v.raison)+' à '+X(v.x)).join(', '):''}</div></div><div class="res"><b class="${l.resultat>0?'pos':'neg'}">${sg3(l.resultat)} SOL</b><div class="det">${EURf(l.resultat)}</div></div></div>`).join(''):'<p class="mut">Pas encore de vente.</p>')+'</div>'}
  $('#robotVue').innerHTML=h;
  const c=$('#copAdr');if(c)c.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(e.adresse||'').then(()=>{c.textContent='Copié ✓'})};
  const s=$('#rbSave');if(s)s.onclick=()=>robotRegle({achat_mise_sol:+$('#rbMise').value,achat_max_ouverts:+$('#rbOuv').value,achat_perte_max_jour:+$('#rbPerte').value},'✅ Enregistré.')}
+const venteDem={};
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-vendre]');if(!b)return;const a=b.dataset.vendre,reel=!!D.reglages.achat_reel;
+ if(!confirm('Vendre tout '+b.dataset.sym+' maintenant'+(reel?' (vrais SOL)':' (simulation)')+' ?\n\nLe robot le vend au prix du marché dans les 20 secondes.'))return;
+ try{await api('/api/robot_vendre',{addr:a});venteDem[a]=1;rRobot();$('#rbMsg')&&($('#rbMsg').innerHTML='<div class="msg ok">💰 Vente demandée : le robot vend dans les 20 secondes. Tu recevras le message sur Telegram.</div>');setTimeout(()=>charger(),30000)}
+ catch(err){alert(err.erreur||'Erreur')}});
 async function robotRegle(body,txt){try{const x=await api('/api/reglages',body);D.reglages=x.reglages;rRobot();$('#rbMsg')&&($('#rbMsg').innerHTML=`<div class="msg ok">${txt}</div>`)}catch(err){rRobot();$('#rbMsg')&&($('#rbMsg').innerHTML=`<div class="msg ko">${(err.erreurs||[err.erreur||'Erreur']).map(E).join('<br>')}</div>`)}}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rb]');if(!b)return;const a=b.dataset.rb,r=D.reglages,e=(D.achat||{}).etat||{};
  if(a==='reel'){if(e.solde!=null&&e.solde<r.achat_mise_sol+0.01){alert('Le wallet du robot n\'a pas assez de SOL ('+String(e.solde).replace('.',',')+' SOL). Envoie d\'abord des SOL à son adresse.');return}
@@ -814,7 +829,7 @@ function rWallets(){const L=D.classement||[];if(wSel&&!L.some(w=>w.nom===wSel))w
   <div class="mut">parti de ${SOLf(w.capital)} · résultat ${SOLf(w.solde-w.capital,1)}${EURf(w.solde-w.capital)}</div>${chipsW(w)}</div>
   <div class="tok"><h3 style="margin-top:0">❓ C'est quoi ce wallet ?</h3>${w.role?`<p>${E(w.role)}</p>`:''}<ul class="r" style="color:var(--txt)">
    <li><b>🛒 Il achète :</b> ${E(w.achete||w.quoi)}</li>${w.mise?`<li><b>💰 Mise :</b> ${SOLf(w.mise)} par token${EURf(w.mise).replace('−','')}</li>`:''}<li><b>💸 Il revend :</b> ${E(w.revend||'—')}</li></ul></div>`;
- h+=`<div class="tit3">⏳ Tokens en cours (${ouv.length})</div><div class="tok">`+(ouv.length?ouv.map(l=>`<div class="li"><div><div class="nom">${tok(l)}${note(l)}</div><div class="det">acheté ${quand(l.t)}${l.mise?' · '+SOLf(l.mise):''}${l.pourquoi?' · déjà vendu en partie : '+E(l.pourquoi):''}</div></div><div class="res"><b class="${l.resultat>=0?'pos':'neg'}">${sg3(l.resultat)} SOL</b><div class="det">vaut ${X(l.x)}</div></div></div>`).join(''):'<p class="mut">Aucun token en cours.</p>')+'</div>';
+ h+=`<div class="tit3">⏳ Tokens en cours (${ouv.length})</div><div class="tok">`+(ouv.length?ouv.map(l=>`<div class="li"><div><div class="nom">${tok(l)}${note(l)}</div><div class="det">acheté ${quand(l.t)}${l.mise?' · '+SOLf(l.mise):''}${l.pourquoi?' · déjà vendu en partie : '+E(l.pourquoi):''}</div></div><div class="res"><b class="${l.resultat>=0?'pos':'neg'}">${sg3(l.resultat)} SOL</b><div class="det">vaut ${X(l.x)}</div>${pat?(venteDem[l.addr]?'<div class="det">⏳ vente demandée…</div>':`<button class="btn sec" data-vendre="${E(l.addr)}" data-sym="${E(l.symbol)}" style="margin-top:6px">💰 Vendre</button>`):''}</div></div>`).join(''):'<p class="mut">Aucun token en cours.</p>')+'</div>';
  h+=`<div class="tit3">📜 Historique des tokens vendus (${fin.length})</div><div class="tok">`+(fin.length?fin.map(l=>`<div class="li"><div><div class="nom">${l.resultat>0?'🟩':'🟥'} ${tok(l)}${note(l)}</div><div class="det">acheté ${quand(l.t)}${l.tf?' · vendu '+quand(l.tf):''}${l.pourquoi?'<br>'+E(l.pourquoi):''}</div></div><div class="res"><b class="${l.resultat>0?'pos':'neg'}">${sg3(l.resultat)} SOL</b><div class="det">vendu ${X(l.x)}</div></div></div>`).join(''):'<p class="mut">Pas encore de token vendu.</p>')+'</div>';
  $('#wvue').innerHTML=h}
 function rClassement(){const L=D.classement||[];if(!L.length){$('#classement').innerHTML='<p class="mut">Pas encore de wallet.</p>';return}

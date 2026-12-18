@@ -166,7 +166,7 @@ def wallet_nom(reel):
     return "🤖 <b>ROBOT · RÉEL</b>" if reel else "🤖 <b>ROBOT · simulation</b>"
 
 RAISONS = {"chute": "stop : chute de −50 %", "retombe": "ça retombe", "rug": "rug", "fin du suivi": "fin du suivi",
-           "x1": "revenu au prix d'achat après ×1,5"}
+           "x1": "revenu au prix d'achat après ×1,5", "manuel": "vendu à la main depuis le tableau de bord"}
 
 def raison_claire(r):
     return RAISONS.get(r, r.replace("palier x", "objectif ×"))
@@ -320,6 +320,24 @@ def surveiller(positions, prix, cfg, cle, adresse):
                                 "Le robot réessaie tout seul toutes les 20 secondes.")
     return [m for m in messages if m]
 
+def vendre_a_la_main(fichiers, positions, prix, cfg, cle, adresse):
+    """Le patron a appuye sur « Vendre » sur un token en cours : on vend tout, tout de suite."""
+    messages = []
+    for f in fichiers:
+        dem = lire(f, {})
+        p = next((p for p in positions if p["ouverte"] and p["addr"] == dem.get("addr")), None)
+        if p:
+            px = (prix.get(p["addr"]) or [None])[0] or p.get("px_dernier") or p["px0"]
+            try:
+                messages.append(vendre(p, 1, "manuel", cfg, cle, adresse, px / p["px0"]))
+            except Exception as e:
+                messages.append(f"⚠️ Vente à la main de {p['symbol']} ratée : {str(e)[:120]}. Réessaie dans une minute.")
+        try:
+            os.remove(f)
+        except OSError:
+            pass
+    return [m for m in messages if m]
+
 def tour(cle, adresse):
     cfg = reglages.lire()
     etat = lire(ETAT, {})
@@ -331,13 +349,15 @@ def tour(cle, adresse):
     except Exception as e:
         etat["erreur"] = f"solde : {str(e)[:120]}"
     ouvertes = {p["addr"] for p in positions if p["ouverte"]}
-    demandes = sorted(glob.glob(os.path.join(DEMANDES, "*.json")))
+    ventes_main = sorted(glob.glob(os.path.join(DEMANDES, "vendre_*.json")))   # bouton « Vendre » du site
+    demandes = sorted(d for d in glob.glob(os.path.join(DEMANDES, "*.json")) if d not in ventes_main)
     besoin = ouvertes | {lire(d, {}).get("addr") for d in demandes} - {None}
     try:
         prix = marches(besoin) if besoin else {}
     except Exception as e:
         prix, etat["erreur"] = {}, f"prix : {str(e)[:120]}"
     messages = surveiller(positions, prix, cfg, cle, adresse)   # les ventes continuent meme si l'achat est coupe
+    messages += vendre_a_la_main(ventes_main, positions, prix, cfg, cle, adresse)
     arret = resultat_jour(positions, prix) <= -cfg["achat_perte_max_jour"]
     if arret and etat.get("arret_jour") != jour():
         etat["arret_jour"] = jour()
