@@ -68,7 +68,7 @@ pre.bilan{white-space:pre-wrap;font:13px/1.5 system-ui;margin:0}
 /* feuille d'aide */
 #voile{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s}#voile.on{opacity:1;pointer-events:auto}
 #feuille{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:82vh;overflow-y:auto;background:var(--card);border-top-left-radius:22px;border-top-right-radius:22px;border-top:1px solid var(--line);padding:10px 18px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .22s ease,visibility .22s;visibility:hidden;max-width:760px;margin:0 auto}
-#feuille.on{transform:none;visibility:visible}#feuille .poignee{width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}#feuille h3{margin:0 0 8px;font-size:19px}#feuille .corps{font-size:15px;line-height:1.55}#feuille .corps p{margin:.5em 0}
+#feuille.on{transform:none;visibility:visible}#feuille .poignee{width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}#feuille h3{margin:0 0 8px;font-size:19px}#feuille .corps h3{margin:14px 0 4px;font-size:16px}#feuille .corps{font-size:15px;line-height:1.55}#feuille .corps p{margin:.5em 0}
 /* graphique */
 .gtip{position:absolute;top:2px;width:200px;background:#1f2531;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12.5px;line-height:1.5;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.5)}
 .gc{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;flex:none}
@@ -97,9 +97,14 @@ pre.bilan{white-space:pre-wrap;font:13px/1.5 system-ui;margin:0}
 #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}#login .card{width:100%;max-width:380px}#login h1{margin:0 0 6px;font-size:26px}
 @media (min-width:700px){.tuiles{grid-template-columns:repeat(4,1fr)}.menu{grid-template-columns:repeat(3,1fr)}}
 html,body{overscroll-behavior-y:contain}
-#tirer{white-space:nowrap;position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,-80px);z-index:40;background:#1b2230;border:1px solid #2d3748;color:#cdd9e5;border-radius:20px;padding:7px 14px;font-size:14px;font-weight:600;transition:transform .15s ease;pointer-events:none;box-shadow:0 4px 14px #0008}
-#tirer.vis{transition:none}
+#tirer{white-space:nowrap;position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,-80px);z-index:40;background:#1b2230;border:1px solid #2d3748;color:#cdd9e5;border-radius:20px;padding:7px 14px;font-size:14px;font-weight:600;transition:transform .15s ease,opacity .15s;pointer-events:none;opacity:0;box-shadow:0 4px 14px #0008}
+#tirer.vis{transition:none;opacity:1}
 #maj{cursor:pointer}
+.pill.att{border-color:#e0a63b;color:#f2c766;background:#2a2213;animation:luire 2.4s ease-in-out infinite}
+.pill.att i{display:inline-block;font-style:normal;animation:secouer 2.4s ease-in-out infinite;transform-origin:50% 80%}
+@keyframes luire{0%,100%{box-shadow:0 0 0 0 #e0a63b00}50%{box-shadow:0 0 0 5px #e0a63b40}}
+@keyframes secouer{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-14deg)}82%{transform:rotate(12deg)}88%{transform:rotate(-8deg)}94%{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.pill.att,.pill.att i{animation:none}}
 </style></head><body>
 
 <div id="login" class="cache"><div class="card"><h1>💎 Pépites</h1>
@@ -192,6 +197,10 @@ const AIDE={
   <div class="etape"><b class="n">4</b><div><b>🧪 Pour l'instant c'est un test :</b> ${r.achat_reel?'<b class="pos">le robot utilise du vrai argent.</b>':'aucun vrai argent n\'est utilisé. On vérifie que la méthode gagne avant.'}</div></div><p><a href="#lexique">📚 Les mots à connaître →</a></p>`}],
  hero:['💰 Le résultat du robot',()=>`<p>C'est ce que le robot a gagné ou perdu <b>depuis le début</b>, achats terminés + tokens encore en cours.</p><p>${D.reglages.achat_reel?'Il utilise du <b>vrai argent</b>.':'Pour l\'instant c\'est une <b>simulation</b> : il fait exactement comme en vrai, avec les vrais prix, mais sans dépenser d\'argent.'}</p><p>Mise : ${SOLf(D.reglages.achat_mise_sol)} par token (≈ ${EUR(D.reglages.achat_mise_sol)}).</p>`],
  graphe:['📈 Le graphique',()=>`<p>On compare plusieurs façons de faire, <b>comme si on avait mis 10 € à chaque achat</b>.</p><p>La ligne monte quand un token est revendu en gain, elle descend quand il est revendu en perte. Chaque point = une revente.</p><p><b>🎯 Stratégie ×1,6</b> : celle que le bot suit. <b>🧪 Stratégie ×2</b> : mêmes achats, revente à ×2. <b>🧪 Stratégie sans radar</b> : sans les tokens trouvés par le radar. <b>🤖 Bot</b> : ce que fait vraiment le bot avec son wallet.</p><p>Touche le graphique pour voir les chiffres à une heure précise.</p>`],
+ installer:['📲 Mettre l\'appli sur ton écran',()=>{const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),et=(n,t)=>`<div class="li"><div class="em">${n}</div><div class="c">${t}</div></div>`;
+  const I=`<h3>🍏 Sur iPhone (avec Safari)</h3>${et('1️⃣','Ouvre cette page dans <b>Safari</b>.')}${et('2️⃣','Appuie sur le bouton <b>Partager</b> : le carré avec une flèche vers le haut ⬆️, en bas de l\'écran (ou en haut sur iPad).')}${et('3️⃣','Descends et choisis <b>« Sur l\'écran d\'accueil »</b> ➕.')}${et('4️⃣','Appuie sur <b>Ajouter</b> en haut à droite.')}`;
+  const A=`<h3>🤖 Sur Android (avec Chrome)</h3>${et('1️⃣','Ouvre cette page dans <b>Chrome</b>.')}${et('2️⃣','Appuie sur les <b>3 petits points ⋮</b> en haut à droite.')}${et('3️⃣','Choisis <b>« Ajouter à l\'écran d\'accueil »</b> ou <b>« Installer l\'application »</b>.')}${et('4️⃣','Confirme avec <b>Ajouter</b>.')}`;
+  return `<p>Tu auras une icône sur ton téléphone, comme une vraie appli : un seul appui pour ouvrir le tableau de bord, en plein écran.</p>${ios?I+A:A+I}<p class="mut">La première fois que tu l\'ouvres depuis l\'icône, il faudra peut-être te reconnecter.</p>`}],
  depart:['🏁 Le nouveau départ',()=>`<p>Quand on change une règle importante, on <b>remet les compteurs à zéro</b> : sinon les vieux résultats (avec l'ancienne règle) cachent ce que fait la nouvelle.</p><p>Dernier départ : <b>${dateDep()}</b>.</p><p>Rien n'est effacé : les anciens résultats restent dans « 📦 Avant le … » en bas de la page Wallets. Le patron peut lancer un nouveau départ dans Réglages.</p>`],
  robot:['🤖 Le robot d\'achat',()=>`<p>C'est lui qui <b>achète et revend tout seul</b>, avec son propre wallet.</p><p>Il copie le wallet 🎯 TOP : il achète les mêmes tokens, au même moment.</p><p>🧪 <b>Simulation</b> = il fait comme en vrai mais sans argent. 🟢 <b>Vrai argent</b> = il utilise les SOL de son wallet. Seul le patron peut passer en vrai, avec le bouton vert.</p>`],
  regles_robot:['📏 Ce qu\'il fait',()=>{const r=D.reglages;return `<p>🛒 <b>Il achète</b> ${r.achat_top?`les mêmes tokens que le 🎯 TOP : seulement ceux notés ⭐ ${r.sel_note_min}/100 ou plus, sécurité vérifiée.${r.antirug_actif?` 🛡 Jamais un token arrivé depuis moins de ${r.antirug_age_min} min, avec moins de ${usd(r.antirug_liq)} en caisse, ou avec ${r.antirug_seuil} % d'initiés ou plus.`:''}`:'les alertes '+[r.achat_tot&&'🟡 tôt',r.achat_lance&&'🟢 lancé',r.achat_reveil&&'🔵 réveil'].filter(Boolean).join(', ')+'.'}</p>
@@ -243,6 +252,7 @@ $('#cBtn').onclick=async()=>{if($('#cMdp').value!==$('#cMdp2').value)return msg(
  try{await api('/api/creation',{code:$('#cCode').value,nom:$('#cNom').value,mdp:$('#cMdp').value});['#cCode','#cMdp','#cMdp2'].forEach(i=>$(i).value='');await entrer()}catch(e){msg('#msgC',false,e.erreur||'Erreur')}};
 
 /* ---------- chargement ---------- */
+const installee=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const DEP=()=>(D&&D.reglages&&D.reglages.depart_t)||T16;
 const dateDep=()=>{const o=k=>new Intl.DateTimeFormat('fr-FR',Object.assign({timeZone:'Europe/Paris'},k)).format(new Date(DEP()*1000));return o({day:'2-digit',month:'2-digit'})+' à '+Number(o({hour:'numeric',hour12:false}).replace(/\D/g,''))+'h'+o({minute:'2-digit'}).padStart(2,'0')};
 /* Nouveau départ : on ne compte que ce qui a été acheté depuis DEP (les positions encore ouvertes restent). Les anciens chiffres vont dans _avant. */
@@ -288,7 +298,7 @@ function rAccueil(){const p=D.passages[0],r=D.reglages,R=D.robots||{},A=D.achat|
  else if(Date.now()/1000-p.t>1800)etat=['ko','⚠️','Le robot ne répond plus',`Dernier passage ${ilya(p.t)}.`];
  else etat=['ok','✅','Tout marche',`Dernier passage ${ilya(p.t)} · ${p.examines} tokens regardés`];
  $('#aEtat').innerHTML=`<div class="etat ${etat[0]}"><div class="ic">${etat[1]}</div><div style="flex:1"><b>${etat[2]}</b><span>${etat[3]}</span></div>${q('accueil')}</div>
-  <div class="pills"><span class="pill">${r.achat_reel?'🟢 Vrai argent':'🧪 Simulation'}</span><span class="pill">📡 Radar ${R.radar_vivants||0} tokens</span><span class="pill">${R.pp_connecte?'⚡ PumpPortal ✓':'⚡ PumpPortal <span class="neg">✗</span>'}</span><a class="pill" href="#" data-aide="debutant">👋 C'est quoi ?</a><a class="pill" href="#" data-aide="depart">🏁 Compté depuis le ${dateDep()}</a></div>`;
+  <div class="pills"><span class="pill">${r.achat_reel?'🟢 Vrai argent':'🧪 Simulation'}</span><span class="pill">📡 Radar ${R.radar_vivants||0} tokens</span><span class="pill">${R.pp_connecte?'⚡ PumpPortal ✓':'⚡ PumpPortal <span class="neg">✗</span>'}</span><a class="pill" href="#" data-aide="debutant">👋 C'est quoi ?</a>${installee()?'':'<a class="pill att" href="#" data-aide="installer"><i>📲</i> Installer l\'appli sur ton téléphone</a>'}<a class="pill" href="#" data-aide="depart">🏁 Compté depuis le ${dateDep()}</a></div>`;
  const tot=(W.ferme||0)+(W.ouvert||0);
  $('#aHero').innerHTML=`<div class="card" style="cursor:pointer" onclick="location.hash='robot'"><h2>🤖 ${r.achat_reel?'Bot · vrai wallet':'Bot · wallet simulation'} ${q('hero')}</h2>
   <div class="big ${cls(tot)}">${eurTaux()?EUR(tot,1):SOLf(tot,1)}</div><div class="sous">${SOLf(tot,1)} · ${r.achat_reel?'vrai argent':'simulation'} · ${W.n||0} achats</div>
