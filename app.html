@@ -409,7 +409,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ve
  try{await api('/api/robot_vendre',{addr:a});venteDem[a]=1;rRobot();$('#rbMsg').innerHTML='<div class="msg ok">💰 Vente demandée : le robot vend dans les 20 secondes. Tu recevras le message sur Telegram.</div>';setTimeout(()=>charger(),30000)}catch(err){alert(err.erreur||'Erreur')}});
 
 /* ---------- WALLETS ---------- */
-const NOMS=[['🎯 TOP','🎯 Stratégie ×1,6'],['🧪 TOP ancienne','🧪 Stratégie ×2'],['🧪 TOP sans radar','🧪 Stratégie sans radar'],['💼 PRINCIPAL','🤖 Bot · wallet simulation']];
+const NOMS=[['🎯 TOP','🎯 Stratégie ×1,6'],['🧪 TOP ancienne','🧪 Stratégie ×2'],['🧪 TOP sans radar','🧪 Stratégie sans radar'],['🧪 TOP moitié','🧪 Stratégie moitié tôt'],['💼 PRINCIPAL','🤖 Bot · wallet simulation']];
 const NOM=n=>{n=String(n||'');const m=NOMS.find(([d])=>n.startsWith(d));return m?m[1]:n};
 const SUIVI=n=>String(n||'').startsWith('🎯 TOP')?'<b class="pos">🤖 suivie par le bot</b><br>':'';
 const pctW=w=>`<b class="${cls(w.pct)}">${w.pct>0?'+':w.pct<0?'−':''}${num(w.pct,1)} %</b>`;
@@ -420,6 +420,7 @@ function stratInfo(n){const r=D.reglages,x=r.top_x?num(r.top_x,1).replace(/,0$/,
  const ach=`les tokens notés ⭐ ${r.sel_note_min}/100 ou plus${r.antirug_actif?', avec l\'anti-rug 🛡':''}`,rev=r.top_x?`tout à ×${x}`:`moitié à ×2, le reste s'il recule de ${r.top_recul} %`;
  if(n.startsWith('🎯 TOP'))return {ach:maj1(ach),rev:maj1(rev),regl:1};
  if(n.startsWith('🧪 TOP ancienne'))return {ach:'Les mêmes que la Stratégie ×'+(x||'1,6'),rev:`Moitié à ×2, puis le reste s'il recule de ${r.top_recul} %`,copie:1};
+ if(n.startsWith('🧪 TOP moitié'))return {ach:'Les mêmes que la Stratégie ×'+(x||'1,6'),rev:`La moitié dès ×${num(r.moitie_x||1.3,1).replace(/,0$/,'')}, le reste ${r.top_x?'à ×'+x:'comme la ×1,6'}`,regl:2};
  if(n.startsWith('🧪 TOP sans radar'))return {ach:'Comme la Stratégie ×'+(x||'1,6')+', sans les tokens du 📡 radar',rev:maj1(rev),copie:1};
  return null}
 function mini(w){const f=(w.lignes||[]).filter(l=>!l.ouvert).sort((a,b)=>(a.tf||a.t)-(b.tf||b.t));if(f.length<2)return '';let c=0;const v=[0,...f.map(l=>c+=l.resultat||0)];
@@ -431,6 +432,7 @@ function carteS(w,i){const g=w.solde-w.capital,inf=stratInfo(w.nom)||{};
   <div style="text-align:right;white-space:nowrap"><div class="${cls(g)}" style="font-size:23px;font-weight:800">${eurTaux()?EUR(g,1):SOLf(g,1)}</div><div>${pctW(w)}</div></div></div>
   ${inf.ach?`<div class="sous" style="margin-top:8px">🛒 ${E(inf.ach)}<br>💰 Revend ${E(inf.rev.charAt(0).toLowerCase()+inf.rev.slice(1))}</div>`:''}
   ${mini(w)}<div class="chips" style="margin-top:8px"><span class="chip">🛒 ${w.n}</span><span class="chip">✅ ${w.gagnants||0}</span><span class="chip">❌ ${w.perdants||0}</span>${w.ouverts?`<span class="chip">⏳ ${w.ouverts}</span>`:''}<span class="chip" style="margin-left:auto;color:var(--acc)">${inf.regl?'⚙️ Régler ›':'Voir ›'}</span></div></div>`}
+const RS2=[['moitie_x','Revendre la moitié dès que le prix est multiplié par','1,3 = +30 %. Elle met la moitié des gains à l\'abri tôt ; l\'autre moitié attend la revente normale.','×',0.05]];
 const RS=[['sel_actif','Stratégie allumée','Non = elle n\'achète plus rien, et le robot non plus, puisqu\'il la copie (ils revendent quand même ce qu\'ils ont).'],
  ['sel_note_min','Note minimum pour acheter','Plus c\'est haut, moins elle achète, mais des tokens plus sûrs.','/100',5],
  ['top_x','Revendre tout quand le prix est multiplié par','1,6 = +60 %. Le robot revend au même moment.','×',0.1],
@@ -442,7 +444,7 @@ let stratNom='';
 function ouvrirStrat(n){stratNom=n;const w=(D.classement||[]).find(x=>x.nom===n);if(!w)return;const inf=stratInfo(n)||{},r=D.reglages,pat=patron(),g=w.solde-w.capital;
  let h=`<div class="sous" style="margin-top:-4px">${SUIVI(n)?SUIVI(n).replace('<br>',' · '):''}Résultat : <b class="${cls(g)}">${eurTaux()?EUR(g,1):SOLf(g,1)}</b> (${pctW(w)}) depuis le ${dateDep()}</div>`;
  if(inf.ach)h+=`<div class="card" style="margin:10px 0;padding:10px 12px"><div>🛒 <b>Achète :</b> ${E(inf.ach)}</div><div style="margin-top:4px">💰 <b>Revend :</b> ${E(inf.rev)}</div></div>`;
- if(inf.regl){h+=`<div style="font-weight:700;margin:12px 0 4px">⚙️ Ses réglages</div>`+RS.map(([k,t,ex,u,pas])=>{const v=r[k],b=typeof v==='boolean';
+ if(inf.regl){const LR=inf.regl===2?RS2:RS;h+=(inf.regl===2?`<div class="mut" style="margin-top:8px">🧪 C'est un <b>test</b> : le robot ne la suit pas. Elle achète en même temps que la Stratégie ×1,6.</div>`:'')+`<div style="font-weight:700;margin:12px 0 4px">⚙️ Ses réglages</div>`+LR.map(([k,t,ex,u,pas])=>{const v=r[k],b=typeof v==='boolean';
    return `<div class="rs" data-k="${k}" style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="barre" style="justify-content:space-between;gap:10px;flex-wrap:nowrap"><div style="flex:1"><b style="font-size:15px">${E(t)}</b><div class="mut" style="font-size:13px">${E(ex)}</div></div>
    ${b?`<button type="button" class="btn ${v?'':'sec'} pt" data-tog="${v?1:0}" ${pat?'':'disabled'} style="min-width:64px">${v?'Oui':'Non'}</button>`:`<div class="barre" style="gap:6px;flex-wrap:nowrap">${pat?`<button class="btn sec pt" data-pas="-${pas}" type="button">−</button>`:''}<b class="val" style="min-width:56px;text-align:center;font-size:17px" data-v="${v}">${fmtS(v,u,pas)}</b>${pat?`<button class="btn sec pt" data-pas="${pas}" type="button">+</button>`:''}</div>`}</div></div>`}).join('')
    +(pat?`<div id="msgS"></div><button class="btn plein" id="saveS" type="button" style="margin-top:12px;width:100%">Enregistrer</button><div class="mut" style="font-size:13px;margin-top:6px">Le robot suit ces réglages dès son prochain passage (moins d'une minute). Tous les autres réglages : ☰ Plus › Réglages.</div>`:'<div class="mut">👀 Lecture seule : seul le patron peut changer les réglages.</div>');}
@@ -451,7 +453,7 @@ function ouvrirStrat(n){stratNom=n;const w=(D.classement||[]).find(x=>x.nom===n)
  $('#fT').innerHTML=E(NOM(n));$('#fC').innerHTML=h;$('#fOk').textContent='Fermer';$('#voile').classList.add('on');$('#feuille').classList.add('on')}
 document.addEventListener('click',async e=>{const c=e.target.closest('[data-strat]');if(c&&!e.target.closest('[data-aide]')){ouvrirStrat(c.dataset.strat);return}
  const t=e.target.closest('#fC [data-tog]');if(t){const v=t.dataset.tog!=='1';t.dataset.tog=v?1:0;t.textContent=v?'Oui':'Non';t.classList.toggle('sec',!v);t.style.outline='2px solid var(--warn)';return}
- const b=e.target.closest('#fC [data-pas]');if(b){const rs=b.closest('.rs'),k=rs.dataset.k,s=D.schema[k]||{},el=rs.querySelector('.val'),def=RS.find(x=>x[0]===k);
+ const b=e.target.closest('#fC [data-pas]');if(b){const rs=b.closest('.rs'),k=rs.dataset.k,s=D.schema[k]||{},el=rs.querySelector('.val'),def=RS.concat(RS2).find(x=>x[0]===k);
   let v=Math.round((Number(el.dataset.v)+Number(b.dataset.pas))*100)/100;if(s.min!=null&&v<s.min)v=s.min;if(s.max!=null&&v>s.max)v=s.max;
   el.dataset.v=v;el.textContent=fmtS(v,def[3],def[4]);el.style.color='var(--warn)';return}
  if(e.target.closest('#voirS')){$('#voile').classList.remove('on');$('#feuille').classList.remove('on');location.hash='wallet/'+encodeURIComponent(stratNom);return}
@@ -585,7 +587,8 @@ const SECR=[
    ['sel_capital_eur','Argent de départ (fictif)','','€']]},
   {t:'Quand il revend',k:[
    ['top_x','Revendre TOUT quand le prix est multiplié par','1,6 = +60 %. Mettre 0 pour revenir à l\'ancienne règle (moitié à ×2, puis le reste quand ça redescend).','×'],
-   ['top_recul','Ancienne règle : revendre le reste si le prix recule de','Sert seulement si le réglage juste au-dessus est à 0.','%']]},
+   ['top_recul','Ancienne règle : revendre le reste si le prix recule de','Sert seulement si le réglage juste au-dessus est à 0.','%'],
+   ['moitie_x','🧪 Test « moitié tôt » : revendre la moitié à','Seulement pour la stratégie de test « moitié tôt ». Le robot ne la suit pas.','×']]},
   {t:'🪜 Tokens « escalier »',d:'Des tokens qui montent lentement et régulièrement, poussés par un robot.',k:[
    ['esc_actif','Repérer les tokens « escalier »','⚠️ Cet interrupteur sert à 2 choses : le 🎯 TOP peut les acheter (même si l\'anti-rug liquidité les bloquerait), et le guetteur les note en observation.'],
    ['esc_x','Escalier : revendre tout à','','×'],

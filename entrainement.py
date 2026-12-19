@@ -147,6 +147,9 @@ def avancer(j, px, liq, now, c, cles=None):
             vendre(1, "chute")
         elif R.get("tout") and x >= R["tout"]:
             vendre(1, f"objectif ×{R['tout']:g}")
+        elif R.get("moitie") and x >= R["moitie"] and "m1" not in st["paliers"]:
+            st["paliers"].append("m1")   # 🧪 test « moitié tôt » : la moitié tout de suite, le reste suit la règle normale
+            vendre(0.5, f"moitié ×{R['moitie']:g}")
         elif R.get("temps") and now - j["t0"] >= R["temps"] and st["max"] < R["temps_x"] and not st["paliers"]:
             vendre(1, "temps")
         elif R.get("x1") and st["max"] >= R["x1"] and x <= 1.0:
@@ -231,6 +234,8 @@ RAISONS = {"chute": "stop", "retombe": "ça retombe", "rug": "rug", "fin": "fin 
 def raison(pq):
     if pq == "x1":
         return RAISONS["x1"]
+    if pq.startswith("moitié"):
+        return pq.replace(".", ",")
     if pq.startswith("x") and pq[1:2].isdigit():
         return "objectif ×" + pq[1:]
     return RAISONS.get(pq.split(" ")[0], pq)

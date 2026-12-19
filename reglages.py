@@ -81,6 +81,7 @@ SCHEMA = {
     "esc_tx_usd_max":     (3, 0, 1e6, "🪜 Escalier : transactions minuscules, en moyenne moins de ce montant ($)", "🎯 Sélection 50 €"),
     "esc_age_min":        (45, 0, 1e5, "🪜 Escalier : token âgé d'au moins (minutes) — les jeunes avec le même profil se sont effondrés", "🎯 Sélection 50 €"),
     "top_x":              (1.6, 0, 100, "🎯 TOP et robot : revendre TOUT dès ce multiple (×) — 0 = ancienne règle (moitié à ×2, puis le reste au recul)", "🎯 Sélection 50 €"),
+    "moitie_x":           (1.3, 1.05, 10, "🧪 Test « moitié tôt » : revendre la moitié dès ce multiple (×), le reste comme le TOP", "🎯 Sélection 50 €"),
     "top_recul":          (20, 5, 90, "🎯 TOP : après ×2, revendre le reste dès que le prix recule de ce % depuis son plus haut (avant : 50 %)", "🎯 Sélection 50 €"),
     "antirug_age_min":    (3, 0, 1440, "🛡 Anti-rug : token dangereux s'il est arrivé sur PumpSwap depuis moins de (minutes) — 11 rugs sur 18 achats le 18/12", "🎯 Sélection 50 €"),
     "antirug_actif":      (True, None, None, "🛡 Anti-rug ACTIF : le TOP (et donc le robot) n'achète pas un token signalé par l'anti-rug (insiders ou liquidité ci-dessous) — décoché = il achète quand même et prévient seulement", "🎯 Sélection 50 €"),

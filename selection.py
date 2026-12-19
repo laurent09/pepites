@@ -272,6 +272,10 @@ def passage(tous, journal, now, c, marches):
         jx = copy.deepcopy(j)
         jx["regle"] = {} if c.get("top_x") else {"tout": X16}   # 🧪 copie avec l'autre regle : ancienne (si le TOP est a x1,6) ou x1,6
         d.setdefault("x16", []).append(dict(p, j=jx, sec=None))
+        if c.get("moitie_x"):   # 🧪 test « moitié tôt » (19/12) : mêmes achats, la moitié revendue à ×1,3, le reste comme le TOP
+            jm = copy.deepcopy(j)
+            jm["regle"] = dict(jm.get("regle") or {}, moitie=c["moitie_x"])
+            d.setdefault("m13", []).append(dict(p, j=jm, sec=None))
         deja.add(t["addr"])
         demande_robot(t, now, obj, esc)   # le robot d'achat suit ce wallet si « achat_top » est coché
         b = bilan(d, c)
@@ -310,7 +314,7 @@ def passage(tous, journal, now, c, marches):
             if ouverte(p) and not st.get("ventes") and not p.get("escalier"):
                 p["j"]["regle"] = {}
         d["_topx1912"] = True
-    for p in pos + (d.get("fantomes") or []) + (d.get("srad") or []) + (d.get("x16") or []):   # 🎯 apres x2, le reste part s'il recule de top_recul % depuis son plus haut
+    for p in pos + (d.get("fantomes") or []) + (d.get("srad") or []) + (d.get("x16") or []) + (d.get("m13") or []):   # 🎯 apres x2, le reste part s'il recule de top_recul % depuis son plus haut
         if ouverte(p):
             p["j"].setdefault("regle", {})["recul"] = c["top_recul"] / 100
     # 2) suivi des positions ouvertes : ventes
@@ -354,7 +358,7 @@ def passage(tous, journal, now, c, marches):
                 if not ouverte(p):
                     antirug_fin(p, resultat(p, c), d)
     # 4) 🧪 wallets test : x1,6 (memes achats que le TOP, tout revendu a x1,6) et TOP sans radar (meme revente que le TOP)
-    x16 = [p for p in (d.get("x16") or []) + (d.get("srad") or []) if ouverte(p)]
+    x16 = [p for p in (d.get("x16") or []) + (d.get("srad") or []) + (d.get("m13") or []) if ouverte(p)]
     if x16:
         try:
             resx = marches({p["addr"] for p in x16})
@@ -366,6 +370,7 @@ def passage(tous, journal, now, c, marches):
                 entrainement.avancer(p["j"], px or 1e-30, liq, now, c, cles=[METHODE])
     d["x16"] = [p for p in d.get("x16") or [] if ouverte(p) or now - p["t"] < 30 * 86400]
     d["srad"] = [p for p in d.get("srad") or [] if ouverte(p) or now - p["t"] < 30 * 86400]
+    d["m13"] = [p for p in d.get("m13") or [] if ouverte(p) or now - p["t"] < 30 * 86400]
     d["fantomes"] = [p for p in d.get("fantomes") or [] if ouverte(p) or now - p["t"] < 7 * 86400]
     d["positions"] = [p for p in pos if ouverte(p) or now - p["t"] < 30 * 86400]
     d["bilan"] = bilan(d, c)

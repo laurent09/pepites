@@ -355,6 +355,16 @@ def classement(journal=None, c=None):
     except Exception:
         pass
     try:
+        dsel = selection.lire()
+        if dsel.get("m13") or c.get("moitie_x"):
+            mx = f"{c.get('moitie_x') or 1.3:g}".replace(".", ",")
+            ajouter("🧪 TOP moitié tôt (test)", "argent", "les mêmes tokens que 🎯 TOP ⭐", selection.bilan(dsel, c, "m13"), lignes_selection(c, "m13"),
+                    achete="Exactement les mêmes tokens que le wallet 🎯 TOP ⭐, au même moment et au même prix (depuis le 19/12 après-midi).",
+                    revend=f"Vend la MOITIÉ dès ×{mx}, puis le reste comme le 🎯 TOP ⭐" + (f" (tout à ×{c['top_x']:g})".replace(".", ",") if c.get("top_x") else "") + ". Stop : tout vendu à −50 %.",
+                    mise=c["sel_mise"], role="Test : sécuriser la moitié tôt limite-t-il les pertes quand un token s'effondre juste après ?")
+    except Exception:
+        pass
+    try:
         cats = [n for k, n in (("achat_tot", "🟡 tôt"), ("achat_lance", "🟢 lancé"), ("achat_reveil", "🔵 réveil")) if c.get(k)]
         quoi_p = ("les mêmes tokens que 🎯 TOP ⭐" if c.get("achat_top") else "les alertes " + ", ".join(cats)) + " (simulation du robot d'achat)"
         ach_p = (f"Les mêmes tokens que le wallet 🎯 TOP ⭐ (notés ⭐ {c['sel_note_min']}/100 ou plus), {c['achat_max_ouverts']} au maximum en même temps."
