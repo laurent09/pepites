@@ -127,6 +127,16 @@ def selection_resume():
                        "addr": p.get("addr"), "sec": p.get("sec")})
     return {"bilan": selection.bilan(d, c), "lignes": lignes}
 
+def antirug_resume():
+    """🛡 Score de l'anti-rug (bien évité / raté, par détecteur) et tokens évités, pour la lecture de Claude."""
+    import selection
+    d, c = selection.lire(), reglages.lire()
+    return {"score": d.get("antirug") or {},
+            "evites": [{"symbol": p["symbol"], "t": p["t"], "addr": p["addr"], "note": p.get("note"), "quoi": p.get("antirug_quoi"),
+                        "ouvert": selection.ouverte(p), "rattrape": p.get("rattrape"), "resultat": round(selection.resultat(p, c), 6),
+                        "max": ((p["j"].get("strat") or {}).get(selection.METHODE) or {}).get("max")}
+                       for p in sorted(d.get("fantomes") or [], key=lambda p: -p["t"])[:80]]}
+
 def labo_etat():
     """Le labo : ses stratégies (réglages), la liste des réglages possibles et le point de départ (réglages de la ×1,6)."""
     try:
@@ -337,6 +347,7 @@ class H(BaseHTTPRequestHandler):
                                       "entrainement": entrainement.resultats(journal),
                                       "variantes": entrainement.variantes(journal),
                                       "soldes": entrainement.soldes(journal), "wtest": wallet_test(), "soldes_radar": soldes_radar(), "selection": selection_resume(), "classement": classement(journal),
+                                      "antirug": antirug_resume(),
                                       "radar": {k: v for k, v in lire("radar.json", {}).items() if k in ("dernier", "vivants")},
                                       "pumpportal": (lambda p: {"connecte": p.get("connecte"), "erreur": p.get("erreur"), "t": p.get("t"),
                                                                 "migrations_3h": len(p.get("migrations") or {}), "nouveaux_1h": len(p.get("nouveaux") or [])})(lire("pumpportal.json", {})),

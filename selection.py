@@ -222,7 +222,10 @@ def passage(tous, journal, now, c, marches):
     pos = d.setdefault("positions", [])
     if not d.get("capital_sol") and sol_eur():   # 50 € convertis en SOL une fois pour toutes (au cours du jour)
         d["capital_sol"] = round(c["sel_capital_eur"] / sol_eur(), 4)
-    deja = {p["addr"] for p in pos + (d.get("fantomes") or []) if now - p["t"] < 3 * 86400}
+    # ⏱ refusé seulement parce que « trop jeune » : on le revérifie pendant 15 min (il peut devenir achetable)
+    jeunes = {p["addr"] for p in d.get("fantomes") or [] if p.get("antirug_quoi") == ["jeune"]
+              and now - p["t"] < 900 and not p.get("rattrape")}
+    deja = {p["addr"] for p in pos + (d.get("fantomes") or []) if now - p["t"] < 3 * 86400} - jeunes
     # on n'achete qu'un token tout frais : vu pour la premiere fois il y a moins de 15 min (sinon on arrive trop tard)
     vus = {a: t0 for a, t0 in (d.get("vus") or {}).items() if now - t0 < 86400}
     for t in tous or []:
@@ -246,6 +249,8 @@ def passage(tous, journal, now, c, marches):
         sec_inf = (t.get("securite") or {}).get("infos") or (d.get("sec") or {}).get(t["addr"], {}).get("infos")
         esc = escalier(t, c)
         raisons, quoi = ([], []) if esc else antirug_raisons(sec_inf, t.get("liq") or 0, c, (t.get("age_h") or 0) * 60)
+        if raisons and c.get("antirug_actif") and t["addr"] in jeunes:
+            continue   # toujours refusé : déjà signalé, on réessaie au passage suivant (sans nouveau message)
         if raisons and c.get("antirug_actif"):
             # 🛡 on n'achete pas ; on le suit pour du faux, pour savoir si on a bien fait
             jf = {"publie": True, "symbol": t["symbol"], "tag": t.get("tag") or t.get("tag_test"), "addr": t["addr"],
@@ -258,6 +263,12 @@ def passage(tous, journal, now, c, marches):
             envoyer(f"🛡 <b>ANTI-RUG</b> · ⛔ <b>{html.escape(t['symbol'])}</b> pas acheté   ⭐ {t['note']}/100\n" + "\n".join(raisons)
                     + f"\n👀 Je le suis quand même pour du faux, pour vérifier qu'on a eu raison.\n<code>{html.escape(t['addr'])}</code>")
             continue
+        if t["addr"] in jeunes:   # il a passé l'âge minimum et tout est OK : on l'achète
+            for f in d.get("fantomes") or []:
+                if f["addr"] == t["addr"]:
+                    f["rattrape"] = now
+            envoyer(f"⏱ <b>{html.escape(t['symbol'])}</b> refusé « trop jeune » tout à l'heure : il a maintenant passé "
+                    f"{c['antirug_age_min']:g} min et tout est OK, on l'achète.")
         j = {"publie": True, "symbol": t["symbol"], "tag": t.get("tag") or t.get("tag_test"), "addr": t["addr"],
              "t0": now, "p0": t["price"], "liq0": t.get("liq") or 0}
         obj = c["esc_x"] if esc else (c.get("top_x") or None)
