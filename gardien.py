@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""🛡 Gardien IA : quand une stratégie ou le bot (simulation) vend à perte, Claude cherche pourquoi
-et propose AU PLUS un changement de réglage, sur Telegram.
+"""🛡 Gardien IA : quand une stratégie ou le bot (simulation) vend à perte, Claude enquête sur le token
+(courbe de prix minute par minute, détenteurs avant / après, comparaison avec TOUS les achats passés
+et avec les dernières pertes) et propose AU PLUS un changement de réglage, sur Telegram.
 Il ne change JAMAIS rien lui-même : c'est Laurent qui décide.
 Tourne à part (service pepites-gardien, toutes les minutes) avec le SDK officiel anthropic.
 La clé ANTHROPIC_API_KEY est dans /etc/pepites.env (posée par Laurent, jamais lue par Claude Code)."""
@@ -9,7 +10,7 @@ import reglages
 
 FICHIER = os.path.join(reglages.DIR, "gardien.json")
 MODELE = "claude-opus-5-5"
-UA = "pepites-scanner/1.0 (script perso)"
+UA = {"User-Agent": "pepites-scanner/1.0 (script perso)", "Accept": "application/json"}
 NOMS = {"🎯 TOP ⭐": "🎯 Stratégie ×1,6", "🧪 TOP ancienne": "🧪 Stratégie ×2", "🧪 TOP sans radar": "🧪 Stratégie sans radar",
         "🧪 TOP moitié": "🧪 Stratégie moitié tôt", "💼 PRINCIPAL": "🤖 Bot"}
 # Les réglages que le gardien a le droit de proposer (jamais d'appliquer)
@@ -19,35 +20,48 @@ PROPOSABLES = ("sel_note_min", "sel_max", "top_x", "moitie_x", "antirug_actif", 
 SYSTEME = """Tu es le « gardien » d'un bot qui achète et revend des memecoins Solana tout juste lancés (simulation, mises d'environ 0,1 SOL).
 Son propriétaire, Laurent, n'est pas développeur et lit tes messages sur son téléphone, dans Telegram.
 
-Quand une vente se termine en perte, tu reçois : la perte, les infos du token au moment de l'achat, son état actuel sur DexScreener,
-l'historique récent des achats de la même stratégie (gagnants ET perdants) et les réglages qu'on peut changer.
+Quand une vente se termine en perte, tu mènes une vraie enquête. Tu reçois :
+- la perte (quels wallets, à quel prix, combien de temps gardé) ;
+- ce que la stratégie savait du token au moment de l'achat (source, note, catégorie, liquidité, sécurité Rugcheck) ;
+- la courbe de prix minute par minute, de 30 min avant l'achat à 30 min après la vente (prix en multiple du prix d'achat, volume en $) ;
+- la sécurité Rugcheck MAINTENANT (à comparer avec celle de l'achat : les initiés ou un gros portefeuille ont-ils vendu ?) ;
+- la fiche de TOUS les achats récents de la stratégie (gagnants et perdants, avec les mêmes infos) ;
+- tes conclusions sur les dernières pertes déjà analysées ;
+- les réglages qu'on peut changer, avec leur valeur actuelle.
 
-Ton travail :
-1. Dire simplement ce qui s'est passé avec ce token.
-2. Dire la cause la plus probable, d'après les données (pas d'invention : si une info manque, dis-le).
-3. Proposer AU PLUS UN changement de réglage de la liste, ou aucun.
+Ta méthode :
+1. Raconte la chute en lisant la courbe : montée puis effondrement brutal en 1-2 minutes (grosse vente d'un initié / du créateur),
+   lente glissade (plus d'acheteurs), ou achat déjà tard après le sommet ? Donne l'heure et l'ampleur.
+2. Compare le token perdant aux autres achats : qu'avait-il de différent des gagnants au moment de l'achat
+   (âge du token, liquidité, initiés, top 10, nombre de détenteurs, source, note, catégorie) ?
+3. Regarde si les dernières pertes ont un point commun entre elles.
+4. Teste une règle sur la fiche des achats : compte EXACTEMENT combien de pertes elle aurait évitées et combien de gains elle aurait ratés,
+   et le résultat en SOL. Ne propose un changement que si le bilan est clairement positif (plus de SOL sauvés que de SOL ratés)
+   et s'appuie sur au moins 2 pertes. Sinon, propose de ne rien changer (c'est une réponse normale : les memecoins s'effondrent
+   parfois sans signal) ou de garder un œil sur un critère précis.
+5. Si le meilleur remède n'est pas un des réglages existants (ex. un critère qui n'existe pas encore), dis-le dans « idee_test » :
+   ce serait une nouvelle stratégie de test à faire tourner à côté, jamais un changement direct.
 
-Règles importantes :
-- Une seule perte n'est pas une tendance. Avant de proposer un réglage, regarde dans l'historique combien de GAGNANTS ce changement
-  aurait aussi bloqués. S'il en aurait bloqué autant ou plus que de perdants, ne le propose pas.
-- Les memecoins s'effondrent parfois sans aucun signal visible. Dans ce cas, dis-le franchement et propose de ne rien changer :
-  c'est une réponse normale et utile.
-- Écris en français simple, phrases courtes, sans anglais ni jargon technique. Chaque champ : 1 ou 2 phrases maximum.
-- Dans « proposition », explique le changement en mots simples (ex. « Monter la note minimum de 70 à 80 : sur les 20 derniers achats,
-  ça aurait évité 3 pertes et raté 1 gain »). Si tu ne proposes rien, laisse « reglage » et « valeur » vides."""
+Écris en français simple, phrases courtes, sans anglais ni jargon (dis « initiés », « liquidité », « détenteurs »).
+Chaque champ : 1 à 3 phrases maximum. Les chiffres comptent plus que les adjectifs."""
 
 SCHEMA = {
     "type": "object",
     "properties": {
-        "resume": {"type": "string", "description": "Ce qui s'est passé avec ce token, en 1-2 phrases simples"},
-        "cause": {"type": "string", "description": "La cause la plus probable, en 1-2 phrases"},
+        "resume": {"type": "string", "description": "Le récit de la chute d'après la courbe : quand, combien, comment"},
+        "cause": {"type": "string", "description": "La cause la plus probable, preuves à l'appui (courbe, détenteurs avant/après)"},
+        "difference": {"type": "string", "description": "Ce que ce token avait de différent des gagnants au moment de l'achat, ou « rien de visible »"},
+        "points_communs": {"type": "string", "description": "Ce qu'il a en commun avec les dernières pertes, ou « aucun point commun clair »"},
+        "test_regle": {"type": "string", "description": "La règle testée sur la fiche des achats : X pertes évitées, Y gains ratés, bilan en SOL"},
         "evitable": {"type": "string", "enum": ["oui", "peut-être", "non"]},
-        "proposition": {"type": "string", "description": "Le changement proposé en mots simples, chiffres de l'historique à l'appui, ou « Ne rien changer » et pourquoi"},
+        "proposition": {"type": "string", "description": "Le changement proposé en mots simples, ou « Ne rien changer » et pourquoi"},
         "reglage": {"type": "string", "description": "Le nom exact du réglage à changer (dans la liste fournie), ou vide"},
         "valeur": {"type": "string", "description": "La nouvelle valeur proposée (nombre, ou oui/non), ou vide"},
+        "idee_test": {"type": "string", "description": "Une nouvelle stratégie de test à faire tourner à côté si aucun réglage existant ne convient, ou vide"},
         "confiance": {"type": "string", "enum": ["faible", "moyenne", "forte"]},
     },
-    "required": ["resume", "cause", "evitable", "proposition", "reglage", "valeur", "confiance"],
+    "required": ["resume", "cause", "difference", "points_communs", "test_regle", "evitable", "proposition", "reglage", "valeur",
+                 "idee_test", "confiance"],
     "additionalProperties": False,
 }
 
@@ -56,6 +70,9 @@ def nom_court(n):
 
 def suivi(n):
     return any(n.startswith(k) for k in NOMS)
+
+def hm(t):
+    return time.strftime("%d/%m %H:%M", time.localtime(t)) if t else None
 
 def lire_etat():
     try:
@@ -70,6 +87,10 @@ def ecrire_etat(e):
     with open(FICHIER + ".tmp", "w") as f:
         json.dump(e, f, ensure_ascii=False, indent=1)
     os.replace(FICHIER + ".tmp", FICHIER)
+
+def get(url, timeout=20):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+        return json.load(r)
 
 def cle(l):
     return f"{l['symbol']}|{l.get('url') or ''}"
@@ -88,68 +109,101 @@ def pertes(classe, c):
             g = out.setdefault(cle(l), {"cle": cle(l), "symbol": l["symbol"], "url": l.get("url"), "t": l["t"], "note": l.get("note"),
                                         "tf": l.get("tf") or l["t"], "wallets": []})
             g["note"] = g["note"] or l.get("note")
+            g["t"] = min(g["t"], l["t"])
             g["tf"] = max(g["tf"], l.get("tf") or 0)
-            g["wallets"].append({"wallet": nom_court(w["nom"]), "x": l["x"], "resultat_sol": l["resultat"], "mise_sol": l.get("mise"),
-                                 "vente": l.get("pourquoi"), "minutes_gardees": round(((l.get("tf") or l["t"]) - l["t"]) / 60)})
+            g["wallets"].append({"wallet": nom_court(w["nom"]), "x_vente": l["x"], "resultat_sol": l["resultat"], "mise_sol": l.get("mise"),
+                                 "vente": l.get("pourquoi"), "achat": hm(l["t"]), "vente_a": hm(l.get("tf")),
+                                 "minutes_gardees": round(((l.get("tf") or l["t"]) - l["t"]) / 60)})
     return sorted(out.values(), key=lambda g: g["tf"])
 
-def historique(classe):
-    """Les 30 derniers achats terminés de la stratégie principale (gagnants et perdants), pour éviter les fausses bonnes idées."""
-    for w in classe:
-        if w["nom"].startswith("🎯 TOP"):
-            return [{"token": l["symbol"], "note": l.get("note"), "x_vente": l.get("x"), "resultat_sol": l["resultat"], "vente": l.get("pourquoi"),
-                     "acheté": time.strftime("%d/%m %H:%M", time.localtime(l["t"]))}
-                    for l in w["lignes"] if not l["ouvert"]][:30]
-    return []
+def fiches(c):
+    """La fiche de chaque achat de la stratégie ×1,6 (du plus récent au plus ancien) : ce qu'on savait à l'achat + le résultat."""
+    import selection
+    out = []
+    for p in sorted(selection.lire().get("positions") or [], key=lambda p: -p["t"])[:60]:
+        j = p.get("j") or {}
+        st = (j.get("strat") or {}).get(selection.METHODE) or {}
+        ouv = selection.ouverte(p)
+        v = (st.get("ventes") or [[None, None, None]])[-1]
+        out.append({"token": p.get("symbol"), "addr": p.get("addr"), "url": p.get("url"), "achete": hm(p["t"]), "t": p["t"],
+                    "source": p.get("source"), "note": p.get("note"), "categorie": j.get("tag"), "liquidite_achat_usd": round(j.get("liq0") or 0),
+                    "securite_achat": p.get("sec"), "plus_haut_x": round(st.get("max") or 0, 2),
+                    "en_cours": ouv, "x_vente": None if ouv else (v[1] if len(v) > 1 else st.get("x")), "vente": None if ouv else v[0],
+                    "minutes_gardees": round((v[2] - p["t"]) / 60) if not ouv and len(v) > 2 and v[2] else None,
+                    "resultat_sol": round(selection.resultat(p, c), 4)})
+    return out
 
-def achat(perte):
-    """Ce que la stratégie savait du token au moment de l'achat (source, note, liquidité, sécurité, plus haut atteint)."""
+def paire(addr):
+    """La paire principale du token sur DexScreener (adresse exacte, plateforme, date de création, état actuel)."""
     try:
-        import selection
-        d = selection.lire()
-        for p in (d.get("positions") or []):
-            if p.get("symbol") == perte["symbol"] and (p.get("url") == perte["url"] or not perte["url"]):
-                j = p.get("j") or {}
-                st = (j.get("strat") or {}).get(selection.METHODE) or {}
-                sec = p.get("sec") or (d.get("sec") or {}).get(p.get("addr")) or {}
-                return {"source": p.get("source"), "note": p.get("note"), "categorie": j.get("tag"), "liquidite_achat_usd": j.get("liq0"),
-                        "plus_haut_atteint_x": st.get("max"), "ventes": st.get("ventes"), "securite": sec if len(json.dumps(sec)) < 3000 else str(sec)[:3000]}
-    except Exception as e:
-        return {"erreur": type(e).__name__}
-    return {}
-
-def dexscreener(url):
-    """État actuel du token (âge, liquidité, volumes, mouvements de prix, réseaux)."""
-    if not url or "/solana/" not in url:
-        return {}
-    try:
-        req = urllib.request.Request("https://api.dexscreener.com/latest/dex/pairs/solana/" + url.rsplit("/", 1)[1], headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=15) as r:
-            p = (json.load(r).get("pairs") or [{}])[0]
+        ps = get("https://api.dexscreener.com/tokens/v1/solana/" + addr)
+        p = max(ps, key=lambda p: (p.get("liquidity") or {}).get("usd") or 0)
         info = p.get("info") or {}
-        return {"plateforme": p.get("dexId"), "cree_le": time.strftime("%d/%m %H:%M", time.localtime(p["pairCreatedAt"] / 1000)) if p.get("pairCreatedAt") else None,
+        return {"pairAddress": p.get("pairAddress"), "plateforme": p.get("dexId"), "cree": (p.get("pairCreatedAt") or 0) / 1000,
                 "liquidite_usd": (p.get("liquidity") or {}).get("usd"), "market_cap": p.get("marketCap"), "volume": p.get("volume"),
                 "transactions": p.get("txns"), "variation_prix_pct": p.get("priceChange"),
                 "site_web": len(info.get("websites") or []), "reseaux": [s.get("type") for s in info.get("socials") or []]}
     except Exception as e:
         return {"erreur": type(e).__name__}
 
-def demande(perte, classe, c):
+def courbe(pool, t_achat, t_fin):
+    """Bougies d'1 minute (GeckoTerminal) de 30 min avant l'achat à 30 min après la vente, en multiple du prix d'achat."""
+    if not pool:
+        return []
+    try:
+        fin = int(min(t_fin + 1800, time.time()))
+        l = get(f"https://api.geckoterminal.com/api/v2/networks/solana/pools/{pool}/ohlcv/minute?aggregate=1&limit=300"
+                f"&before_timestamp={fin}&currency=usd")["data"]["attributes"]["ohlcv_list"]
+        l = sorted(b for b in l if t_achat - 1800 <= b[0] <= fin)
+        ref = next((b[4] for b in reversed(l) if b[0] <= t_achat), l[0][1] if l else None)
+        if not ref:
+            return []
+        r = lambda v: round(v / ref, 3)
+        return [{"min": round((b[0] - t_achat) / 60), "heure": time.strftime("%H:%M", time.localtime(b[0])), "ouv": r(b[1]), "haut": r(b[2]),
+                 "bas": r(b[3]), "ferm": r(b[4]), "volume_usd": round(b[5])} for b in l]
+    except Exception as e:
+        return [{"erreur": type(e).__name__}]
+
+def securite_maintenant(addr):
+    try:
+        import securite
+        s = securite.verifier(addr)
+        return {"infos": s.get("infos"), "dangers": s.get("bloque"), "alertes": s.get("alertes")}
+    except Exception as e:
+        return {"erreur": type(e).__name__}
+
+def enquete(perte, c, e):
+    fs = fiches(c)
+    moi = next((f for f in fs if f["token"] == perte["symbol"] and (not perte["url"] or f["url"] == perte["url"])), None)
+    addr = moi["addr"] if moi else None
+    pr = paire(addr) if addr else {}
+    age = round((perte["t"] - pr["cree"]) / 60) if pr.get("cree") else None
     regl = {k: {"valeur": c[k], "explication": reglages.SCHEMA[k][3]} for k in PROPOSABLES if k in reglages.SCHEMA}
-    donnees = {"perte": perte, "au_moment_de_l_achat": achat(perte), "token_maintenant_dexscreener": dexscreener(perte["url"]),
-               "historique_strategie_x1_6": historique(classe), "reglages_modifiables": regl,
-               "heure": time.strftime("%d/%m %H:%M")}
-    return ("Voici une vente perdante à analyser. Les heures sont à l'heure de Paris.\n\n"
-            + json.dumps(donnees, ensure_ascii=False, indent=1, default=str))
+    avant = [{"token": a["symbol"], "le": hm(a["t"]), "conclusion": {k: a["analyse"].get(k) for k in ("cause", "difference", "proposition")}}
+             for a in (e.get("analyses") or [])[-5:]]
+    donnees = {
+        "perte": perte,
+        "au_moment_de_l_achat": dict(moi or {}, age_du_token_minutes=age, cree_sur=pr.get("plateforme")),
+        "courbe_minute_par_minute": courbe(pr.get("pairAddress"), perte["t"], perte["tf"]),
+        "securite_maintenant": securite_maintenant(addr) if addr else {},
+        "token_maintenant": {k: pr.get(k) for k in ("liquidite_usd", "market_cap", "volume", "transactions", "variation_prix_pct", "site_web", "reseaux")},
+        "fiche_de_tous_les_achats_recents": [{k: v for k, v in f.items() if k not in ("addr", "url", "t")} for f in fs],
+        "dernieres_pertes_analysees": avant,
+        "reglages_modifiables": regl,
+        "heure": hm(time.time()),
+    }
+    return ("Voici une vente perdante. Mène l'enquête. Les heures sont à l'heure de Paris.\n\n"
+            + json.dumps(donnees, ensure_ascii=False, default=str, separators=(",", ":")))
 
 def appeler(texte):
     import anthropic
-    client = anthropic.Anthropic(max_retries=2, timeout=300)
-    r = client.beta.messages.create(
-        model=MODELE, max_tokens=16000, system=SYSTEME,
-        betas=["server-side-fallback-2026-07-01"], fallbacks="default",
-        output_config={"effort": "medium", "format": {"type": "json_schema", "schema": SCHEMA}},
-        messages=[{"role": "user", "content": texte}])
+    client = anthropic.Anthropic(max_retries=2, timeout=600)
+    with client.beta.messages.stream(
+            model=MODELE, max_tokens=32000, system=SYSTEME,
+            betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+            output_config={"effort": "high", "format": {"type": "json_schema", "schema": SCHEMA}},
+            messages=[{"role": "user", "content": texte}]) as s:
+        r = s.get_final_message()
     if r.stop_reason == "refusal":
         return None, r.usage
     t = next((b.text for b in r.content if b.type == "text"), "")
@@ -167,22 +221,25 @@ def sol(v):
 
 def message(perte, a, c, prix):
     e = html.escape
-    lignes = [f"🛡 <b>Gardien IA</b> · perte sur <b>{e(perte['symbol'])}</b>"]
+    lignes = [f"🛡 <b>Gardien IA</b> · enquête sur <b>{e(perte['symbol'])}</b>"]
     for w in perte["wallets"]:
-        lignes.append(f"📉 {e(w['wallet'])} : ×{str(w['x']).replace('.', ',')} ({sol(w['resultat_sol'])} SOL)")
-    lignes += ["", f"🔎 <b>Ce qui s'est passé</b> : {e(a['resume'])}", "", f"❓ <b>Pourquoi</b> : {e(a['cause'])}",
-               "", f"💡 <b>Ce que je propose</b> : {e(a['proposition'])}"]
+        lignes.append(f"📉 {e(w['wallet'])} : ×{str(w['x_vente']).replace('.', ',')} ({sol(w['resultat_sol'])} SOL)")
+    lignes += ["", f"📈 <b>La chute</b> : {e(a['resume'])}", "", f"❓ <b>Pourquoi</b> : {e(a['cause'])}",
+               "", f"🔍 <b>Différent des gagnants</b> : {e(a['difference'])}", "", f"🔁 <b>Dernières pertes</b> : {e(a['points_communs'])}",
+               "", f"🧮 <b>Test sur les achats passés</b> : {e(a['test_regle'])}", "", f"💡 <b>Ce que je propose</b> : {e(a['proposition'])}"]
     k, v = a.get("reglage") or "", a.get("valeur") or ""
     if k in reglages.SCHEMA and v:
         lignes.append(f"⚙️ Réglage : {e(reglages.SCHEMA[k][3].split(':')[-1].strip()[:90])}\n      {e(str(c.get(k)))} → <b>{e(v)}</b>")
+    if a.get("idee_test"):
+        lignes += ["", f"🧪 <b>Idée de test</b> : {e(a['idee_test'])}"]
     lignes += ["", f"🤔 Évitable : {e(a['evitable'])} · confiance : {e(a['confiance'])}",
                "✋ <i>Rien n'a été changé. Si tu es d'accord, dis « oui » à Claude.</i>",
-               f"<i>Coût de l'analyse : {prix:.2f} $</i>".replace(".", ",")]
+               f"<i>Coût de l'enquête : {prix:.2f} $</i>".replace(".", ",")]
     return "\n".join(lignes)
 
 def envoyer(texte):
     import bot
-    bot.send(texte, boutons=None)
+    bot.send(texte)
 
 def prevenir(e, quoi):
     """Un seul message d'alerte par 24 h (clé refusée, crédits épuisés…)."""
@@ -202,7 +259,10 @@ def passage(essai=False):
     toutes = pertes(classe, c)
     e = lire_etat()
     if e is None:   # 1er passage : les anciennes pertes sont marquées vues, sauf la dernière (pour un 1er message d'essai)
-        e = {"vus": [p["cle"] for p in toutes[:-1]], "jours": {}}
+        e = {"vus": [p["cle"] for p in toutes[:-2]], "jours": {}, "v2": True}
+    if not e.get("v2"):   # une seule fois : la version « enquête » refait les 2 dernières pertes (SHRINK, PQAI le 19/12)
+        e["v2"] = True
+        e["vus"] = [k for k in e["vus"] if k not in {p["cle"] for p in toutes[-2:]}]
     jour = time.strftime("%Y-%m-%d")
     for p in toutes:
         if p["cle"] in e["vus"]:
@@ -216,7 +276,7 @@ def passage(essai=False):
             prevenir(e, "La clé n'est pas installée sur le serveur.")
             break
         try:
-            a, u = appeler(demande(p, classe, c))
+            a, u = appeler(enquete(p, c, e))
         except anthropic.AuthenticationError:
             prevenir(e, "La clé a été refusée (supprimée ou expirée ?). Il faut en créer une nouvelle.")
             break
