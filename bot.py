@@ -515,6 +515,11 @@ def main():
         except Exception as e:
             print(f"precoce : {type(e).__name__} {e}")
         try:
+            import escaliers
+            escaliers.passage(journal, now, cfg)
+        except Exception as e:
+            print(f"escaliers : {type(e).__name__} {e}")
+        try:
             import selection
             selection.passage(tous, journal, now, cfg, marches)
         except Exception as e:

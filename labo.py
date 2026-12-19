@@ -23,6 +23,8 @@ CHAMPS = [
      "b", "", 0, 0, 0, "🔎 Quels tokens", None, "Plus de tokens à choisir, encore peu testés.", "Elle ne prend pas ces tokens."),
     ("src_precoce", "Acheter les ⏩ entrées plus tôt", "Des tokens qui commencent à bouger, repérés juste avant qu'ils deviennent une vraie alerte.",
      "b", "", 0, 0, 0, "🔎 Quels tokens", None, "Elle achète avant l'alerte, donc à un prix plus bas, mais sans la confirmation de l'alerte.", "Elle attend que le token soit vraiment alerté."),
+    ("src_escalier", "Acheter les 🪜 escaliers repérés", "Le guetteur d'escaliers surveille pendant quelques heures tous les tokens vus par le robot et repère ceux qui commencent à monter régulièrement, marche après marche (souvent poussés par un robot).",
+     "b", "", 0, 0, 0, "🔎 Quels tokens", None, "Elle achète au début de l'escalier. La note et « vu il y a moins de » ne comptent pas pour eux.", "Elle ne prend pas ces tokens."),
     ("note_min", "Note minimum", "Chaque token reçoit une note sur 100 (sécurité, âge, activité, réseaux…). Elle n'achète qu'à partir de cette note.",
      "n", "/100", 5, 0, 100, "🔎 Quels tokens", "sel_note_min", "Moins d'achats, des tokens mieux notés.", "Plus d'achats, mais des tokens plus risqués."),
     ("frais_min", "Token vu il y a moins de", "Temps écoulé depuis que le token a été repéré pour la première fois. Au-delà, elle ne l'achète plus.",
@@ -45,6 +47,8 @@ CHAMPS = [
      "n", "×", 0.05, 0, 10, "💰 Revente", None, "Elle sécurise plus tard (gains plus gros, mais moins souvent).", "Elle sécurise très tôt : protège mieux quand ça s'effondre juste après."),
     ("stop", "Stop : tout vendre si le prix perd", "Si le prix tombe de ce % sous le prix d'achat, elle vend tout pour limiter la perte.",
      "n", "%", 5, 10, 95, "💰 Revente", "sortie_chute", "Elle supporte plus les secousses, mais les pertes sont plus grosses.", "Elle coupe vite les pertes, mais vend parfois juste avant une remontée."),
+    ("duree_max", "Revendre tout au bout de", "Durée maximum de garde : à ce moment-là, elle revend tout, quel que soit le prix. 0 = pas de limite. Les escaliers finissent presque toujours par chuter (la moitié dans les 1 h 45).",
+     "n", "min", 5, 0, 1440, "💰 Revente", None, "Elle laisse plus de temps au token pour monter, mais risque d'être encore là quand il chute.", "Elle sort plus tôt, avant la chute, quitte à rater la fin de la montée."),
     ("mise", "Mise fictive par achat", "L'argent fictif misé à chaque achat. Ça change la taille des gains en €, pas le % : compare les stratégies en %.",
      "n", "SOL", 0.01, 0.01, 10, "🎒 Mise", "sel_mise", "Gains et pertes plus gros en €.", "Gains et pertes plus petits en €."),
     ("max", "Tokens gardés en même temps, au maximum", "Combien de tokens elle peut garder en même temps. Quand elle est au maximum, elle attend d'en revendre un.",
@@ -56,7 +60,9 @@ def defauts(c):
     return {"src_alerte": True, "src_radar": True, "src_nouv": True, "src_precoce": True, "note_min": c["sel_note_min"], "frais_min": 15,
             "securite": True, "antirug_actif": bool(c["antirug_actif"]), "antirug_age_min": c["antirug_age_min"], "antirug_liq": c["antirug_liq"],
             "antirug_seuil": c["antirug_seuil"], "esc_actif": bool(c["esc_actif"]), "tout_x": c["top_x"], "moitie_x": 0,
-            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"]}
+            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0}
+
+NOUVEAUX = {"src_escalier": False, "duree_max": 0}   # champs ajoutés après la création de certaines stratégies
 
 def _lire(f, defaut):
     try:
@@ -72,7 +78,10 @@ def _ecrire(f, d):
     os.replace(f + ".tmp", f)
 
 def strats():
-    return _lire(CONF, {}).get("strats") or []
+    ss = _lire(CONF, {}).get("strats") or []
+    for x in ss:
+        x["regl"] = dict(NOUVEAUX, **x.get("regl", {}))
+    return ss
 
 def valider(regl, base):
     """Ne garde que les champs connus, dans les bornes. Renvoie (réglages, erreurs)."""
@@ -95,7 +104,7 @@ def valider(regl, base):
             err.append(f"{lib} : entre {mn:g} et {mx:g}")
             continue
         out[k] = round(v, 4)
-    if not any(out.get(s) for s in ("src_alerte", "src_radar", "src_nouv", "src_precoce")):
+    if not any(out.get(s) for s in ("src_alerte", "src_radar", "src_nouv", "src_precoce", "src_escalier")):
         err.append("Il faut au moins une source de tokens.")
     if out.get("moitie_x") and out.get("tout_x") and out["moitie_x"] >= out["tout_x"]:
         err.append("La moitié doit partir AVANT la revente du reste (moitié < tout).")
@@ -151,11 +160,13 @@ def action(a, donnees, c):
 
 # ---------- moteur (appelé par selection.passage à chaque passage du robot) ----------
 def source(t):
+    if t.get("src_esc"):
+        return "escalier"
     if t.get("tag"):
         return "alerte"
     return {"radar": "radar", "nouv": "nouv"}.get(t.get("src_test"), "precoce")
 
-NOM_SOURCE = {"alerte": "vraie alerte", "radar": "radar 📡", "nouv": "nouvelle source 🆕", "precoce": "entrée plus tôt ⏩"}
+NOM_SOURCE = {"escalier": "escalier 🪜", "alerte": "vraie alerte", "radar": "radar 📡", "nouv": "nouvelle source 🆕", "precoce": "entrée plus tôt ⏩"}
 
 def regle(R, c, esc):
     """La règle de revente d'une stratégie, pour entrainement.avancer."""
@@ -165,6 +176,8 @@ def regle(R, c, esc):
         g["tout"] = obj
     if R.get("moitie_x") and (not obj or R["moitie_x"] < obj):
         g["moitie"] = R["moitie_x"]
+    if R.get("duree_max"):
+        g["temps"], g["temps_x"] = R["duree_max"] * 60, 99   # tout revendu au bout de la durée, quel que soit le prix
     return g
 
 def graine_1912(c):
@@ -177,10 +190,24 @@ def graine_1912(c):
     conf["_m13_1912"] = True
     _ecrire(CONF, conf)
 
+def graine_esc(c):
+    """Une seule fois (demande du 19/12) : stratégie d'essai « 🪜 Escaliers »."""
+    conf = _lire(CONF, {})
+    if conf.get("_esc_1912"):
+        return
+    base = {"src_alerte": False, "src_radar": False, "src_nouv": False, "src_precoce": False, "src_escalier": True, "note_min": 0,
+            "securite": True, "antirug_actif": False, "esc_actif": False, "moitie_x": 0, "stop": 20, "mise": 0.1, "max": 5}
+    action("creer", {"nom": "🪜 Escaliers ×1,5", "regl": dict(base, tout_x=1.5, duree_max=60)}, c)   # ≈ 65 % gagnants, +12 % par achat (test du 19/12)
+    action("creer", {"nom": "🪜 Escaliers ×1,3", "regl": dict(base, tout_x=1.3, duree_max=45)}, c)   # ≈ 70 % gagnants, +5 % par achat
+    conf = _lire(CONF, {})
+    conf["_esc_1912"] = True
+    _ecrire(CONF, conf)
+
 def passage(tous, dsel, now, c, vus, marches):
     import selection
     try:
         graine_1912(c)
+        graine_esc(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
@@ -198,6 +225,11 @@ def passage(tous, dsel, now, c, vus, marches):
                         and (t.get("note") or 0) >= R["note_min"] and t.get("price") and t["addr"] not in deja and not t.get("deja")
                         and now - vus.get(t["addr"], now) < R["frais_min"] * 60),
                        key=lambda t: -t["note"])
+        if R.get("src_escalier"):   # 🪜 escaliers repérés à l'instant par le guetteur
+            import escaliers
+            cands = [{"addr": e["addr"], "symbol": e["symbol"], "price": e["p"], "liq": e["liq"], "note": 0, "url": e.get("url"),
+                      "src_esc": True, "age_h": e.get("age_h")} for e in escaliers.signaux_frais(now)
+                     if e["addr"] not in deja] + cands
         for t in cands:
             if sum(1 for p in pos if selection.ouverte(p)) >= R["max"]:
                 break
@@ -241,9 +273,10 @@ def positions(sid):
 
 def textes(s, c):
     R = s["regl"]
-    src = [n for k, n in (("src_alerte", "vraies alertes"), ("src_radar", "📡 radar"), ("src_nouv", "🆕 nouvelle source"), ("src_precoce", "⏩ entrées plus tôt")) if R.get(k)]
+    src = [n for k, n in (("src_alerte", "vraies alertes"), ("src_radar", "📡 radar"), ("src_nouv", "🆕 nouvelle source"), ("src_precoce", "⏩ entrées plus tôt"), ("src_escalier", "🪜 escaliers")) if R.get(k)]
     prot = ", ".join(x for x in ("sécurité Rugcheck" if R["securite"] else "", "anti-rug 🛡" if R["antirug_actif"] else "") if x) or "sans protection"
-    achete = f"Tokens notés ⭐ {R['note_min']:g}/100 ou plus ({', '.join(src)}), {prot}."
+    achete = (f"Tokens notés ⭐ {R['note_min']:g}/100 ou plus ({', '.join(src)}), {prot}." if src != ["🪜 escaliers"]
+              else f"Les tokens qui commencent à monter en escalier 🪜 (repérés par le guetteur), {prot}.")
     x = lambda v: f"×{v:g}".replace(".", ",")
-    rev = (f"Moitié à {x(R['moitie_x'])}, " if R.get("moitie_x") else "") + (f"tout à {x(R['tout_x'])}" if R["tout_x"] else f"moitié à ×2, le reste s'il recule de {c['top_recul']:g} %") + f". Stop −{R['stop']:g} %."
+    rev = (f"Moitié à {x(R['moitie_x'])}, " if R.get("moitie_x") else "") + (f"tout à {x(R['tout_x'])}" if R["tout_x"] else f"moitié à ×2, le reste s'il recule de {c['top_recul']:g} %") + f". Stop −{R['stop']:g} %." + (f" Tout revendu au bout de {R['duree_max']:g} min." if R.get("duree_max") else "")
     return achete, rev

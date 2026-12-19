@@ -479,7 +479,7 @@ document.addEventListener('click',async e=>{const c=e.target.closest('[data-stra
 
 /* ---------- 🧪 Labo : panneau de réglages d'une stratégie ---------- */
 let laboId='';
-const fmtL=(v,ch)=>ch.typ==='b'?(v?'Oui':'Non'):(ch.k==='moitie_x'||ch.k==='tout_x')&&!v?(ch.k==='tout_x'?'0 (ancienne)':'Non'):ch.u==='×'?'×'+fmtS(v,'',ch.pas<1?ch.pas:1):fmtS(v,ch.u,ch.pas<1?ch.pas:1).replace(/^(\d+)(\d{3}) \$/,'$1 $2 $');
+const fmtL=(v,ch)=>ch.typ==='b'?(v?'Oui':'Non'):ch.k==='duree_max'&&!v?'Non':(ch.k==='moitie_x'||ch.k==='tout_x')&&!v?(ch.k==='tout_x'?'0 (ancienne)':'Non'):ch.u==='×'?'×'+fmtS(v,'',ch.pas<1?ch.pas:1):fmtS(v,ch.u,ch.pas<1?ch.pas:1).replace(/^(\d+)(\d{3}) \$/,'$1 $2 $');
 function ouvrirLabo(w){const LB=D.labo||{},s=(LB.strats||[]).find(x=>x.id===w.labo);if(!s)return;laboId=s.id;stratNom=w.nom;const pat=patron(),g=w.solde-w.capital,dft=LB.defauts||{};
  let h=`<div class="sous" style="margin-top:-4px">🧪 Labo · créée le ${new Date(s.cree*1000).toLocaleDateString('fr-FR',{day:'numeric',month:'numeric'})} · Résultat : <b class="${cls(g)}">${eurTaux()?EUR(g,1):SOLf(g,1)}</b> (${pctW(w)})</div>
   <div class="card" style="margin:10px 0;padding:10px 12px"><div>🛒 <b>Achète :</b> ${E(w.achete)}</div><div style="margin-top:4px">💰 <b>Revend :</b> ${E(w.revend)}</div></div>`;
@@ -625,6 +625,18 @@ const SECR=[
   ['actif','Robot des alertes allumé','Non = pause complète : plus aucune alerte dans le groupe Telegram.'],
   ['bilan_heure','Heure du bilan du jour','Le robot envoie son résumé de la journée à cette heure (heure de Paris).','h'],
   ['lecture_claude','Autoriser Claude à lire les résultats','Lecture seule : Claude peut analyser, mais ne peut rien modifier ni acheter.']]}]},
+ {ic:'🪜',t:'Guetteur d\'escaliers',d:'Il garde en surveillance quelques heures les tokens vus par le robot et repère ceux qui commencent à monter en escalier. Les stratégies 🪜 du Labo (argent fictif) les achètent. Il n\'envoie aucun message.',b:[{k:[
+  ['escg_actif','Guetteur d\'escaliers allumé','Non = plus aucun escalier repéré (les stratégies 🪜 n\'achètent plus).'],
+  ['escg_montees','Montées au minimum, sur les 6 dernières bougies de 5 min','6 = que des montées (très strict), 4 = plus souple.',''],
+  ['escg_hausse_min','Hausse minimum sur 30 min','En dessous, ce n\'est pas encore un vrai escalier.','%'],
+  ['escg_hausse_max','Trop tard au-delà de','Déjà monté de plus que ça en 30 min : on n\'arrive pas en haut de la vague.','×'],
+  ['escg_saut_max','Pas de marche de plus de','Un saut brutal, ce n\'est pas un escalier (c\'est souvent un pump qui retombe).','%'],
+  ['escg_meche_max','Mèches au maximum','De grandes mèches = des vendeurs qui attendent en haut. 100 = pas de filtre.','%'],
+  ['escg_regul_max','Irrégularité au maximum','Écart moyen d\'une marche à l\'autre. 100 = pas de filtre.','%'],
+  ['escg_vol5_min','Volume minimum par 5 min','0 = pas de filtre.','$'],
+  ['escg_age_max_h','Token âgé au maximum de','1000 = pas de filtre.','h'],
+  ['escg_mc_max','Valeur du token au maximum','Très grand = pas de filtre.','$'],
+  ['escg_liq_min','Liquidité minimum','L\'argent dans la caisse du token pour pouvoir revendre.','$']]}]},
  {ic:'🛡',t:'Gardien IA',d:'Quand une stratégie ou le bot vend à perte, Claude cherche pourquoi et te propose un réglage sur Telegram. Il ne change jamais rien lui-même.',b:[{k:[
   ['gardien_actif','Gardien IA allumé','Non = plus aucune analyse (et plus aucune dépense sur tes crédits API).'],
   ['gardien_seuil','Analyser une vente qui perd plus de','Les petites pertes ne sont pas analysées.','%'],
