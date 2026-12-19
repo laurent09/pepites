@@ -3,11 +3,12 @@
 les mieux notés (⭐ note >= sel_note_min). 0,1 SOL par token, 5 en cours au maximum, capital ≈ 50 €.
 Revente avec la méthode 3️⃣ (la meilleure sur 21 achats) : moitié à ×2, revente à ×1 si ça retombe après ×1,5,
 stop −50 %, rug. Aucun argent réel. Appelé par bot.py a chaque passage."""
-import html, json, os, time, urllib.request
+import copy, html, json, os, time, urllib.request
 import reglages, entrainement
 
 FICHIER = os.path.join(reglages.DIR, "selection.json")
 METHODE = "x1_15"     # 3️⃣
+X16 = 1.6   # 🧪 wallet test : memes achats que le TOP, tout revendu a x1,6
 TETE = "🎯 <b>TOP ⭐ · MEILLEURES NOTES</b> (fictif)"
 _SOL = {"t": 0, "eur": None}
 
@@ -63,8 +64,8 @@ def ouverte(p):
     st = (p["j"].get("strat") or {}).get(METHODE) or {}
     return not st.get("ferme") and not st.get("exclu")
 
-def bilan(d, c):
-    pos = d.get("positions") or []
+def bilan(d, c, cle="positions"):
+    pos = d.get(cle) or []
     fermees = [p for p in pos if not ouverte(p)]
     res_f = sum(resultat(p, c) for p in fermees)
     en_cours = sum(resultat(p, c) for p in pos if ouverte(p))
@@ -234,6 +235,9 @@ def passage(tous, journal, now, c, marches):
              # observation anti-rug : la fiche Rugcheck au moment de l'achat (rien n'est decide avec, pour l'instant)
              "sec": ((t.get("securite") or {}).get("infos") or (d.get("sec") or {}).get(t["addr"], {}).get("infos"))}
         pos.append(p)
+        jx = copy.deepcopy(j)
+        jx["regle"] = {"tout": X16}
+        d.setdefault("x16", []).append(dict(p, j=jx, sec=None))   # 🧪 copie pour le wallet test x1,6
         deja.add(t["addr"])
         demande_robot(t, now, c["esc_x"] if esc else None)   # le robot d'achat suit ce wallet si « achat_top » est coché
         b = bilan(d, c)
@@ -252,6 +256,14 @@ def passage(tous, journal, now, c, marches):
             if p["addr"] in ESC_1812 and ouverte(p):
                 p["escalier"], p["j"]["regle"] = True, {"tout": c["esc_x"]}
         d["_esc1812"] = True
+    if not d.get("_x16"):   # une seule fois : le wallet test x1,6 reprend les achats du TOP encore en cours sans vente
+        for p in pos:
+            st = (p["j"].get("strat") or {}).get(METHODE) or {}
+            if ouverte(p) and not st.get("ventes") and p["addr"] not in {q["addr"] for q in d.get("x16") or []}:
+                jx = copy.deepcopy(p["j"])
+                jx["regle"] = {"tout": X16}
+                d.setdefault("x16", []).append(dict(p, j=jx, sec=None))
+        d["_x16"] = True
     for p in pos + (d.get("fantomes") or []):   # 🎯 apres x2, le reste part s'il recule de top_recul % depuis son plus haut
         if ouverte(p):
             p["j"].setdefault("regle", {})["recul"] = c["top_recul"] / 100
@@ -295,6 +307,18 @@ def passage(tous, journal, now, c, marches):
                 entrainement.avancer(p["j"], px or 1e-30, liq, now, c, cles=[METHODE])
                 if not ouverte(p):
                     antirug_fin(p, resultat(p, c), d)
+    # 4) 🧪 wallet test x1,6 : memes achats que le TOP, tout revendu a x1,6 (stop -50 %, rug)
+    x16 = [p for p in d.get("x16") or [] if ouverte(p)]
+    if x16:
+        try:
+            resx = marches({p["addr"] for p in x16})
+        except Exception:
+            resx = None
+        if resx is not None:
+            for p in x16:
+                px, liq = resx.get(p["addr"]) or (0.0, 0)
+                entrainement.avancer(p["j"], px or 1e-30, liq, now, c, cles=[METHODE])
+    d["x16"] = [p for p in d.get("x16") or [] if ouverte(p) or now - p["t"] < 30 * 86400]
     d["fantomes"] = [p for p in d.get("fantomes") or [] if ouverte(p) or now - p["t"] < 7 * 86400]
     d["positions"] = [p for p in pos if ouverte(p) or now - p["t"] < 30 * 86400]
     d["bilan"] = bilan(d, c)

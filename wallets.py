@@ -186,10 +186,10 @@ def lignes_principal(c):
                       None, None if p["ouverte"] or not p.get("ventes") else p["ventes"][-1].get("t"), p.get("mise")))
     return out
 
-def lignes_selection(c):
+def lignes_selection(c, cle="positions"):
     import selection
     out = []
-    for p in selection.lire().get("positions") or []:
+    for p in selection.lire().get(cle) or []:
         st = (p["j"].get("strat") or {}).get(selection.METHODE) or {}
         ouv = selection.ouverte(p)
         x = st.get("x") if ouv else (st["ventes"][-1][1] if st.get("ventes") else st.get("x"))
@@ -330,6 +330,15 @@ def classement(journal=None, c=None):
                 revend=f"Vend la moitié à ×2, puis le reste dès que le prix recule de {c['top_recul']:g} % depuis son plus haut. Dès que le prix a fait ×1,5, il revend tout s'il retombe au prix d'achat. Stop : tout vendu à −50 %."
                        + (f" 🪜 Token « escalier » (montée lente poussée par un robot) : il revend tout à ×{c['esc_x']:g}." if c.get("esc_actif") else ""),
                 mise=c["sel_mise"], role=f"Il ne prend que les tokens les mieux notés ⭐ (test « petit budget » : {c['sel_capital_eur']:g} € de départ).")
+    except Exception:
+        pass
+    try:
+        dsel = selection.lire()
+        if dsel.get("x16"):
+            ajouter("🧪 TOP ×1,6 (test)", "argent", "les mêmes tokens que 🎯 TOP ⭐", selection.bilan(dsel, c, "x16"), lignes_selection(c, "x16"),
+                    achete="Exactement les mêmes tokens que le wallet 🎯 TOP ⭐, au même moment et au même prix (depuis le 19/12).",
+                    revend=f"Vend tout dès ×{selection.X16:g}".replace(".", ",") + ". Tout au prix d'achat s'il retombe après ×1,5. Stop : tout vendu à −50 %, ou s'il y a un rug.",
+                    mise=c["sel_mise"], role="Test : est-ce qu'encaisser tout à ×1,6 rapporte plus que la revente actuelle du TOP ?")
     except Exception:
         pass
     try:
