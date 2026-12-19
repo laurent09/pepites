@@ -300,6 +300,16 @@ def passage(tous, journal, now, c, marches):
                 jx["regle"] = {"tout": X16}
                 d.setdefault("x16", []).append(dict(p, j=jx, sec=None))
         d["_x16"] = True
+    if not d.get("_topx1912") and c.get("top_x"):   # une seule fois (19/12) : les achats en cours sans vente passent a « tout a x1,6 »,
+        for p in pos + (d.get("srad") or []):      # et leur copie du wallet test reprend l'ancienne regle
+            st = (p["j"].get("strat") or {}).get(METHODE) or {}
+            if ouverte(p) and not st.get("ventes") and not p.get("escalier"):
+                p["j"].setdefault("regle", {})["tout"] = c["top_x"]
+        for p in d.get("x16") or []:
+            st = (p["j"].get("strat") or {}).get(METHODE) or {}
+            if ouverte(p) and not st.get("ventes") and not p.get("escalier"):
+                p["j"]["regle"] = {}
+        d["_topx1912"] = True
     for p in pos + (d.get("fantomes") or []) + (d.get("srad") or []) + (d.get("x16") or []):   # 🎯 apres x2, le reste part s'il recule de top_recul % depuis son plus haut
         if ouverte(p):
             p["j"].setdefault("regle", {})["recul"] = c["top_recul"] / 100

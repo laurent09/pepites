@@ -19,7 +19,8 @@ DEMANDES = os.path.join(PUBLIC, "demandes")                    # ecrit par le bo
 PRIVE = os.environ.get("ACHAT_PRIVE", "/var/lib/pepites-achat")  # cle du wallet : ce service seulement
 CLE = os.path.join(PRIVE, "wallet.json")
 ETAT, POSITIONS = os.path.join(PUBLIC, "etat.json"), os.path.join(PUBLIC, "positions.json")
-REMISE = os.path.join(PUBLIC, "remise_1812")   # marque : simulation remise a zero
+REMISE = os.path.join(PUBLIC, "remise_1812")
+TOPX = os.path.join(PUBLIC, "topx_1912")   # marque : achats en cours passes a « tout a x1,6 »   # marque : simulation remise a zero
 RPC = os.environ.get("RPC_URL", "https://api.mainnet-beta.solana.com")
 JUP = "https://lite-api.jup.ag/swap/v1"
 SOL = "So11111111111111111111111111111111111111112"
@@ -356,6 +357,13 @@ def tour(cle, adresse):
         with open(REMISE, "w") as fh:
             fh.write(str(time.time()))
         etat.pop("arret_jour", None)
+    if not os.path.exists(TOPX) and cfg.get("top_x"):   # une seule fois (19/12) : les achats TOP en cours sans vente passent a « tout a x1,6 »
+        for p in positions:
+            if p["ouverte"] and p.get("strategie") == "top" and not p.get("ventes") and not p.get("esc_x"):
+                p["esc_x"], p["escalier"] = cfg["top_x"], False
+        ecrire(POSITIONS, positions)
+        with open(TOPX, "w") as fh:
+            fh.write(str(time.time()))
     etat.update(adresse=adresse, t=time.time(), mode="réel" if cfg["achat_reel"] else "simulation",
                 actif=cfg["achat_actif"], erreur=None)
     try:
