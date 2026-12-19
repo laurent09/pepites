@@ -274,6 +274,18 @@ class H(BaseHTTPRequestHandler):
                     return self.envoyer(200, f.read(), "text/html; charset=utf-8")
             except OSError:
                 return self.envoyer(200, PAGE, "text/html; charset=utf-8")
+        if self.path in ("/icone-180.png", "/icone-192.png", "/icone-512.png"):   # icone de l'appli (ecran d'accueil du telephone)
+            try:
+                with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "icones", self.path[1:]), "rb") as f:
+                    return self.envoyer(200, f.read(), "image/png")
+            except OSError:
+                return self.envoyer(404, {"erreur": "introuvable"})
+        if self.path == "/manifest.json":
+            return self.envoyer(200, {"name": "Pépites Lolo Alertes", "short_name": "Pépites Lolo", "start_url": "/", "display": "standalone",
+                                      "background_color": "#0d1016", "theme_color": "#0d1016", "lang": "fr",
+                                      "icons": [{"src": "/icone-192.png", "sizes": "192x192", "type": "image/png"},
+                                                {"src": "/icone-512.png", "sizes": "512x512", "type": "image/png"}]},
+                                "application/manifest+json; charset=utf-8")
         if self.path == "/ancien":
             return self.envoyer(200, PAGE, "text/html; charset=utf-8")
         if self.path == "/api/sante":   # public et minimal : permet de verifier que tout tourne, sans connexion
