@@ -96,6 +96,10 @@ pre.bilan{white-space:pre-wrap;font:13px/1.5 system-ui;margin:0}
 /* connexion */
 #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}#login .card{width:100%;max-width:380px}#login h1{margin:0 0 6px;font-size:26px}
 @media (min-width:700px){.tuiles{grid-template-columns:repeat(4,1fr)}.menu{grid-template-columns:repeat(3,1fr)}}
+html,body{overscroll-behavior-y:contain}
+#tirer{white-space:nowrap;position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,-80px);z-index:40;background:#1b2230;border:1px solid #2d3748;color:#cdd9e5;border-radius:20px;padding:7px 14px;font-size:14px;font-weight:600;transition:transform .15s ease;pointer-events:none;box-shadow:0 4px 14px #0008}
+#tirer.vis{transition:none}
+#maj{cursor:pointer}
 </style></head><body>
 
 <div id="login" class="cache"><div class="card"><h1>💎 Pépites</h1>
@@ -112,7 +116,7 @@ pre.bilan{white-space:pre-wrap;font:13px/1.5 system-ui;margin:0}
 </div></div>
 
 <div id="appli" class="cache">
-<header id="haut"><button id="retour" class="cache" aria-label="Retour">‹</button><h1 id="titre">Accueil</h1><button class="q" id="qPage" aria-label="Aide">?</button><div id="maj"></div></header>
+<div id="tirer">↓ Tire pour actualiser</div><header id="haut"><button id="retour" class="cache" aria-label="Retour">‹</button><h1 id="titre">Accueil</h1><button class="q" id="qPage" aria-label="Aide">?</button><div id="maj"></div></header>
 <main>
 <section id="p-accueil"><div id="aEtat"></div><div id="aHero"></div><div class="tuiles" id="aTuiles"></div><div class="card" id="aGraphe"></div><div id="aListes"></div></section>
 <section id="p-robot"><div id="robotVue"></div></section>
@@ -262,6 +266,16 @@ async function charger(){const premier=!D;D=await api('/api/etat');try{depuisDep
  $('#maj').textContent='🔄 '+heure(Date.now()/1000);
  const f=[rAccueil,rRobot,rWallets,rWallet1,rAlertes,rTests,rScanner,rRegles,rServeur,rLexique];for(const x of f){try{x()}catch(e){console.error(x.name,e)}}
  $('#bilan').textContent=D.bilan||'';if(!formPret){rR();formPret=true}if(premier)chargerU()}
+/* Tirer vers le bas pour actualiser (comme sur une appli) */
+(()=>{const T=$('#tirer');let y0=null,dy=0,occupe=false;const SEUIL=80;
+ const montrer=(d,txt)=>{T.classList.add('vis');T.style.transform=`translate(-50%,${Math.min(d,SEUIL+30)-80}px)`;T.textContent=txt};
+ const cacher=()=>{T.classList.remove('vis');T.style.transform='translate(-50%,-80px)'};
+ async function actualiser(){if(occupe)return;occupe=true;montrer(SEUIL+10,'⏳ Actualisation…');try{await charger();montrer(SEUIL+10,'✓ À jour')}catch(e){montrer(SEUIL+10,'⚠️ Pas de connexion')}setTimeout(()=>{cacher();occupe=false},700)}
+ window.actualiser=actualiser;
+ document.addEventListener('touchstart',e=>{const t=e.target;if(window.scrollY>0||occupe||t.closest('#feuille,#fil,input,textarea,select')||$('#voile').classList.contains('on')){y0=null;return}y0=e.touches[0].clientY;dy=0},{passive:true});
+ document.addEventListener('touchmove',e=>{if(y0==null)return;dy=(e.touches[0].clientY-y0)*0.55;if(window.scrollY>0||dy<=0){cacher();return}montrer(dy,dy>=SEUIL?'↻ Relâche pour actualiser':'↓ Tire pour actualiser')},{passive:true});
+ document.addEventListener('touchend',()=>{if(y0==null)return;y0=null;if(dy>=SEUIL)actualiser();else if(!occupe)cacher();dy=0},{passive:true});
+ $('#maj').addEventListener('click',actualiser);})();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)charger().catch(()=>{})});
 setInterval(()=>{if(D)charger().catch(()=>{})},60000);
 
