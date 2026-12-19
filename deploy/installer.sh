@@ -315,6 +315,48 @@ systemctl restart $APP-tg.service
 sleep 3
 if systemctl is-active --quiet $APP-tg.service; then echo "Commandes Telegram : en marche (/analyse, /passage, /regles, /etat, /bilan, /aide)."; else echo "ATTENTION : les commandes Telegram ne demarrent pas."; journalctl -u $APP-tg -n 15 --no-pager; fi
 
+# ---------- 🛡 Gardien IA (toutes les minutes) : analyse les ventes perdantes avec Claude, propose sur Telegram, ne change rien ----------
+# Environnement Python a part (/opt/$APP-ia) pour le SDK officiel anthropic : les autres robots n'en dependent pas.
+if ! /opt/$APP-ia/bin/python -c "import anthropic" 2>/dev/null; then
+  python3 -m venv /opt/$APP-ia 2>/dev/null || { DEBIAN_FRONTEND=noninteractive apt-get install -y -q python3-venv >/dev/null 2>&1 || true; rm -rf /opt/$APP-ia; python3 -m venv /opt/$APP-ia 2>/dev/null || true; }
+  /opt/$APP-ia/bin/pip install -q "anthropic>=2,<3" >/dev/null 2>&1 || echo "ATTENTION : SDK anthropic pas installe (gardien IA en pause), nouvel essai a la prochaine mise a jour."
+fi
+cat > /etc/systemd/system/$APP-gardien.service <<EOF
+[Unit]
+Description=Gardien IA des pepites (analyse les pertes, propose sur Telegram, ne change rien)
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/opt/$APP-ia/bin/python
+
+[Service]
+Type=oneshot
+User=$APP
+EnvironmentFile=/etc/$APP.env
+Environment=PEPITES_DIR=/var/lib/$APP
+WorkingDirectory=/opt/$APP
+ExecStart=/opt/$APP-ia/bin/python /opt/$APP/gardien.py
+TimeoutStartSec=600
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/$APP
+ProtectHome=true
+PrivateTmp=true
+EOF
+cat > /etc/systemd/system/$APP-gardien.timer <<EOF
+[Unit]
+Description=Gardien IA des pepites toutes les minutes
+
+[Timer]
+OnBootSec=6min
+OnUnitActiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
+EOF
+systemctl daemon-reload
+systemctl enable --now $APP-gardien.timer >/dev/null 2>&1 || true
+
 # ---------- Tableau de bord web ----------
 systemctl stop $APP-web.service 2>/dev/null || true
 while ss -ltn "sport = :$PORT" | grep -q LISTEN; do
