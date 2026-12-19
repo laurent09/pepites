@@ -127,6 +127,13 @@ def juger(c, info, now, cfg):
           and (info.get("liq") or 0) >= cfg["escg_liq_min"])
     return ok, d
 
+# 🪜 escalier « propre » (analyse du 19/12 sur 218 escaliers : 87 % atteignent +50 % sur les tokens jamais vus)
+PROPRE = {"hausse": 1.3, "meche": 2, "regul": 5, "vol5": 3000, "age_h": 1}
+
+def propre(det):
+    return (det["hausse"] >= PROPRE["hausse"] and det["meche"] <= PROPRE["meche"] and det["regul"] <= PROPRE["regul"]
+            and det["vol5"] >= PROPRE["vol5"] and det.get("age_h") is not None and det["age_h"] <= PROPRE["age_h"])
+
 def passage(journal, now, cfg):
     """Appelé à chaque passage du robot (environ 1 fois par minute)."""
     if not cfg.get("escg_actif"):
@@ -134,7 +141,18 @@ def passage(journal, now, cfg):
     d = lire()
     suivis = d.setdefault("suivis", {})
     signaux = [s for s in d.get("signaux", []) if now - s["t"] < GARDE_SIGNAL]
-    deja = {s["addr"] for s in signaux}
+    deja = {s["addr"] for s in signaux if s.get("propre")}   # fini pour ces tokens ; les autres restent suivis (ils peuvent devenir « propres »)
+
+    def signaler(a, s, info, det, rapide=False):
+        pr = propre(det)
+        if s.get("signale") and not pr:
+            return
+        signaux.append({"addr": a, "symbol": s["sym"], "t": now, "p": info["p"], "liq": info["liq"], "mc": info["mc"],
+                        "url": info.get("url"), "src": s["src"], "vu": s["vu"], "rapide": rapide, "propre": pr, **det})
+        s["signale"] = True
+        if pr:
+            deja.add(a)
+        print(f"ESCALIER repéré{' (immédiat)' if rapide else ''}{' PROPRE' if pr else ''} {s['sym']} : ×{det['hausse']} en 30 min, {det['montees']} montées sur 6")
     cands = candidats(journal, now)
     for a, (sym, vu, src) in cands.items():
         if a not in suivis and a not in deja:
@@ -165,11 +183,8 @@ def passage(journal, now, cfg):
             c = fusion(s["hist"], c)
         ok, det = juger(c, info, now, cfg)
         if ok:
-            signaux.append({"addr": a, "symbol": s["sym"], "t": now, "p": info["p"], "liq": info["liq"], "mc": info["mc"],
-                            "url": info.get("url"), "src": s["src"], "vu": s["vu"], **det})
-            deja.add(a)
-            print(f"ESCALIER repéré {s['sym']} : ×{det['hausse']} en 30 min, {det['montees']} montées sur 6")
-        elif (len(c) < 7 and info.get("paire") and 1 + cfg["escg_hausse_min"] / 100 <= 1 + info["h1"] / 100 <= cfg["escg_hausse_max"] * 1.5
+            signaler(a, s, info, det)
+        elif (len(c) < 7 and not s.get("signale") and info.get("paire") and 1 + cfg["escg_hausse_min"] / 100 <= 1 + info["h1"] / 100 <= cfg["escg_hausse_max"] * 1.5
               and info["m5"] >= 0 and info["liq"] >= cfg["escg_liq_min"] and now - s.get("hist_t", 0) > 10 * 60):
             a_voir.append((info["h1"], a, info))   # ⚡ il monte déjà : on ira chercher son historique pour juger tout de suite
     # ⚡ démarrage immédiat : historique GeckoTerminal des plus prometteurs, puis jugement tout de suite
@@ -183,10 +198,7 @@ def passage(journal, now, cfg):
             continue
         ok, det = juger(fusion(s["hist"], bougies(s["serie"], now)), info, now, cfg)
         if ok:
-            signaux.append({"addr": a, "symbol": s["sym"], "t": now, "p": info["p"], "liq": info["liq"], "mc": info["mc"],
-                            "url": info.get("url"), "src": s["src"], "vu": s["vu"], "rapide": True, **det})
-            deja.add(a)
-            print(f"ESCALIER repéré (immédiat) {s['sym']} : ×{det['hausse']} en 30 min, {det['montees']} montées sur 6")
+            signaler(a, s, info, det, rapide=True)
         time.sleep(2)
     d.update(suivis={a: s for a, s in suivis.items() if a not in deja}, signaux=signaux[-500:], t=now,
              nb_suivis=len(actifs))
