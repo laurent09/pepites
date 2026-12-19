@@ -817,11 +817,34 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rb]');if
  else if(a==='sim'){if(confirm('Repasser en simulation ? Il n\'achètera plus avec de vrais SOL.'))robotRegle({achat_reel:false},'🧪 Retour en simulation.')}
  else if(a==='pause')robotRegle({achat_actif:false},'⏸ Robot en pause : il n\'achète plus, il revend.');
  else if(a==='reprendre')robotRegle({achat_actif:true},'▶️ Achats repris.')});
+function rTop3(){const T0=1797647940,L=D.classement||[];
+ const W=[['🎯 TOP','Le wallet principal',"Il achète les tokens les mieux notés (⭐ 65/100 ou plus), d'où qu'ils viennent, y compris du 📡 radar.",'<b>Nouvelle règle :</b> il revend TOUT dès que le prix fait ×1,6.'],
+  ['🧪 TOP ancienne','Test : mêmes achats, ancienne revente','Il achète <b>exactement les mêmes tokens</b> que le 🎯 TOP ⭐, au même moment.','<b>Ancienne règle :</b> la moitié à ×2, puis le reste quand ça redescend.'],
+  ['🧪 TOP sans radar','Test : sans les tokens du radar','Mêmes règles que le 🎯 TOP ⭐, mais il <b>refuse les tokens trouvés par le 📡 radar</b>.','Il revend comme le 🎯 TOP ⭐ (tout à ×1,6).']];
+ const f=(v,n)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(n).replace('.',',');
+ const R=W.map(([d,sous,ach,rev])=>{const w=L.find(x=>x.nom.startsWith(d));if(!w)return null;const Lg=(w.lignes||[]).filter(l=>l.t>=T0),fin=Lg.filter(l=>!l.ouvert);
+  const tot=fin.reduce((a,l)=>a+(l.resultat||0),0),eu=fin.reduce((a,l)=>a+(l.resultat||0)/(l.mise||0.1)*10,0),g=fin.filter(l=>l.resultat>0).length;
+  return {w,sous,ach,rev,tot,eu,g,p:fin.length-g,n:fin.length,o:Lg.length-fin.length}}).filter(Boolean).sort((a,b)=>b.tot-a.tot);
+ if(!R.length){$('#top3').innerHTML='';return}
+ const best=R[0],h=new Date(T0*1000).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}).replace(':','h');
+ $('#top3').innerHTML=`<div class="tok"><h2 style="margin-top:0">🏆 Où on en est : les 3 wallets TOP</h2>
+  <div class="mut" style="margin:-4px 0 10px">Depuis la mise à jour ×1,6 du samedi 19/12 à ${h}. <b>Tout est fictif</b> : aucun vrai argent, on teste.</div>
+  ${best.n?`<div class="aide">👉 <b>En tête : ${E(best.w.nom)}</b> (${f(best.tot,3)} SOL).${R.every(r=>r.n<20)?' Encore peu d\'achats : trop tôt pour être sûr.':''}</div>`:''}
+  ${R.map((r,i)=>`<div class="wcarte" data-wsel="${E(r.w.nom)}" style="border-left:4px solid ${['#257de0','#f47230','#00b894'][W.findIndex(x=>r.w.nom.startsWith(x[0]))]}">
+   <div class="wl1"><span class="n">${['🥇','🥈','🥉'][i]} ${E(r.w.nom)}</span><span class="p"><b class="${r.tot>0?'pos':r.tot<0?'neg':'mut'}">${f(r.tot,3)} SOL</b></span></div>
+   <div class="${r.eu>0?'pos':r.eu<0?'neg':'mut'}" style="text-align:right;font-size:13px">soit ${f(r.eu,1)} € pour 10 € par achat</div><div class="mut" style="font-size:13px">${r.sous}</div>
+   <div style="font-size:13.5px;line-height:1.5;margin-top:6px">🛒 ${r.ach}<br>💰 ${r.rev}</div>
+   <div style="margin-top:6px;font-weight:600"><span class="pos">✅ ${r.g} gagné${r.g>1?'s':''}</span> &nbsp; <span class="neg">❌ ${r.p} perdu${r.p>1?'s':''}</span> &nbsp; <span class="mut" style="font-weight:400">sur ${r.n} vendu${r.n>1?'s':''}${r.o?` · ⏳ ${r.o} en cours`:''}</span></div>
+   <div class="voir">Voir ses tokens et son historique →</div></div>`).join('')}
+  <details style="margin-top:6px"><summary>❓ Comment lire</summary><ul class="r" style="color:var(--txt);font-size:13px">
+   <li><b>×1,6</b> = le prix a été multiplié par 1,6 (+60 %). <b>×0,47</b> = il a perdu 53 %.</li>
+   <li>Chaque achat met <b>0,1 SOL</b> (fictif). +0,064 SOL = +64 % sur cet achat.</li>
+   <li>Ici on compte <b>seulement depuis la mise à jour</b>. Le % des boutons en haut compte tout depuis la création du wallet : c'est pour ça qu'il est différent.</li></ul></details></div>`}
 function rWallets(){const L=D.classement||[];if(wSel&&!L.some(w=>w.nom===wSel))wSel='';
  const vis=L.filter(w=>w.groupe==='argent'||w.groupe==='test');
  $('#wnav').innerHTML=`<button data-wsel="" class="${wSel?'':'on'}">💬 Tous<small class="mut">fil + classement</small></button>`+vis.map(w=>`<button data-wsel="${E(w.nom)}" class="${wSel===w.nom?'on':''}">${E(w.nom)}<small class="${w.pct>0?'pos':w.pct<0?'neg':'mut'}">${w.pct>0?'+':w.pct<0?'−':''}${Math.abs(w.pct).toFixed(1).replace('.',',')} %</small></button>`).join('');
  const b=$('#wnav button.on'),nv=$('#wnav');if(b)nv.scrollLeft=b.offsetLeft-nv.clientWidth/2+b.clientWidth/2;
- if(!wSel){if(!$('#histo'))$('#wvue').innerHTML='<div class="tok" id="histo"></div><div id="classement"></div>';rHisto();rClassement();return}
+ if(!wSel){if(!$('#histo'))$('#wvue').innerHTML='<div id="top3"></div><div class="tok" id="histo"></div><div id="classement"></div>';rTop3();rHisto();rClassement();return}
  const w=L.find(x=>x.nom===wSel),Lg=w.lignes||[],ouv=Lg.filter(l=>l.ouvert),fin=Lg.filter(l=>!l.ouvert);
  const tok=l=>l.url?`<a href="${E(l.url)}" target="_blank" rel="noopener">${E(l.symbol)}</a>`:E(l.symbol);
  const note=l=>l.note!=null?` <span class="tag ${l.note>=70?'ok':''}">⭐ ${l.note}</span>`:'';
