@@ -291,6 +291,11 @@ def passage(tous, journal, now, c, marches):
         if not esc:
             antirug_achat(p, c)
     acheter_sans_radar(tous, d, now, c, vus)
+    try:   # 🧪 labo : chaque stratégie avec ses propres réglages (fictif, ne touche à rien d'autre)
+        import labo
+        labo.passage(tous, d, now, c, vus, marches)
+    except Exception as e:
+        print(f"labo : {type(e).__name__} {e}")
     if not d.get("_esc1812"):   # une seule fois : les 4 escaliers deja achetes passent a « tout a x1,6 »
         for p in pos:
             if p["addr"] in ESC_1812 and ouverte(p):

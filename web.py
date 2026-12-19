@@ -127,6 +127,16 @@ def selection_resume():
                        "addr": p.get("addr"), "sec": p.get("sec")})
     return {"bilan": selection.bilan(d, c), "lignes": lignes}
 
+def labo_etat():
+    """Le labo : ses stratégies (réglages), la liste des réglages possibles et le point de départ (réglages de la ×1,6)."""
+    try:
+        import labo
+        return {"strats": labo.strats(), "defauts": labo.defauts(reglages.lire()), "max": labo.MAX_STRATS, "prefixe": labo.PREFIXE,
+                "champs": [{"k": k, "t": t, "ex": ex, "typ": ty, "u": u, "pas": pas, "min": mn, "max": mx, "g": g, "top": top}
+                           for k, t, ex, ty, u, pas, mn, mx, g, top in labo.CHAMPS]}
+    except Exception as e:
+        return {"strats": [], "erreur": type(e).__name__}
+
 def classement(journal):
     """Tous les wallets fictifs dans un seul classement (wallets.py)."""
     try:
@@ -366,6 +376,7 @@ class H(BaseHTTPRequestHandler):
                 "tendance": lire("tendance.json", {}).get("vus", [])[-20:][::-1],
                 "precoce": lire("precoce.json", {}).get("vus", [])[-30:][::-1],
                 "serveur": serveur(),
+                "labo": labo_etat(),
             })
         if self.path == "/api/utilisateurs":
             if role != "patron":
@@ -484,6 +495,10 @@ class H(BaseHTTPRequestHandler):
             except OSError as e:
                 return self.envoyer(500, {"erreur": f"Demande de vente impossible : {e}"})
             return self.envoyer(200, {"ok": True})
+        if self.path == "/api/labo":
+            import labo
+            ss, err = labo.action(str(donnees.get("action", "")), donnees, reglages.lire())
+            return self.envoyer(400, {"erreur": err}) if err else self.envoyer(200, {"ok": True, "labo": labo_etat()})
         if self.path == "/api/reglages":
             if donnees.get("reinitialiser"):
                 cfg, erreurs = reglages.defauts(), []

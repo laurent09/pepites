@@ -432,7 +432,8 @@ const pctW=w=>`<b class="${cls(w.pct)}">${w.pct>0?'+':w.pct<0?'−':''}${num(w.p
 function carteW(w,med){return `<div class="li click" data-go="${E(w.nom)}"><div class="em">${med||'👛'}</div><div class="c"><div class="n">${E(NOM(w.nom))}</div><div class="d">${SUIVI(w.nom)}${w.n} achat${w.n>1?'s':''}${w.gagnants?` · ✅ ${w.gagnants}`:''}${w.perdants?` · ❌ ${w.perdants}`:''}${w.ouverts?` · ⏳ ${w.ouverts}`:''}</div></div><div class="r">${pctW(w)}<div class="d">${SOLf(w.solde)}</div></div><span class="chev">›</span></div>`}
 /* ---------- 🧭 Page Stratégies : une carte par stratégie, un panneau de réglages simples ---------- */
 const maj1=t=>t.charAt(0).toUpperCase()+t.slice(1);
-function stratInfo(n){const r=D.reglages,x=r.top_x?num(r.top_x,1).replace(/,0$/,''):'';
+function stratInfo(n){const r=D.reglages,x=r.top_x?num(r.top_x,1).replace(/,0$/,''):'';const wl=(D.classement||[]).find(w=>w.nom===n);
+ if(wl&&wl.labo)return {ach:wl.achete,rev:String(wl.revend||'').replace(/\.$/,''),regl:1,labo:wl.labo};
  const ach=`les tokens notés ⭐ ${r.sel_note_min}/100 ou plus${r.antirug_actif?', avec l\'anti-rug 🛡':''}`,rev=r.top_x?`tout à ×${x}`:`moitié à ×2, le reste s'il recule de ${r.top_recul} %`;
  if(n.startsWith('🎯 TOP'))return {ach:maj1(ach),rev:maj1(rev),regl:1};
  if(n.startsWith('🧪 TOP ancienne'))return {ach:'Les mêmes que la Stratégie ×'+(x||'1,6'),rev:`Moitié à ×2, puis le reste s'il recule de ${r.top_recul} %`,copie:1};
@@ -447,7 +448,7 @@ function carteS(w,i){const g=w.solde-w.capital,inf=stratInfo(w.nom)||{};
  return `<div class="card" data-strat="${E(w.nom)}" style="cursor:pointer"><div class="barre" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div><div style="font-size:18px;font-weight:800">${['🥇','🥈','🥉'][i]||''} ${E(NOM(w.nom))}</div>${SUIVI(w.nom)?`<div style="margin-top:2px">${SUIVI(w.nom).replace('<br>','')}</div>`:''}</div>
   <div style="text-align:right;white-space:nowrap"><div class="${cls(g)}" style="font-size:23px;font-weight:800">${eurTaux()?EUR(g,1):SOLf(g,1)}</div><div>${pctW(w)}</div></div></div>
   ${inf.ach?`<div class="sous" style="margin-top:8px">🛒 ${E(inf.ach)}<br>💰 Revend ${E(inf.rev.charAt(0).toLowerCase()+inf.rev.slice(1))}</div>`:''}
-  ${mini(w)}<div class="chips" style="margin-top:8px"><span class="chip">🛒 ${w.n}</span><span class="chip">✅ ${w.gagnants||0}</span><span class="chip">❌ ${w.perdants||0}</span>${w.ouverts?`<span class="chip">⏳ ${w.ouverts}</span>`:''}<span class="chip" style="margin-left:auto;color:var(--acc)">${inf.regl?'⚙️ Régler ›':'Voir ›'}</span></div></div>`}
+  ${mini(w)}<div class="chips" style="margin-top:8px"><span class="chip">🛒 ${w.n}</span><span class="chip">✅ ${w.gagnants||0}</span><span class="chip">❌ ${w.perdants||0}</span>${w.ouverts?`<span class="chip">⏳ ${w.ouverts}</span>`:''}${w.labo&&!w.labo_actif?'<span class="chip">⏸ en pause</span>':''}<span class="chip" style="margin-left:auto;color:var(--acc)">${inf.regl?'⚙️ Régler ›':'Voir ›'}</span></div></div>`}
 const RS2=[['moitie_x','Revendre la moitié dès que le prix est multiplié par','1,3 = +30 %. Elle met la moitié des gains à l\'abri tôt ; l\'autre moitié attend la revente normale.','×',0.05]];
 const RS=[['sel_actif','Stratégie allumée','Non = elle n\'achète plus rien, et le robot non plus, puisqu\'il la copie (ils revendent quand même ce qu\'ils ont).'],
  ['sel_note_min','Note minimum pour acheter','Plus c\'est haut, moins elle achète, mais des tokens plus sûrs.','/100',5],
@@ -457,7 +458,7 @@ const RS=[['sel_actif','Stratégie allumée','Non = elle n\'achète plus rien, e
  ['sel_mise','Mise fictive par achat','Sert seulement à calculer ses gains.','SOL',0.01]];
 const fmtS=(v,u,pas)=>num(v,pas<1?(pas<0.1?2:1):0).replace(/,0+$/,'')+(u?' '+u:'');
 let stratNom='';
-function ouvrirStrat(n){stratNom=n;const w=(D.classement||[]).find(x=>x.nom===n);if(!w)return;const inf=stratInfo(n)||{},r=D.reglages,pat=patron(),g=w.solde-w.capital;
+function ouvrirStrat(n){stratNom=n;const w=(D.classement||[]).find(x=>x.nom===n);if(!w)return;if(w.labo)return ouvrirLabo(w);const inf=stratInfo(n)||{},r=D.reglages,pat=patron(),g=w.solde-w.capital;
  let h=`<div class="sous" style="margin-top:-4px">${SUIVI(n)?SUIVI(n).replace('<br>',' · '):''}Résultat : <b class="${cls(g)}">${eurTaux()?EUR(g,1):SOLf(g,1)}</b> (${pctW(w)}) depuis le ${dateDep()}</div>`;
  if(inf.ach)h+=`<div class="card" style="margin:10px 0;padding:10px 12px"><div>🛒 <b>Achète :</b> ${E(inf.ach)}</div><div style="margin-top:4px">💰 <b>Revend :</b> ${E(inf.rev)}</div></div>`;
  if(inf.regl){const LR=inf.regl===2?RS2:RS;h+=(inf.regl===2?`<div class="mut" style="margin-top:8px">🧪 C'est un <b>test</b> : le robot ne la suit pas. Elle achète en même temps que la Stratégie ×1,6.</div>`:'')+`<div style="font-weight:700;margin:12px 0 4px">⚙️ Ses réglages</div>`+LR.map(([k,t,ex,u,pas])=>{const v=r[k],b=typeof v==='boolean';
@@ -476,13 +477,56 @@ document.addEventListener('click',async e=>{const c=e.target.closest('[data-stra
  if(e.target.closest('#saveS')){const o={};$$('#fC .rs').forEach(rs=>{const k=rs.dataset.k,tg=rs.querySelector('[data-tog]');o[k]=tg?tg.dataset.tog==='1':Number(rs.querySelector('.val').dataset.v)});
   try{const x=await api('/api/reglages',o);D.reglages=x.reglages;rR();rWallets();ouvrirStrat(stratNom);$('#msgS').innerHTML='<div class="msg ok">✅ Enregistré.</div>'}catch(err){$('#msgS').innerHTML=`<div class="msg ko">${(err.erreurs||[err.erreur||'Erreur']).map(E).join('<br>')}</div>`}}});
 
+/* ---------- 🧪 Labo : panneau de réglages d'une stratégie ---------- */
+let laboId='';
+const fmtL=(v,ch)=>ch.typ==='b'?(v?'Oui':'Non'):(ch.k==='moitie_x'||ch.k==='tout_x')&&!v?(ch.k==='tout_x'?'0 (ancienne)':'Non'):ch.u==='×'?'×'+fmtS(v,'',ch.pas<1?ch.pas:1):fmtS(v,ch.u,ch.pas<1?ch.pas:1).replace(/^(\d+)(\d{3}) \$/,'$1 $2 $');
+function ouvrirLabo(w){const LB=D.labo||{},s=(LB.strats||[]).find(x=>x.id===w.labo);if(!s)return;laboId=s.id;stratNom=w.nom;const pat=patron(),g=w.solde-w.capital,dft=LB.defauts||{};
+ let h=`<div class="sous" style="margin-top:-4px">🧪 Labo · créée le ${new Date(s.cree*1000).toLocaleDateString('fr-FR',{day:'numeric',month:'numeric'})} · Résultat : <b class="${cls(g)}">${eurTaux()?EUR(g,1):SOLf(g,1)}</b> (${pctW(w)})</div>
+  <div class="card" style="margin:10px 0;padding:10px 12px"><div>🛒 <b>Achète :</b> ${E(w.achete)}</div><div style="margin-top:4px">💰 <b>Revend :</b> ${E(w.revend)}</div></div>`;
+ if(pat)h+=`<label class="champ"><span>Nom</span><input id="labNom" value="${E(s.nom)}" maxlength="40"></label>
+  <div class="lr" data-k="actif" style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="barre" style="justify-content:space-between;flex-wrap:nowrap"><div style="flex:1"><b style="font-size:15px">Stratégie allumée</b><div class="mut" style="font-size:13px">Non = elle n'achète plus (elle revend quand même ce qu'elle a).</div></div><button type="button" class="btn ${s.actif?'':'sec'} pt" data-ltog="${s.actif?1:0}" style="min-width:64px">${s.actif?'Oui':'Non'}</button></div></div>`;
+ let gr='';(LB.champs||[]).forEach(ch=>{const v=s.regl[ch.k],d=dft[ch.k];if(ch.g!==gr){gr=ch.g;h+=`<div style="font-weight:800;margin:16px 0 2px">${E(gr)}</div>`}
+  const diff=d!==undefined&&String(v)!==String(d);
+  h+=`<div class="lr" data-k="${ch.k}" style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="barre" style="justify-content:space-between;gap:10px;flex-wrap:nowrap"><div style="flex:1"><b style="font-size:15px">${E(ch.t)}</b>${ch.ex?`<div class="mut" style="font-size:13px">${E(ch.ex)}</div>`:''}<div class="mut" style="font-size:12px;${diff?'color:var(--warn)':''}">${diff?'≠ ':''}Stratégie ×1,6 : ${E(fmtL(d,ch))}</div></div>
+  ${ch.typ==='b'?`<button type="button" class="btn ${v?'':'sec'} pt" data-ltog="${v?1:0}" ${pat?'':'disabled'} style="min-width:64px">${v?'Oui':'Non'}</button>`:`<div class="barre" style="gap:6px;flex-wrap:nowrap">${pat?`<button class="btn sec pt" data-lpas="-1" type="button">−</button>`:''}<b class="val" style="min-width:64px;text-align:center;font-size:16px" data-v="${v}">${E(fmtL(v,ch))}</b>${pat?`<button class="btn sec pt" data-lpas="1" type="button">+</button>`:''}</div>`}</div></div>`});
+ h+=pat?`<div id="msgS"></div><button class="btn plein" id="labSave" type="button" style="margin-top:12px;width:100%">Enregistrer</button>
+  <div class="mut" style="font-size:13px;margin-top:6px">Les changements comptent pour ses <b>prochains</b> achats (moins d'une minute). Ce qu'elle a déjà acheté garde sa revente.</div>
+  <div class="barre" style="margin-top:12px"><button class="btn sec" id="labCopie" type="button" style="flex:1">📋 Dupliquer</button><button class="btn sec" id="labSup" type="button" style="flex:1">🗑 Supprimer</button></div>`:'<div class="mut">👀 Lecture seule : seul le patron peut changer les réglages.</div>';
+ h+=`<button class="btn sec" type="button" id="voirS" style="margin-top:12px;width:100%">📜 Voir tous ses achats ›</button>`;
+ $('#fT').innerHTML=E(NOM(w.nom));$('#fC').innerHTML=h;$('#fOk').textContent='Fermer';$('#voile').classList.add('on');$('#feuille').classList.add('on')}
+function nouvLabo(copie){const LB=D.labo||{},src=copie?(LB.strats||[]).find(x=>x.id===copie):null;
+ $('#fT').textContent=src?'📋 Dupliquer « '+src.nom+' »':'➕ Nouvelle stratégie';
+ $('#fC').innerHTML=`<div class="sous">${src?'Elle reprend tous les réglages de « '+E(src.nom)+' ».':'Elle démarre avec les réglages de la <b>Stratégie ×1,6</b>. Ensuite, tu changes ce que tu veux.'} Elle part de zéro, avec son propre argent fictif.</div>
+  <label class="champ" style="margin-top:12px"><span>Son nom</span><input id="labNomN" maxlength="40" placeholder="ex. Radar sans anti-rug"></label><div id="msgS"></div>
+  <button class="btn plein" id="labCree" data-copie="${E(copie||'')}" type="button" style="margin-top:12px;width:100%">Créer</button>`;
+ $('#fOk').textContent='Fermer';$('#voile').classList.add('on');$('#feuille').classList.add('on');setTimeout(()=>$('#labNomN').focus(),50)}
+async function apresLabo(x,nom){if(x&&x.labo)D.labo=x.labo;await charger();rWallets();const w=(D.classement||[]).find(w=>w.nom===(D.labo.prefixe||'🧪 Labo · ')+nom);if(w)ouvrirLabo(w);else{$('#voile').classList.remove('on');$('#feuille').classList.remove('on')}}
+document.addEventListener('click',async e=>{
+ if(e.target.closest('#labNew')){nouvLabo();return}
+ const t=e.target.closest('#fC [data-ltog]');if(t){const v=t.dataset.ltog!=='1';t.dataset.ltog=v?1:0;t.textContent=v?'Oui':'Non';t.classList.toggle('sec',!v);t.style.outline='2px solid var(--warn)';return}
+ const b=e.target.closest('#fC [data-lpas]');if(b){const lr=b.closest('.lr'),ch=(D.labo.champs||[]).find(c=>c.k===lr.dataset.k),el=lr.querySelector('.val');
+  let v=Math.round((Number(el.dataset.v)+Number(b.dataset.lpas)*ch.pas)*10000)/10000;
+  if((ch.k==='tout_x'||ch.k==='moitie_x')){if(v>0&&v<1.05)v=Number(b.dataset.lpas)>0?1.05:0}
+  v=Math.min(ch.max,Math.max(ch.min,v));el.dataset.v=v;el.textContent=fmtL(v,ch);el.style.color='var(--warn)';return}
+ if(e.target.closest('#labSave')){const regl={};let actif;$$('#fC .lr').forEach(lr=>{const k=lr.dataset.k,tg=lr.querySelector('[data-ltog]'),v=tg?tg.dataset.ltog==='1':Number(lr.querySelector('.val').dataset.v);if(k==='actif')actif=v;else regl[k]=v});
+  const nom=$('#labNom').value.trim();try{const x=await api('/api/labo',{action:'modifier',id:laboId,nom,actif,regl});await apresLabo(x,nom);$('#msgS').innerHTML='<div class="msg ok">✅ Enregistré.</div>'}catch(err){$('#msgS').innerHTML=`<div class="msg ko">${E(err.erreur||'Erreur')}</div>`}return}
+ if(e.target.closest('#labCopie')){nouvLabo(laboId);return}
+ if(e.target.closest('#labSup')){const s=(D.labo.strats||[]).find(x=>x.id===laboId);if(!s||!confirm('Supprimer « '+s.nom+' » et tous ses achats fictifs ?'))return;
+  try{const x=await api('/api/labo',{action:'supprimer',id:laboId});await apresLabo(x,'')}catch(err){$('#msgS').innerHTML=`<div class="msg ko">${E(err.erreur||'Erreur')}</div>`}return}
+ const c=e.target.closest('#labCree');if(c){const nom=$('#labNomN').value.trim();if(!nom)return $('#msgS').innerHTML='<div class="msg ko">Donne-lui un nom.</div>';
+  try{const x=await api('/api/labo',{action:'creer',nom,copie:c.dataset.copie||undefined});await apresLabo(x,nom)}catch(err){$('#msgS').innerHTML=`<div class="msg ko">${E(err.erreur||'Erreur')}</div>`}return}
+});
 function rWallets(){if(segW==='fil')return rFil();const L=D.classement||[];if(!L.length){$('#wVue').innerHTML='<div class="vide">Pas encore de wallet.</div>';return}
  const A=L.filter(w=>w.groupe==='argent'),T=L.filter(w=>w.groupe==='test'),Tn=T.filter(w=>w.n),T0=T.filter(w=>!w.n),X0=L.filter(w=>w.groupe==='eteint'),P0=L.filter(w=>w.groupe==='pause');
  /* depuis la règle ×1,6 */
  const DESC={'🎯 TOP':'Revend tout à ×1,6','🧪 TOP ancienne':'Mêmes achats, revend à ×2','🧪 TOP sans radar':'Sans les tokens du radar'};
  const desc=n=>{const k=Object.keys(DESC).find(d=>n.startsWith(d));return k?DESC[k]:''};
- const AS=A.slice().sort((a,b)=>(b.solde-b.capital)-(a.solde-a.capital));
+ const AS=A.filter(w=>!w.labo).sort((a,b)=>(b.solde-b.capital)-(a.solde-a.capital)),AL=A.filter(w=>w.labo).sort((a,b)=>(b.solde-b.capital)-(a.solde-a.capital)),LB=D.labo||{strats:[]};
  let h=`<div class="sous" style="margin:0 4px 10px">Chaque stratégie achète et revend à sa façon, avec de l'argent <b>fictif</b>. Compté depuis le <b>${dateDep()}</b>. Touche une stratégie pour la régler. ${q('wallets')}</div>`+AS.map((w,i)=>carteS(w,i)).join('');
+ h+=`<div class="titre">🧪 Labo · tes stratégies d'essai</div><div class="sous" style="margin:0 4px 10px">Chacune a <b>ses propres réglages</b> : quels tokens elle accepte, sa protection, sa revente. Elle ne touche ni à la Stratégie ×1,6, ni au bot.</div>`
+  +AL.map(w=>carteS(w,9)).join('')
+  +(patron()&&(LB.strats||[]).length<(LB.max||8)?`<button class="btn plein" id="labNew" type="button" style="width:100%;margin:2px 0 14px">➕ Nouvelle stratégie</button>`:'')
+  +(!AL.length?`<div class="mut" style="margin:0 4px 14px">Pas encore de stratégie dans le labo. Une nouvelle stratégie démarre avec les réglages de la Stratégie ×1,6 : tu changes ce que tu veux.</div>`:'');
  if(Tn.length)h+=`<div class="titre">🧪 Tests : autres façons de revendre</div><div class="card" style="padding:4px 14px">${Tn.map((w,i)=>carteW(w,['🥇','🥈','🥉'][i]||'·')).join('')}</div>`;
  if(T0.length)h+=`<div class="sous" style="margin:-4px 4px 12px">Pas encore d'achat : ${T0.map(w=>E(NOM(w.nom))).join(', ')}</div>`;
  if(X0.length)h+=`<details class="card pli"><summary>💤 Éteints, pas rentables (${X0.length})</summary>${X0.map(w=>carteW(w,'💤')).join('')}</details>`;

@@ -364,6 +364,25 @@ def classement(journal=None, c=None):
                     mise=c["sel_mise"], role="Test : sécuriser la moitié tôt limite-t-il les pertes quand un token s'effondre juste après ?")
     except Exception:
         pass
+    try:   # 🧪 labo : stratégies avec leurs propres réglages
+        import labo
+        dsel = selection.lire()
+        for st in labo.strats():
+            pos = labo.positions(st["id"])
+            ach, rev = labo.textes(st, c)
+            lig = []
+            for p in pos:
+                s2 = (p["j"].get("strat") or {}).get(selection.METHODE) or {}
+                ouv = selection.ouverte(p)
+                x = s2.get("x") if ouv else (s2["ventes"][-1][1] if s2.get("ventes") else s2.get("x"))
+                lig.append(_l(p.get("symbol"), p.get("t"), ouv, x, selection.resultat(p, c), _ventes_txt(s2.get("ventes") or []), p.get("url"),
+                              p.get("note"), None if ouv else _tf(s2), p.get("mise")))
+            b = selection.bilan({"capital_sol": dsel.get("capital_sol"), "p": pos}, c, "p")
+            ajouter(labo.PREFIXE + st["nom"], "argent", "stratégie du labo", b, lig, achete=ach, revend=rev, mise=st["regl"]["mise"],
+                    role="Labo : une stratégie avec ses propres réglages, pour tester d'autres choix sans toucher à la ×1,6.")
+            out[-1].update(labo=st["id"], labo_actif=bool(st.get("actif")), labo_cree=st.get("cree"))
+    except Exception:
+        pass
     try:
         cats = [n for k, n in (("achat_tot", "🟡 tôt"), ("achat_lance", "🟢 lancé"), ("achat_reveil", "🔵 réveil")) if c.get(k)]
         quoi_p = ("les mêmes tokens que 🎯 TOP ⭐" if c.get("achat_top") else "les alertes " + ", ".join(cats)) + " (simulation du robot d'achat)"
