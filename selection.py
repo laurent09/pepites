@@ -179,6 +179,37 @@ def antirug_fin(p, r, d):
             f"📊 Score : ✅ {sc['raison']} bonne(s) décision(s) · ❌ {sc['tort']} erreur(s)\n"
             f"Ce que l'anti-rug rapporte au TOP : <b>{sol(sc['evite'] - sc['rate'], True)}</b>")
 
+def du_radar(t):
+    return not t.get("tag") and t.get("src_test") == "radar"
+
+def acheter_sans_radar(tous, d, now, c, vus):
+    """🧪 Wallet test « TOP sans radar » : memes regles que le TOP (note, 15 min, securite, anti-rug, escaliers, revente),
+    mais jamais un token trouve par le radar. Ses propres places (sel_max) et son propre argent fictif. Pas de Telegram."""
+    sr = d.setdefault("srad", [])
+    deja = {p["addr"] for p in sr if now - p["t"] < 3 * 86400}
+    cands = sorted((t for t in tous or [] if (t.get("tag") or t.get("precoce")) and not t.get("attente") and not du_radar(t)
+                    and (t.get("note") or 0) >= c["sel_note_min"] and t.get("price") and t["addr"] not in deja
+                    and not t.get("deja") and now - vus.get(t["addr"], now) < 900), key=lambda t: -t["note"])
+    for t in cands:
+        if sum(1 for p in sr if ouverte(p)) >= c["sel_max"]:
+            break
+        b = bilan(d, c, "srad")
+        if b["capital"] + b["resultat"] - sum(p["mise"] for p in sr if ouverte(p)) < c["sel_mise"]:
+            break
+        if not securite_ok(t, d, now, c):
+            continue
+        sec_inf = (t.get("securite") or {}).get("infos") or (d.get("sec") or {}).get(t["addr"], {}).get("infos")
+        esc = escalier(t, c)
+        raisons, _ = ([], []) if esc else antirug_raisons(sec_inf, t.get("liq") or 0, c, (t.get("age_h") or 0) * 60)
+        if raisons and c.get("antirug_actif"):
+            continue
+        j = {"publie": True, "symbol": t["symbol"], "tag": t.get("tag") or t.get("tag_test"), "addr": t["addr"],
+             "t0": now, "p0": t["price"], "liq0": t.get("liq") or 0, "regle": {"tout": c["esc_x"]} if esc else {}}
+        entrainement.avancer(j, t["price"], t.get("liq") or 0, now, c, cles=[METHODE])
+        sr.append({"addr": t["addr"], "symbol": t["symbol"], "t": now, "mise": c["sel_mise"], "note": t["note"],
+                   "source": "vraie alerte" if t.get("tag") else {"nouv": "nouvelle source 🆕"}.get(t.get("src_test"), "entrée plus tôt ⏩"),
+                   "url": t.get("url"), "j": j, "escalier": esc})
+
 def passage(tous, journal, now, c, marches):
     if not c.get("sel_actif") or not c.get("actif"):
         return
@@ -251,6 +282,7 @@ def passage(tous, journal, now, c, marches):
                 f"📊 <a href=\"{html.escape(t.get('url') or '')}\">DexScreener</a>\n<code>{html.escape(t['addr'])}</code>")
         if not esc:
             antirug_achat(p, c)
+    acheter_sans_radar(tous, d, now, c, vus)
     if not d.get("_esc1812"):   # une seule fois : les 4 escaliers deja achetes passent a « tout a x1,6 »
         for p in pos:
             if p["addr"] in ESC_1812 and ouverte(p):
@@ -264,7 +296,7 @@ def passage(tous, journal, now, c, marches):
                 jx["regle"] = {"tout": X16}
                 d.setdefault("x16", []).append(dict(p, j=jx, sec=None))
         d["_x16"] = True
-    for p in pos + (d.get("fantomes") or []):   # 🎯 apres x2, le reste part s'il recule de top_recul % depuis son plus haut
+    for p in pos + (d.get("fantomes") or []) + (d.get("srad") or []):   # 🎯 apres x2, le reste part s'il recule de top_recul % depuis son plus haut
         if ouverte(p):
             p["j"].setdefault("regle", {})["recul"] = c["top_recul"] / 100
     # 2) suivi des positions ouvertes : ventes
@@ -307,8 +339,8 @@ def passage(tous, journal, now, c, marches):
                 entrainement.avancer(p["j"], px or 1e-30, liq, now, c, cles=[METHODE])
                 if not ouverte(p):
                     antirug_fin(p, resultat(p, c), d)
-    # 4) 🧪 wallet test x1,6 : memes achats que le TOP, tout revendu a x1,6 (stop -50 %, rug)
-    x16 = [p for p in d.get("x16") or [] if ouverte(p)]
+    # 4) 🧪 wallets test : x1,6 (memes achats que le TOP, tout revendu a x1,6) et TOP sans radar (meme revente que le TOP)
+    x16 = [p for p in (d.get("x16") or []) + (d.get("srad") or []) if ouverte(p)]
     if x16:
         try:
             resx = marches({p["addr"] for p in x16})
@@ -319,6 +351,7 @@ def passage(tous, journal, now, c, marches):
                 px, liq = resx.get(p["addr"]) or (0.0, 0)
                 entrainement.avancer(p["j"], px or 1e-30, liq, now, c, cles=[METHODE])
     d["x16"] = [p for p in d.get("x16") or [] if ouverte(p) or now - p["t"] < 30 * 86400]
+    d["srad"] = [p for p in d.get("srad") or [] if ouverte(p) or now - p["t"] < 30 * 86400]
     d["fantomes"] = [p for p in d.get("fantomes") or [] if ouverte(p) or now - p["t"] < 7 * 86400]
     d["positions"] = [p for p in pos if ouverte(p) or now - p["t"] < 30 * 86400]
     d["bilan"] = bilan(d, c)

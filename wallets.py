@@ -342,6 +342,16 @@ def classement(journal=None, c=None):
     except Exception:
         pass
     try:
+        dsel = selection.lire()
+        if dsel.get("srad"):
+            ajouter("🧪 TOP sans radar (test)", "argent", "les tokens bien notés ⭐, sauf ceux du radar", selection.bilan(dsel, c, "srad"), lignes_selection(c, "srad"),
+                    achete=f"Les mêmes règles que le wallet 🎯 TOP ⭐ (note ⭐ {c['sel_note_min']}/100 ou plus, moins de 15 min, sécurité, anti-rug), "
+                           f"mais jamais un token trouvé par le 📡 radar : seulement les vraies alertes et la nouvelle source. Ses propres {c['sel_max']} places (depuis le 19/12).",
+                    revend="Exactement comme le 🎯 TOP ⭐.", mise=c["sel_mise"],
+                    role="Test : le TOP gagne-t-il plus sans les tokens du radar ?")
+    except Exception:
+        pass
+    try:
         cats = [n for k, n in (("achat_tot", "🟡 tôt"), ("achat_lance", "🟢 lancé"), ("achat_reveil", "🔵 réveil")) if c.get(k)]
         quoi_p = ("les mêmes tokens que 🎯 TOP ⭐" if c.get("achat_top") else "les alertes " + ", ".join(cats)) + " (simulation du robot d'achat)"
         ach_p = (f"Les mêmes tokens que le wallet 🎯 TOP ⭐ (notés ⭐ {c['sel_note_min']}/100 ou plus), {c['achat_max_ouverts']} au maximum en même temps."
