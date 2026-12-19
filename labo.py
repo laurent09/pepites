@@ -33,8 +33,8 @@ CHAMPS = [
      "n", "min", 5, 1, 180, "🔎 Quels tokens", None, "Elle achète aussi des tokens repérés depuis longtemps (souvent déjà montés).", "Seulement des tokens tout frais : moins d'achats, mais elle arrive tôt."),
     ("securite", "Sécurité Rugcheck", "Rugcheck vérifie le token : le créateur peut-il fabriquer des tokens ou bloquer les portefeuilles ? Un seul portefeuille détient-il trop ?",
      "b", "", 0, 0, 0, "🛡 Protection", None, "Évite les pièges grossiers (conseillé).", "Achète même les tokens refusés : utile pour voir si la sécurité fait rater des gains."),
-    ("garde_fou", "Garde-fou si la sécurité est coupée", "Quand la sécurité Rugcheck est sur Non : refuse quand même un token dont un seul portefeuille (ou le créateur) détient plus de la moitié. Ce sont des arnaques presque à coup sûr.",
-     "b", "", 0, 0, 0, "🛡 Protection", None, "Évite les pièges les plus grossiers même sans Rugcheck.", "Sans Rugcheck, elle achète vraiment tout."),
+    ("garde_fou", "Garde-fou si la sécurité est coupée", "Quand la sécurité Rugcheck est sur Non : refuse quand même un token dont la caisse (LP) n'est pas verrouillée — le créateur pourrait la vider d'un coup — ou dont un seul portefeuille (ou le créateur) détient plus de la moitié.",
+     "b", "", 0, 0, 0, "🛡 Protection", None, "Évite les rugs « caisse vidée » et les arnaques grossières, même sans Rugcheck.", "Sans Rugcheck, elle achète vraiment tout."),
     ("antirug_actif", "Anti-rug", "Bloque les tokens qui ressemblent aux arnaques passées : trop jeunes, trop peu d'argent dans la caisse, ou trop tenus par les initiés. Les 3 seuils sont juste en dessous.",
      "b", "", 0, 0, 0, "🛡 Protection", "antirug_actif", "Moins de chutes brutales, mais quelques bons tokens ratés.", "Plus d'achats, mais plus de « rugs » (créateurs qui partent avec la caisse)."),
     ("antirug_age_min", "Anti-rug : âge minimum sur PumpSwap", "PumpSwap, c'est là où le token s'échange après pump.fun. Âge minimum qu'il doit avoir là-bas.",
@@ -259,9 +259,11 @@ def passage(tous, dsel, now, c, vus, marches):
                 if ok is None or (R["securite"] and not ok):
                     continue
                 if not R["securite"] and R.get("garde_fou"):   # 🛡 sans Rugcheck : on refuse quand même « un seul portefeuille a tout »
-                    inf = ((dsel.get("sec") or {}).get(t["addr"]) or {}).get("infos") or {}
-                    if max(inf.get("max1") or 0, inf.get("createur") or 0) > 50:
-                        continue
+                    cs = (dsel.get("sec") or {}).get(t["addr"]) or {}
+                    inf = cs.get("infos") or {}
+                    if (max(inf.get("max1") or 0, inf.get("createur") or 0) > 50 or cs.get("lp_libre")
+                            or inf.get("lp_verrou") is None or inf["lp_verrou"] < 90):
+                        continue   # un seul portefeuille a presque tout, ou caisse (LP) pas verrouillée : on ne prend pas
             sec_inf = (t.get("securite") or {}).get("infos") or (dsel.get("sec") or {}).get(t["addr"], {}).get("infos")
             esc = selection.escalier(t, c2)
             if R["antirug_actif"] and not esc:
@@ -296,7 +298,7 @@ def positions(sid):
 def textes(s, c):
     R = s["regl"]
     src = [n for k, n in (("src_alerte", "vraies alertes"), ("src_radar", "📡 radar"), ("src_nouv", "🆕 nouvelle source"), ("src_precoce", "⏩ entrées plus tôt"), ("src_escalier", "🪜 escaliers")) if R.get(k)]
-    prot = ", ".join(x for x in ("sécurité Rugcheck" if R["securite"] else "", "anti-rug 🛡" if R["antirug_actif"] else "", "garde-fou (un seul portefeuille > 50 %)" if R.get("garde_fou") and not R["securite"] else "") if x) or "sans protection"
+    prot = ", ".join(x for x in ("sécurité Rugcheck" if R["securite"] else "", "anti-rug 🛡" if R["antirug_actif"] else "", "garde-fou (caisse verrouillée, pas de portefeuille > 50 %)" if R.get("garde_fou") and not R["securite"] else "") if x) or "sans protection"
     achete = (f"Tokens notés ⭐ {R['note_min']:g}/100 ou plus ({', '.join(src)}), {prot}." if src != ["🪜 escaliers"]
               else f"Les tokens qui commencent à monter en escalier 🪜{' « propre »' if R.get('esc_propre') else ''} (repérés par le guetteur), {prot}.")
     x = lambda v: f"×{v:g}".replace(".", ",")

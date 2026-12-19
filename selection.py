@@ -95,7 +95,8 @@ def securite_ok(t, d, now, c):
         if r.get("pas_pret"):
             return None
     ok = r.get("ok") is not False
-    cache[t["addr"]] = {"t": now, "ok": ok, "pourquoi": (r.get("bloque") or [])[:2], "infos": r.get("infos")}
+    cache[t["addr"]] = {"t": now, "ok": ok, "pourquoi": (r.get("bloque") or [])[:2], "infos": r.get("infos"),
+                        "lp_libre": any("LP Unlocked" in str(x) or "LP non verrouill" in str(x) for x in (r.get("bloque") or []) + (r.get("alertes") or []))}
     return ok
 
 def envoyer(texte):
