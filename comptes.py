@@ -150,6 +150,71 @@ def fermer_session(jeton):
         if d["sessions"].pop(_empreinte(jeton), None):
             _ecrire(d)
 
+# ---------- e-mail et « mot de passe oublié » ----------
+DUREE_REINIT = 3600
+
+def mail_valide(m):
+    return len(m) <= 120 and re.fullmatch(r"[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}", m) is not None
+
+def mail_de(nom):
+    with _verrou:
+        u = _lire()["utilisateurs"].get(nom) or {}
+    return u.get("mail") or ""
+
+def fixer_mail(nom, mail):
+    """Enregistre l'e-mail du compte (vide = le retirer)."""
+    mail = (mail or "").strip().lower()
+    if mail and not mail_valide(mail):
+        return "Cette adresse e-mail n'a pas l'air correcte."
+    with _verrou:
+        d = _lire()
+        u = d["utilisateurs"].get(nom)
+        if not u:
+            return "Compte introuvable."
+        if mail:
+            u["mail"] = mail
+        else:
+            u.pop("mail", None)
+        _ecrire(d)
+    return None
+
+def demander_reinit(ident):
+    """Identifiant ou e-mail -> (nom, mail, jeton) si le compte a un e-mail, sinon None. Un lien toutes les 2 min au plus."""
+    ident = (ident or "").strip().lower()
+    if not ident:
+        return None
+    with _verrou:
+        d = _lire()
+        nom = ident if ident in d["utilisateurs"] else next((n for n, u in d["utilisateurs"].items() if u.get("mail") == ident), None)
+        u = d["utilisateurs"].get(nom) if nom else None
+        if not u or not u.get("mail"):
+            return None
+        now = time.time()
+        if now - (u.get("reinit") or {}).get("t", 0) < 120:
+            return None
+        jeton = secrets.token_urlsafe(32)
+        u["reinit"] = {"h": _empreinte(jeton), "exp": now + DUREE_REINIT, "t": now}
+        _ecrire(d)
+    return nom, u["mail"], jeton
+
+def utiliser_reinit(jeton, mdp):
+    """Avec un lien valide : nouveau mot de passe. Renvoie (erreur, nom)."""
+    h = _empreinte(jeton or "")
+    with _verrou:
+        d = _lire()
+        nom = next((n for n, u in d["utilisateurs"].items() if hmac.compare_digest((u.get("reinit") or {}).get("h", ""), h)), None)
+        if not nom or d["utilisateurs"][nom]["reinit"]["exp"] < time.time():
+            return "Ce lien n'est plus valable (1 h maximum, et il ne sert qu'une fois). Redemande-en un.", None
+        e = erreur_mdp(mdp)
+        if e:
+            return e, nom
+        u = d["utilisateurs"][nom]
+        _fixer_mdp(u, mdp)
+        u.pop("reinit", None)
+        d["sessions"] = {k: s for k, s in d["sessions"].items() if s["nom"] != nom}
+        _ecrire(d)
+    return None, nom
+
 # ---------- code de creation (premier compte, ou mot de passe patron oublie) ----------
 def code_actif():
     try:

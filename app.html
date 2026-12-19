@@ -112,7 +112,15 @@ html,body{overscroll-behavior-y:contain}
  <div id="loginForm"><p class="mut">Connecte-toi pour voir le robot.</p><div id="msgL"></div>
   <label class="champ"><span>Identifiant</span><input id="lNom" autocomplete="username" autocapitalize="none"></label>
   <label class="champ"><span>Mot de passe</span><input id="lMdp" type="password" autocomplete="current-password"></label>
-  <div class="barre" style="margin-top:16px"><button class="btn plein" id="lBtn">Se connecter</button><a href="#" id="versCode" class="cache">J'ai un code de création</a></div></div>
+  <div class="barre" style="margin-top:16px"><button class="btn plein" id="lBtn">Se connecter</button><a href="#" id="versCode" class="cache">J'ai un code de création</a></div>
+  <p style="margin-top:14px"><a href="#" id="versOubli">Mot de passe oublié ?</a></p></div>
+ <div id="oubliForm" class="cache"><p class="mut">Tape ton identifiant ou ton e-mail : tu vas recevoir un lien pour choisir un nouveau mot de passe.</p><div id="msgO"></div>
+  <label class="champ"><span>Identifiant ou e-mail</span><input id="oIdent" autocomplete="username" autocapitalize="none"></label>
+  <div class="barre" style="margin-top:16px"><button class="btn plein" id="oBtn">Recevoir le lien</button><a href="#" class="versLogin2">Retour</a></div></div>
+ <div id="reinitForm" class="cache"><p class="mut">Choisis ton nouveau mot de passe.</p><div id="msgRi"></div>
+  <label class="champ"><span>Nouveau mot de passe (6 caractères minimum)</span><input id="riMdp" type="password" autocomplete="new-password"></label>
+  <label class="champ"><span>Le même, encore</span><input id="riMdp2" type="password" autocomplete="new-password"></label>
+  <div class="barre" style="margin-top:16px"><button class="btn plein" id="riBtn">Changer et me connecter</button><a href="#" class="versLogin2">Retour</a></div></div>
  <div id="codeForm" class="cache"><p class="mut">Avec le code affiché sur ton serveur, choisis ton identifiant et ton mot de passe de patron. Le code ne sert qu'une fois.</p><div id="msgC"></div>
   <label class="champ"><span>Code de création</span><input id="cCode" autocapitalize="characters" autocomplete="off"></label>
   <label class="champ"><span>Ton identifiant</span><input id="cNom" autocomplete="username" autocapitalize="none" placeholder="ex. laurent"></label>
@@ -154,6 +162,9 @@ html,body{overscroll-behavior-y:contain}
   <label class="champ"><span>Mot de passe à lui donner (6 caractères minimum)</span><input id="uMdp" type="text" autocomplete="off"></label>
   <label class="champ"><span>Rôle</span><select id="uRole"><option value="lecteur">👀 Lecteur — regarde seulement</option><option value="patron">👑 Patron — peut tout modifier</option></select></label>
   <button class="btn plein" id="uBtn" style="margin-top:12px">Ajouter</button></details></div>
+ <div class="card"><h2>📧 Mon e-mail</h2><div class="sous">Sert seulement si tu oublies ton mot de passe : un lien t'est envoyé à cette adresse.</div><div id="msgMail" style="margin-top:8px"></div>
+  <label class="champ"><span>Adresse e-mail</span><input id="moiMail" type="email" autocomplete="email" autocapitalize="none" placeholder="ex. toi@gmail.com"></label>
+  <div class="barre" style="margin-top:12px"><button class="btn plein" id="mailBtn">Enregistrer</button></div><p class="mut cache" id="mailPasPret" style="font-size:13px;margin-top:8px">⚠️ L'envoi de mails n'est pas encore branché sur le serveur : le lien ne partira pas tant que ce n'est pas fait.</p></div>
  <details class="card pli"><summary>🔑 Changer mon mot de passe</summary><div id="msgM" style="margin-top:10px"></div><label class="champ"><span>Mot de passe actuel</span><input id="mA" type="password" autocomplete="current-password"></label>
   <label class="champ"><span>Nouveau mot de passe (6 caractères minimum)</span><input id="mN" type="password" autocomplete="new-password"></label>
   <label class="champ"><span>Le nouveau, encore</span><input id="mN2" type="password" autocomplete="new-password"></label>
@@ -243,8 +254,13 @@ $('#retour').onclick=()=>{const p=(location.hash||'').slice(1).split('/')[0];loc
 $('#qPage').onclick=e=>{e.preventDefault()};
 
 /* ---------- connexion ---------- */
-function montrerLogin(j){$('#appli').classList.add('cache');$('#login').classList.remove('cache');D=null;formPret=false;const code=j&&j.code_actif;$('#versCode').classList.toggle('cache',!code);vue(code&&j.aucun_compte?'code':'login')}
-function vue(v){$('#loginForm').classList.toggle('cache',v!=='login');$('#codeForm').classList.toggle('cache',v!=='code')}
+function montrerLogin(j){$('#appli').classList.add('cache');$('#login').classList.remove('cache');D=null;formPret=false;const code=j&&j.code_actif;$('#versCode').classList.toggle('cache',!code);vue(JREINIT?'reinit':code&&j.aucun_compte?'code':'login')}
+function vue(v){$('#loginForm').classList.toggle('cache',v!=='login');$('#codeForm').classList.toggle('cache',v!=='code');$('#oubliForm').classList.toggle('cache',v!=='oubli');$('#reinitForm').classList.toggle('cache',v!=='reinit')}
+let JREINIT=location.hash.startsWith('#reinit=')?location.hash.slice(8):'';if(JREINIT)history.replaceState(null,'',location.pathname);
+$('#versOubli').onclick=e=>{e.preventDefault();$('#oIdent').value=$('#lNom').value;$('#msgO').innerHTML='';vue('oubli')};
+document.querySelectorAll('.versLogin2').forEach(a=>a.onclick=e=>{e.preventDefault();JREINIT='';vue('login')});
+$('#oBtn').onclick=async()=>{if(!$('#oIdent').value.trim())return msg('#msgO',false,'Tape ton identifiant ou ton e-mail.');try{await api('/api/oubli',{ident:$('#oIdent').value});msg('#msgO',true,'📧 Si ce compte a un e-mail enregistré, un lien vient de partir (valable 1 heure). Regarde aussi dans les spams.')}catch(e){msg('#msgO',false,e.erreur||'Erreur')}};
+$('#riBtn').onclick=async()=>{if($('#riMdp').value!==$('#riMdp2').value)return msg('#msgRi',false,'Les deux mots de passe ne sont pas pareils.');try{await api('/api/reinit',{jeton:JREINIT,mdp:$('#riMdp').value});JREINIT='';['#riMdp','#riMdp2'].forEach(i=>$(i).value='');await entrer()}catch(e){msg('#msgRi',false,e.erreur||'Erreur')}};
 $('#versCode').onclick=e=>{e.preventDefault();vue('code')};$('#versLogin').onclick=e=>{e.preventDefault();vue('login')};
 async function entrer(){$('#login').classList.add('cache');$('#appli').classList.remove('cache');await charger();route()}
 $('#lBtn').onclick=async()=>{try{await api('/api/connexion',{nom:$('#lNom').value,mdp:$('#lMdp').value});$('#lMdp').value='';$('#msgL').innerHTML='';await entrer()}catch(e){msg('#msgL',false,e.erreur||'Erreur')}};
@@ -276,7 +292,7 @@ async function charger(){const premier=!D;D=await api('/api/etat');try{depuisDep
  if(!patron())$('#msgR').innerHTML='<div class="msg ko">👀 Lecture seule : tu vois les réglages mais tu ne peux pas les changer.</div>';
  $('#maj').textContent='🔄 '+heure(Date.now()/1000);
  const f=[rAccueil,rRobot,rWallets,rWallet1,rAlertes,rTests,rScanner,rRegles,rServeur,rLexique];for(const x of f){try{x()}catch(e){console.error(x.name,e)}}
- $('#bilan').textContent=D.bilan||'';if(!formPret){rR();formPret=true}if(premier)chargerU()}
+ $('#bilan').textContent=D.bilan||'';if(!formPret){rR();formPret=true}if(premier){chargerU();chargerMail()}}
 /* Tirer vers le bas pour actualiser (comme sur une appli) */
 (()=>{const T=$('#tirer');let y0=null,dy=0,occupe=false;const SEUIL=80;
  const montrer=(d,txt)=>{T.classList.add('vis');T.style.transform=`translate(-50%,${Math.min(d,SEUIL+30)-80}px)`;T.textContent=txt};
@@ -543,6 +559,8 @@ function rLexique(){const L=[['🪙','Token','Une petite crypto, souvent toute n
  $('#lexique').innerHTML=L.map(([i,t,d])=>`<div class="li"><div class="em">${i}</div><div class="c"><div class="n">${t}</div><div class="d" style="font-size:13.5px">${d}</div></div></div>`).join('')}
 
 /* ---------- COMPTE ---------- */
+$('#mailBtn').onclick=async()=>{try{await api('/api/mail',{mail:$('#moiMail').value});msg('#msgMail',true,$('#moiMail').value.trim()?'✅ E-mail enregistré.':'✅ E-mail retiré.')}catch(e){msg('#msgMail',false,e.erreur||'Erreur')}};
+async function chargerMail(){try{const m=await api('/api/moi');if(document.activeElement!==$('#moiMail'))$('#moiMail').value=m.mail||'';$('#mailPasPret').classList.toggle('cache',!!m.mail_pret)}catch(e){}}
 $('#decoBtn').onclick=async()=>{await api('/api/deconnexion',{}).catch(()=>{});montrerLogin({})};
 $('#mBtn').onclick=async()=>{if($('#mN').value!==$('#mN2').value)return msg('#msgM',false,'Les deux nouveaux mots de passe ne sont pas pareils.');
  try{await api('/api/mdp',{ancien:$('#mA').value,nouveau:$('#mN').value});['#mA','#mN','#mN2'].forEach(i=>$(i).value='');msg('#msgM',true,'✅ Mot de passe changé.')}catch(e){msg('#msgM',false,e.erreur||'Erreur')}};

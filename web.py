@@ -185,6 +185,24 @@ def noter_echec(ip):
     with _echecs_verrou:
         ECHECS.setdefault(ip, []).append(time.time())
 
+ADRESSE = os.environ.get("PEPITES_ADRESSE", "pepite-lolo.duckdns.org")
+OUBLIS = {}   # ip -> heures des demandes « mot de passe oublié » (3 par 15 min au plus)
+
+def oubli(ident):
+    """Envoie le lien de remise a zero (en arriere-plan : la reponse ne dit jamais si le compte existe)."""
+    r = comptes.demander_reinit(ident)
+    if not r:
+        return
+    nom, mail, jeton = r
+    try:
+        import courriel
+        courriel.envoyer(mail, "Pépites Lolo : ton nouveau mot de passe",
+                         f"Bonjour,\n\nQuelqu'un (sans doute toi) a demandé un nouveau mot de passe pour le compte « {nom} ».\n\n"
+                         f"Touche ce lien pour en choisir un (valable 1 heure, une seule fois) :\nhttps://{ADRESSE}/#reinit={jeton}\n\n"
+                         "Si ce n'est pas toi, ignore ce message : ton mot de passe actuel reste valable.\n\n— Pépites Lolo Alertes")
+    except Exception as e:
+        print(f"mail oubli : {type(e).__name__}", flush=True)
+
 DEMANDES = os.path.join(DIR, "demandes")
 
 def demander(action):
@@ -318,7 +336,8 @@ class H(BaseHTTPRequestHandler):
             return self.non_connecte()
         nom, role, _ = moi
         if self.path == "/api/moi":
-            return self.envoyer(200, {"nom": nom, "role": role})
+            import courriel
+            return self.envoyer(200, {"nom": nom, "role": role, "mail": comptes.mail_de(nom), "mail_pret": courriel.pret()})
         if self.path == "/api/etat":
             journal = lire("journal.json", [])
             return self.envoyer(200, {
@@ -385,6 +404,25 @@ class H(BaseHTTPRequestHandler):
                         noter_echec(ip)
                     return self.envoyer(400, {"erreur": err})
             return self.envoyer(200, {"ok": True}, cookie=comptes.ouvrir_session(nom))
+        if self.path == "/api/oubli":
+            ip = self.ip()
+            with _echecs_verrou:
+                l = [t for t in OUBLIS.get(ip, []) if time.time() - t < 900]
+                OUBLIS[ip] = l + [time.time()]
+            if len(l) >= 3:
+                return self.envoyer(429, {"erreur": "Trop de demandes. Réessaie dans 15 minutes."})
+            threading.Thread(target=oubli, args=(str(donnees.get("ident", ""))[:120],), daemon=True).start()
+            return self.envoyer(200, {"ok": True})
+        if self.path == "/api/reinit":
+            ip = self.ip()
+            if trop_d_echecs(ip):
+                return self.envoyer(429, {"erreur": "Trop d'essais ratés. Réessaie dans 15 minutes."})
+            err, nom = comptes.utiliser_reinit(str(donnees.get("jeton", ""))[:200], donnees.get("mdp"))
+            if err:
+                if not nom:
+                    noter_echec(ip)
+                return self.envoyer(400, {"erreur": err})
+            return self.envoyer(200, {"ok": True}, cookie=comptes.ouvrir_session(nom))
         if self.path == "/api/deconnexion":
             comptes.fermer_session(self.jeton())
             return self.envoyer(200, {"ok": True}, cookie="")
@@ -395,6 +433,9 @@ class H(BaseHTTPRequestHandler):
         nom, role, empreinte = moi
 
         # ----- pour tous les comptes (rien n'est modifie sur le robot) -----
+        if self.path == "/api/mail":
+            err = comptes.fixer_mail(nom, str(donnees.get("mail", ""))[:200])
+            return self.envoyer(400, {"erreur": err}) if err else self.envoyer(200, {"ok": True})
         if self.path == "/api/mdp":
             if not comptes.verifier(nom, donnees.get("ancien")):
                 return self.envoyer(400, {"erreur": "Mot de passe actuel incorrect."})

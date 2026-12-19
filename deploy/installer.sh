@@ -373,6 +373,7 @@ Wants=network-online.target
 [Service]
 User=$APP
 Environment=PEPITES_DIR=/var/lib/$APP
+EnvironmentFile=-/etc/$APP-mail.env
 WorkingDirectory=/opt/$APP
 ExecStart=/usr/bin/python3 /opt/$APP/web.py $PORT
 Restart=always
