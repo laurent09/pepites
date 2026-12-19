@@ -62,9 +62,11 @@ def releve(addrs):
             liq = (p.get("liquidity") or {}).get("usd") or 0
             if a in addrs and liq >= (res.get(a) or {}).get("liq", -1):
                 tx = (p.get("txns") or {}).get("m5") or {}
+                pc = p.get("priceChange") or {}
                 res[a] = {"p": float(p.get("priceUsd") or 0), "liq": liq, "mc": p.get("marketCap") or p.get("fdv") or 0,
                           "v5": (p.get("volume") or {}).get("m5") or 0, "b5": tx.get("buys", 0), "s5": tx.get("sells", 0),
-                          "cree": (p.get("pairCreatedAt") or 0) / 1000, "url": p.get("url")}
+                          "cree": (p.get("pairCreatedAt") or 0) / 1000, "url": p.get("url"),
+                          "paire": p.get("pairAddress"), "h1": pc.get("h1") or 0, "m5": pc.get("m5") or 0}
         time.sleep(0.3)
     return res
 
@@ -80,6 +82,24 @@ def bougies(serie, now):
             out[k] = [k, p, p, p, p, v5]
         else:
             b[2], b[3], b[4], b[5] = max(b[2], p), min(b[3], p), p, max(b[5], v5)
+    return [out[k] for k in sorted(out)]
+
+GECKO_PAR_PASSAGE = 3   # GeckoTerminal : peu de demandes par minute, on garde les plus prometteurs
+
+def historique(paire):
+    """Bougies de 5 min des 50 dernières minutes sur GeckoTerminal (pour juger tout de suite un token qui monte déjà)."""
+    import urllib.request
+    req = urllib.request.Request(f"https://api.geckoterminal.com/api/v2/networks/solana/pools/{paire}/ohlcv/minute?aggregate=5&limit=10&currency=usd",
+                                 headers={"User-Agent": "pepites-scanner/1.0 (script perso)", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        d = json.load(r)
+    return [[int(b[0]), b[1], b[2], b[3], b[4], b[5]] for b in sorted(((d.get("data") or {}).get("attributes") or {}).get("ohlcv_list") or [])]
+
+def fusion(hist, propres):
+    """Historique GeckoTerminal + nos propres relevés (les nôtres priment sur les bougies communes, la dernière est en cours)."""
+    out = {b[0]: list(b) for b in hist}
+    for b in propres:
+        out[b[0]] = b
     return [out[k] for k in sorted(out)]
 
 def juger(c, info, now, cfg):
@@ -126,6 +146,7 @@ def passage(journal, now, cfg):
             del suivis[a]
     actifs = sorted(suivis, key=lambda a: -suivis[a]["vu"])[:MAX_SUIVIS]
     rel = releve(actifs)
+    a_voir = []
     for a in actifs:
         s, info = suivis[a], rel.get(a)
         if not info or not info["p"]:
@@ -139,12 +160,34 @@ def passage(journal, now, cfg):
         if info["liq"] < 1000 or info["p"] < 0.1 * s["pmax"]:   # caisse vide ou effondré : on arrête
             s["mort"] = True
             continue
-        ok, det = juger(bougies(s["serie"], now), info, now, cfg)
+        c = bougies(s["serie"], now)
+        if s.get("hist") and now - s.get("hist_t", 0) < 15 * 60:
+            c = fusion(s["hist"], c)
+        ok, det = juger(c, info, now, cfg)
         if ok:
             signaux.append({"addr": a, "symbol": s["sym"], "t": now, "p": info["p"], "liq": info["liq"], "mc": info["mc"],
                             "url": info.get("url"), "src": s["src"], "vu": s["vu"], **det})
             deja.add(a)
             print(f"ESCALIER repéré {s['sym']} : ×{det['hausse']} en 30 min, {det['montees']} montées sur 6")
+        elif (len(c) < 7 and info.get("paire") and 1 + cfg["escg_hausse_min"] / 100 <= 1 + info["h1"] / 100 <= cfg["escg_hausse_max"] * 1.5
+              and info["m5"] >= 0 and info["liq"] >= cfg["escg_liq_min"] and now - s.get("hist_t", 0) > 10 * 60):
+            a_voir.append((info["h1"], a, info))   # ⚡ il monte déjà : on ira chercher son historique pour juger tout de suite
+    # ⚡ démarrage immédiat : historique GeckoTerminal des plus prometteurs, puis jugement tout de suite
+    for _, a, info in sorted(a_voir, key=lambda x: -x[0])[:GECKO_PAR_PASSAGE]:
+        s = suivis[a]
+        s["hist_t"] = now
+        try:
+            s["hist"] = historique(info["paire"])
+        except Exception as e:
+            print(f"escaliers GeckoTerminal {s['sym']} : {type(e).__name__}")
+            continue
+        ok, det = juger(fusion(s["hist"], bougies(s["serie"], now)), info, now, cfg)
+        if ok:
+            signaux.append({"addr": a, "symbol": s["sym"], "t": now, "p": info["p"], "liq": info["liq"], "mc": info["mc"],
+                            "url": info.get("url"), "src": s["src"], "vu": s["vu"], "rapide": True, **det})
+            deja.add(a)
+            print(f"ESCALIER repéré (immédiat) {s['sym']} : ×{det['hausse']} en 30 min, {det['montees']} montées sur 6")
+        time.sleep(2)
     d.update(suivis={a: s for a, s in suivis.items() if a not in deja}, signaux=signaux[-500:], t=now,
              nb_suivis=len(actifs))
     ecrire(d)
