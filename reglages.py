@@ -202,6 +202,15 @@ def lire():
                 os.replace(FICHIER + ".tmp", FICHIER)
             except OSError:
                 pass
+        if not brut.get("_mise1912"):   # une seule fois : le robot mise comme la strategie, 0,1 SOL (demande du 19/12)
+            cfg["achat_mise_sol"] = 0.1
+            try:
+                brut.update(achat_mise_sol=0.1, _mise1912=True)
+                with open(FICHIER + ".tmp", "w") as f:
+                    json.dump(brut, f, ensure_ascii=False, indent=1)
+                os.replace(FICHIER + ".tmp", FICHIER)
+            except OSError:
+                pass
         if not brut.get("_tri1812"):   # une seule fois : tri du 18/12, on garde TOP + les methodes 3, 4, 5
             NOUV = dict(TRI_1812)
             cfg.update(NOUV)
@@ -246,5 +255,5 @@ def valider(donnees):
 
 def enregistrer(cfg):
     with open(FICHIER + ".tmp", "w") as f:
-        json.dump(dict(cfg, _mc5m=True, _lance200k=True, _precoce100k=True, _tri1812=True, _illim1812=True), f, indent=1)
+        json.dump(dict(cfg, _mc5m=True, _lance200k=True, _precoce100k=True, _tri1812=True, _illim1812=True, _mise1912=True), f, indent=1)
     os.replace(FICHIER + ".tmp", FICHIER)
