@@ -106,7 +106,7 @@ def envoyer(texte):
     except Exception as e:
         print(f"telegram selection : {type(e).__name__}")
 
-def demande_robot(t, now, esc_x=None):
+def demande_robot(t, now, esc_x=None, escalier=False):
     """Depose une demande pour le robot d'achat (service pepites-achat), marquee « top »."""
     d = os.path.join(reglages.DIR, "achats", "demandes")
     if not os.path.isdir(d):
@@ -115,7 +115,7 @@ def demande_robot(t, now, esc_x=None):
         f = os.path.join(d, f"{int(now)}_top_{t['addr']}.json")
         with open(f + ".tmp", "w") as fh:
             json.dump({"addr": t["addr"], "symbol": t["symbol"], "tag": t.get("tag") or t.get("tag_test"), "t": now,
-                       "url": t.get("url"), "source": "top", "note": t.get("note"), "esc_x": esc_x}, fh)
+                       "url": t.get("url"), "source": "top", "note": t.get("note"), "esc_x": esc_x, "escalier": bool(escalier)}, fh)
         os.replace(f + ".tmp", f)
     except OSError as e:
         print(f"demande robot {t['symbol']} : {e}")
@@ -204,7 +204,9 @@ def acheter_sans_radar(tous, d, now, c, vus):
         if raisons and c.get("antirug_actif"):
             continue
         j = {"publie": True, "symbol": t["symbol"], "tag": t.get("tag") or t.get("tag_test"), "addr": t["addr"],
-             "t0": now, "p0": t["price"], "liq0": t.get("liq") or 0, "regle": {"tout": c["esc_x"]} if esc else {}}
+             "t0": now, "p0": t["price"], "liq0": t.get("liq") or 0}
+        obj = c["esc_x"] if esc else (c.get("top_x") or None)
+        j["regle"] = {"tout": obj} if obj else {}
         entrainement.avancer(j, t["price"], t.get("liq") or 0, now, c, cles=[METHODE])
         sr.append({"addr": t["addr"], "symbol": t["symbol"], "t": now, "mise": c["sel_mise"], "note": t["note"],
                    "source": "vraie alerte" if t.get("tag") else {"nouv": "nouvelle source 🆕"}.get(t.get("src_test"), "entrée plus tôt ⏩"),
@@ -257,8 +259,9 @@ def passage(tous, journal, now, c, marches):
             continue
         j = {"publie": True, "symbol": t["symbol"], "tag": t.get("tag") or t.get("tag_test"), "addr": t["addr"],
              "t0": now, "p0": t["price"], "liq0": t.get("liq") or 0}
-        if esc:
-            j["regle"] = {"tout": c["esc_x"]}   # 🪜 on revend tout a x1,6, on n'attend pas x2
+        obj = c["esc_x"] if esc else (c.get("top_x") or None)
+        if obj:
+            j["regle"] = {"tout": obj}   # 🎯 on revend tout a x1,6 (🪜 escalier : esc_x), on n'attend pas x2
         entrainement.avancer(j, t["price"], t.get("liq") or 0, now, c, cles=[METHODE])
         p = {"addr": t["addr"], "symbol": t["symbol"], "t": now, "mise": c["sel_mise"], "note": t["note"],
              "source": "vraie alerte" if t.get("tag") else {"radar": "radar 📡", "nouv": "nouvelle source 🆕"}.get(t.get("src_test"), "entrée plus tôt ⏩"),
@@ -267,17 +270,18 @@ def passage(tous, journal, now, c, marches):
              "sec": ((t.get("securite") or {}).get("infos") or (d.get("sec") or {}).get(t["addr"], {}).get("infos"))}
         pos.append(p)
         jx = copy.deepcopy(j)
-        jx["regle"] = {"tout": X16}
-        d.setdefault("x16", []).append(dict(p, j=jx, sec=None))   # 🧪 copie pour le wallet test x1,6
+        jx["regle"] = {} if c.get("top_x") else {"tout": X16}   # 🧪 copie avec l'autre regle : ancienne (si le TOP est a x1,6) ou x1,6
+        d.setdefault("x16", []).append(dict(p, j=jx, sec=None))
         deja.add(t["addr"])
-        demande_robot(t, now, c["esc_x"] if esc else None)   # le robot d'achat suit ce wallet si « achat_top » est coché
+        demande_robot(t, now, obj, esc)   # le robot d'achat suit ce wallet si « achat_top » est coché
         b = bilan(d, c)
         envoyer(f"{TETE}\n🛒 <b>ACHAT</b> — {sol(c['sel_mise'])}\n💎 <b>{html.escape(t['symbol'])}</b> {bot.rond(j['tag'])}   ⭐ <b>{t['note']}/100</b>\n\n"
                 f"💰 Vaut <b>{scanner.fmt_usd(t['mc'])}</b> · créé il y a {bot.duree(t['age_h'])}\n"
                 f"📈 {bot.pc(t.get('h1p'))} sur 1 h · {bot.pc(t.get('h24p'))} sur 24 h\n"
                 f"🔎 Trouvé par : {p['source']}\n"
                 + (f"🪜 <b>Token escalier</b> (montée lente poussée par un robot) : revente de <b>tout à ×{str(c['esc_x']).replace('.', ',')}</b> · stop −50 %\n\n" if esc else
-                   f"🎯 Revente : moitié à ×2, le reste s'il recule de {c['top_recul']:g} % · revend à ×1 si ça retombe après ×1,5 · stop −50 %\n\n") +
+                   (f"🎯 Revente : <b>tout à ×{str(c['top_x']).replace('.', ',')}</b> · revend à ×1 si ça retombe après ×1,5 · stop −50 %\n\n" if c.get("top_x") else
+                    f"🎯 Revente : moitié à ×2, le reste s'il recule de {c['top_recul']:g} % · revend à ×1 si ça retombe après ×1,5 · stop −50 %\n\n")) +
                 f"💼 Solde {sol(b['solde'])} · {b['ouverts']}/{c['sel_max']} achats en cours\n"
                 f"📊 <a href=\"{html.escape(t.get('url') or '')}\">DexScreener</a>\n<code>{html.escape(t['addr'])}</code>")
         if not esc:
@@ -296,7 +300,7 @@ def passage(tous, journal, now, c, marches):
                 jx["regle"] = {"tout": X16}
                 d.setdefault("x16", []).append(dict(p, j=jx, sec=None))
         d["_x16"] = True
-    for p in pos + (d.get("fantomes") or []) + (d.get("srad") or []):   # 🎯 apres x2, le reste part s'il recule de top_recul % depuis son plus haut
+    for p in pos + (d.get("fantomes") or []) + (d.get("srad") or []) + (d.get("x16") or []):   # 🎯 apres x2, le reste part s'il recule de top_recul % depuis son plus haut
         if ouverte(p):
             p["j"].setdefault("regle", {})["recul"] = c["top_recul"] / 100
     # 2) suivi des positions ouvertes : ventes

@@ -327,7 +327,8 @@ def classement(journal=None, c=None):
                        f"vus il y a moins de 15 min, sécurité OK. {c['sel_max']} tokens maximum en même temps."
                        + (f" 🛡 Anti-rug : il n'achète pas un token arrivé depuis moins de {c['antirug_age_min']:g} min, ni si la liquidité est sous {c['antirug_liq']:,.0f} $".replace(",", " ")
                           + f" ou si les insiders ont {c['antirug_seuil']:g} % ou plus." if c.get("antirug_actif") else ""),
-                revend=f"Vend la moitié à ×2, puis le reste dès que le prix recule de {c['top_recul']:g} % depuis son plus haut. Dès que le prix a fait ×1,5, il revend tout s'il retombe au prix d'achat. Stop : tout vendu à −50 %."
+                revend=(f"Vend TOUT dès ×{c['top_x']:g}".replace(".", ",") + ". Dès que le prix a fait ×1,5, il revend tout s'il retombe au prix d'achat. Stop : tout vendu à −50 %." if c.get("top_x") else
+                        f"Vend la moitié à ×2, puis le reste dès que le prix recule de {c['top_recul']:g} % depuis son plus haut. Dès que le prix a fait ×1,5, il revend tout s'il retombe au prix d'achat. Stop : tout vendu à −50 %.")
                        + (f" 🪜 Token « escalier » (montée lente poussée par un robot) : il revend tout à ×{c['esc_x']:g}." if c.get("esc_actif") else ""),
                 mise=c["sel_mise"], role=f"Il ne prend que les tokens les mieux notés ⭐ (test « petit budget » : {c['sel_capital_eur']:g} € de départ).")
     except Exception:
@@ -335,10 +336,12 @@ def classement(journal=None, c=None):
     try:
         dsel = selection.lire()
         if dsel.get("x16"):
-            ajouter("🧪 TOP ×1,6 (test)", "argent", "les mêmes tokens que 🎯 TOP ⭐", selection.bilan(dsel, c, "x16"), lignes_selection(c, "x16"),
+            anc = bool(c.get("top_x"))
+            ajouter("🧪 TOP ancienne règle (test)" if anc else "🧪 TOP ×1,6 (test)", "argent", "les mêmes tokens que 🎯 TOP ⭐", selection.bilan(dsel, c, "x16"), lignes_selection(c, "x16"),
                     achete="Exactement les mêmes tokens que le wallet 🎯 TOP ⭐, au même moment et au même prix (depuis le 19/12).",
-                    revend=f"Vend tout dès ×{selection.X16:g}".replace(".", ",") + ". Tout au prix d'achat s'il retombe après ×1,5. Stop : tout vendu à −50 %, ou s'il y a un rug.",
-                    mise=c["sel_mise"], role="Test : est-ce qu'encaisser tout à ×1,6 rapporte plus que la revente actuelle du TOP ?")
+                    revend=(f"L'ancienne règle du TOP : moitié à ×2, puis le reste dès que le prix recule de {c['top_recul']:g} % depuis son plus haut. Tout au prix d'achat s'il retombe après ×1,5. Stop : tout vendu à −50 %." if anc else
+                            f"Vend tout dès ×{selection.X16:g}".replace(".", ",") + ". Tout au prix d'achat s'il retombe après ×1,5. Stop : tout vendu à −50 %, ou s'il y a un rug."),
+                    mise=c["sel_mise"], role="Test : est-ce que le TOP gagnait plus avec son ancienne règle (attendre ×2) ?" if anc else "Test : est-ce qu'encaisser tout à ×1,6 rapporte plus que la revente actuelle du TOP ?")
     except Exception:
         pass
     try:
@@ -358,7 +361,8 @@ def classement(journal=None, c=None):
                  if c.get("achat_top") else f"Les vraies alertes {', '.join(cats) or '(aucune catégorie cochée)'}, {c['achat_max_jour']:g} achats maximum par jour.")
         ajouter(NOM_PRINCIPAL, "argent", quoi_p, principal(c), lignes_principal(c),
                 achete=ach_p,
-                revend="Vend la moitié à ×2, puis la moitié du reste à chaque palier (×5, ×10…). " + ("Tout au prix d'achat s'il retombe après ×1,5. " if c.get("achat_top") else "") + "Tout vendu s'il perd 50 %, s'il retombe de moitié après ×2, ou s'il y a un rug.",
+                revend=(f"Comme le 🎯 TOP : vend TOUT dès ×{c['top_x']:g}".replace(".", ",") + ". Tout au prix d'achat s'il retombe après ×1,5. Tout vendu s'il perd 50 % ou s'il y a un rug." if c.get("achat_top") and c.get("top_x") else
+                        "Vend la moitié à ×2, puis la moitié du reste à chaque palier (×5, ×10…). " + ("Tout au prix d'achat s'il retombe après ×1,5. " if c.get("achat_top") else "") + "Tout vendu s'il perd 50 %, s'il retombe de moitié après ×2, ou s'il y a un rug."),
                 mise=c["achat_mise_sol"], role="La copie exacte de ton futur vrai wallet : le jour où tu coches « Mode RÉEL », c'est lui qui achète pour de vrai.")
     except Exception:
         pass

@@ -168,7 +168,7 @@ def wallet_nom(reel):
 
 RAISONS = {"chute": "stop : chute de −50 %", "retombe": "ça retombe", "rug": "rug", "fin du suivi": "fin du suivi",
            "x1": "revenu au prix d'achat après ×1,5", "manuel": "vendu à la main depuis le tableau de bord",
-           "escalier": "objectif du token escalier atteint"}
+           "escalier": "objectif du token escalier atteint", "objectif": "objectif atteint"}
 
 def raison_claire(r):
     return RAISONS.get(r, r.replace("palier x", "objectif ×"))
@@ -234,13 +234,14 @@ def acheter(dem, cfg, cle, adresse, positions, etat, prix):
                       "mise": mise + (0 if reel else FRAIS_SIM), "tokens": tokens, "tokens_restants": tokens,
                       "px0": m[0], "liq0": m[1], "pmax": m[0], "paliers": [], "ventes": [],
                       "sol_recu": 0.0, "ouverte": True, "sig": sig, "strategie": "top" if top else "alertes",
-                      "note": dem.get("note"), "esc_x": dem.get("esc_x")})
+                      "note": dem.get("note"), "esc_x": dem.get("esc_x"), "escalier": dem.get("escalier", True)})
     lien = f"\n<a href=\"https://solscan.io/tx/{sig}\">Voir la transaction</a>" if sig else ""
     import bot
     return (f"🛒 {wallet_nom(reel)} · <b>ACHAT</b>\n"
             f"💎 <b>{html.escape(nom)}</b> {bot.rond(dem.get('tag'))}" + (f"   ⭐ {dem['note']}/100" if dem.get("note") is not None else "") + "\n"
             f"💸 {sol(mise)} misés\n"
-            + (f"🪜 <i>Token escalier : revente de tout à ×{str(dem['esc_x']).replace('.', ',')}, tout à −{cfg['sortie_chute']:g} % ou au rug.</i>{lien}" if dem.get("esc_x") else
+            + (f"{'🪜 <i>Token escalier : r' if dem.get('escalier', True) else '🎯 <i>R'}evente de tout à ×{str(dem['esc_x']).replace('.', ',')}"
+               + (", tout au prix d'achat s'il retombe après ×1,5" if top else "") + f", tout à −{cfg['sortie_chute']:g} % ou au rug.</i>{lien}" if dem.get("esc_x") else
                f"<i>Revente auto : moitié à ×{cfg['sortie_x']:g}"
                + (f", le reste s'il recule de {cfg['top_recul']:g} % depuis son plus haut, tout au prix d'achat s'il retombe après ×1,5" if top else "")
                + f", tout à −{cfg['sortie_chute']:g} % ou au rug.</i>{lien}"))
@@ -290,7 +291,7 @@ def surveiller(positions, prix, cfg, cle, adresse):
         elif x <= 1 - cfg["sortie_chute"] / 100:
             action = (1, "chute", None)
         elif p.get("esc_x") and x >= p["esc_x"]:
-            action = (1, "escalier", None)   # 🪜 token escalier : on prend le gain et on sort avant que la reserve soit retiree
+            action = (1, "escalier" if p.get("escalier", True) else "objectif", None)   # 🪜 token escalier : on prend le gain et on sort avant que la reserve soit retiree
         elif p.get("strategie") == "top" and p["pmax"] >= 1.5 * p["px0"] and x <= 1.0:
             action = (1, "x1", None)   # methode du wallet TOP : on ne laisse pas un gain redevenir une perte
         elif f"x{cfg['sortie_x']:g}" in p["paliers"] and px <= (1 - (cfg["top_recul"] / 100 if p.get("strategie") == "top" else 0.5)) * p["pmax"]:
@@ -302,7 +303,7 @@ def surveiller(positions, prix, cfg, cle, adresse):
                 if x >= m and f"x{m:g}" not in p["paliers"]:
                     action = (0.5, f"palier x{m:g}", f"x{m:g}")
                     break   # un palier par tour
-        if action and action[0] >= 1 and action[1] not in ("fin du suivi", "escalier"):
+        if action and action[0] >= 1 and action[1] not in ("fin du suivi", "escalier", "objectif"):
             # tout vendre seulement si c'est encore vrai 3 tours de suite (environ 1 min) : un token qui change
             # de bourse (pump.fun -> PumpSwap) semble « vide » quelques instants, ce n'est pas un rug
             p["alerte_vente"] = p.get("alerte_vente", 0) + 1
