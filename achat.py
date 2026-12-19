@@ -27,7 +27,8 @@ SOL = "So11111111111111111111111111111111111111112"
 LAMPORTS = 1_000_000_000
 UA = {"User-Agent": "pepites-scanner/1.0 (script perso)", "Accept": "application/json"}
 RESERVE = 0.01          # SOL gardes pour les frais du reseau
-FRAIS_SIM = 0.0001      # frais estimes par operation en simulation (SOL)
+FRAIS_SIM = 0.001       # frais estimes par operation en simulation (SOL) : frais de base + pourboire de priorite (plafond reel 0,001)
+CAUTION_SIM = 0.00204   # caution bloquee par Solana au 1er achat d'un token (compte du token), comptee comme une depense tant qu'on ne la recupere pas
 PAUSE = 20              # secondes entre deux tours
 DEMANDE_MAX_AGE = 600   # une demande de plus de 10 min est trop vieille : on n'achete pas en retard
 try:
@@ -232,7 +233,7 @@ def acheter(dem, cfg, cle, adresse, positions, etat, prix):
         tokens = int(q["outAmount"])
     positions.append({"id": f"{int(time.time())}-{dem['addr'][:6]}", "addr": dem["addr"], "symbol": nom,
                       "tag": dem.get("tag"), "url": dem.get("url"), "t": time.time(), "reel": reel,
-                      "mise": mise + (0 if reel else FRAIS_SIM), "tokens": tokens, "tokens_restants": tokens,
+                      "mise": mise + (0 if reel else FRAIS_SIM + CAUTION_SIM), "tokens": tokens, "tokens_restants": tokens,
                       "px0": m[0], "liq0": m[1], "pmax": m[0], "paliers": [], "ventes": [],
                       "sol_recu": 0.0, "ouverte": True, "sig": sig, "strategie": "top" if top else "alertes",
                       "note": dem.get("note"), "esc_x": dem.get("esc_x"), "escalier": dem.get("escalier", True)})
@@ -428,7 +429,16 @@ def main():
                 ecrire(ETAT, etat)
             except OSError:
                 pass
-        time.sleep(PAUSE)
+        attendre()
+
+def attendre():
+    """Pause entre deux tours, mais on repart tout de suite si une demande arrive (achat ou bouton Vendre) :
+    le robot est « prevenu en direct » au lieu d'attendre sa prochaine ronde."""
+    fin, deja = time.time() + PAUSE, set(glob.glob(os.path.join(DEMANDES, "*.json")))   # fichier coince : on ne boucle pas dessus
+    while time.time() < fin:
+        time.sleep(1)
+        if set(glob.glob(os.path.join(DEMANDES, "*.json"))) - deja:
+            return
 
 if __name__ == "__main__":
     main()
