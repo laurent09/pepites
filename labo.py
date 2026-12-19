@@ -167,8 +167,22 @@ def regle(R, c, esc):
         g["moitie"] = R["moitie_x"]
     return g
 
+def graine_1912(c):
+    """Une seule fois (demande du 19/12) : stratégie d'essai « Moitié à ×1,3 » = ×1,6 qui vend la moitié dès ×1,3."""
+    conf = _lire(CONF, {})
+    if conf.get("_m13_1912"):
+        return
+    action("creer", {"nom": "Moitié à ×1,3", "regl": {"moitie_x": 1.3, "tout_x": c.get("top_x") or 1.6}}, c)
+    conf = _lire(CONF, {})
+    conf["_m13_1912"] = True
+    _ecrire(CONF, conf)
+
 def passage(tous, dsel, now, c, vus, marches):
     import selection
+    try:
+        graine_1912(c)
+    except OSError as e:
+        print(f"labo graine : {e}")
     ss = strats()
     if not ss:
         return

@@ -48,6 +48,13 @@ def b58enc(b):
         s = B58[r] + s
     return "1" * (len(b) - len(b.lstrip(b"\0"))) + s
 
+def b58dec(s):
+    n = 0
+    for ch in s:
+        n = n * 58 + B58.index(ch)
+    b = n.to_bytes((n.bit_length() + 7) // 8, "big") if n else b""
+    return b"\0" * (len(s) - len(s.lstrip("1"))) + b
+
 # ---------- wallet ----------
 def wallet():
     """Charge (ou cree au premier demarrage) la cle du wallet. Renvoie (cle_privee, adresse)."""
@@ -86,6 +93,32 @@ def solde_sol(adresse):
 def solde_token(adresse, mint):
     r = rpc("getTokenAccountsByOwner", adresse, {"mint": mint}, {"encoding": "jsonParsed", "commitment": "confirmed"})
     return sum(int(a["account"]["data"]["parsed"]["info"]["tokenAmount"]["amount"]) for a in r["value"])
+
+def fermer_comptes(cle, adresse, mint):
+    """🔒 Recupere la caution (~0,002 SOL) : ferme le(s) compte(s) VIDE(s) de ce token dans le wallet.
+    Instruction CloseAccount (n° 9) du programme du token (Token ou Token-2022). Renvoie les SOL recuperes."""
+    r = rpc("getTokenAccountsByOwner", adresse, {"mint": mint}, {"encoding": "jsonParsed", "commitment": "confirmed"})
+    vides = [(a["pubkey"], a["account"]["owner"], a["account"]["lamports"]) for a in r["value"]
+             if int(a["account"]["data"]["parsed"]["info"]["tokenAmount"]["amount"]) == 0]
+    total = 0
+    for compte, programme, lamports in vides:
+        bh = b58dec(rpc("getLatestBlockhash", {"commitment": "confirmed"})["value"]["blockhash"])
+        moi, cpt, prog = b58dec(adresse), b58dec(compte), b58dec(programme)
+        # en-tete : 1 signataire, 0 signataire en lecture seule, 1 compte en lecture seule (le programme)
+        message = (bytes([1, 0, 1, 3]) + moi + cpt + prog + bh
+                   + bytes([1, 2, 3, 1, 0, 0, 1, 9]))   # 1 instruction : programme n°2, comptes [compte, destination=moi, proprietaire=moi], donnees [9]
+        tx = bytes([1]) + cle.sign(message) + message
+        sig = rpc("sendTransaction", base64.b64encode(tx).decode(),
+                  {"encoding": "base64", "preflightCommitment": "confirmed"})
+        for _ in range(20):
+            time.sleep(2)
+            st = rpc("getSignatureStatuses", [sig])["value"][0]
+            if st and st.get("err"):
+                raise RuntimeError(f"fermeture refusée ({json.dumps(st['err'])[:60]})")
+            if st and st.get("confirmationStatus") in ("confirmed", "finalized"):
+                total += lamports / LAMPORTS
+                break
+    return total
 
 def devis(entree, sortie, montant, cfg):
     q = (f"{JUP}/quote?inputMint={entree}&outputMint={sortie}&amount={int(montant)}"
@@ -305,9 +338,20 @@ def vendre(p, part, raison, cfg, cle, adresse, x):
     p["ventes"].append({"t": time.time(), "raison": raison, "x": round(x, 2), "tokens": quantite, "sol": recu, "sig": sig})
     if p["tokens_restants"] <= 0 or part >= 1:
         p["ouverte"] = False
+    if not p["ouverte"] and not p.get("caution"):   # 🔒 on recupere la caution du compte du token
+        if p["reel"]:
+            try:
+                time.sleep(3)
+                p["caution"] = round(fermer_comptes(cle, adresse, p["addr"]), 6)
+            except Exception as e:
+                print(f"caution {p['symbol']} : {type(e).__name__} {e}", flush=True)
+        else:
+            p["caution"] = CAUTION_SIM
+        p["sol_recu"] += p.get("caution") or 0
     bilan = p["sol_recu"] - p["mise"]
     fin = (f"\n{'✅' if bilan >= 0 else '❌'} <b>Terminé : {'+' if bilan >= 0 else '−'}{sol(abs(bilan))}</b> "
-           f"({sol(p['mise'])} misés → {sol(p['sol_recu'])} récupérés)") if not p["ouverte"] else "\n<i>Le reste continue.</i>"
+           f"({sol(p['mise'])} misés → {sol(p['sol_recu'])} récupérés"
+           + (f", dont {sol(p['caution'])} de caution" if p.get("caution") else "") + ")") if not p["ouverte"] else "\n<i>Le reste continue.</i>"
     lien = f"\n<a href=\"https://solscan.io/tx/{sig}\">Voir la transaction</a>" if sig else ""
     icone = "🟩" if x >= 1 else "🟥"
     import bot
