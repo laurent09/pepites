@@ -269,6 +269,12 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path in ("/", "/index.html"):
+            try:   # nouvelle application (app.html, a cote de web.py) ; l'ancienne reste sur /ancien
+                with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "app.html"), encoding="utf-8") as f:
+                    return self.envoyer(200, f.read(), "text/html; charset=utf-8")
+            except OSError:
+                return self.envoyer(200, PAGE, "text/html; charset=utf-8")
+        if self.path == "/ancien":
             return self.envoyer(200, PAGE, "text/html; charset=utf-8")
         if self.path == "/api/sante":   # public et minimal : permet de verifier que tout tourne, sans connexion
             return self.envoyer(200, sante())
