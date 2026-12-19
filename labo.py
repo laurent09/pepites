@@ -12,24 +12,43 @@ MAX_STRATS = 8
 PREFIXE = "🧪 Labo · "
 
 # (clé, libellé, explication, type b=oui/non n=nombre, unité, pas, min, max, thème, réglage ×1,6 correspondant)
+# (clé, libellé, ce que ça fait, type b=oui/non n=nombre, unité, pas, min, max, thème, réglage ×1,6 correspondant,
+#  effet si Oui / si on monte, effet si Non / si on baisse)
 CHAMPS = [
-    ("src_alerte", "Acheter les vraies alertes", "Les tokens annoncés dans le groupe Telegram.", "b", "", 0, 0, 0, "🔎 Quels tokens", None),
-    ("src_radar", "Acheter les tokens du 📡 radar", "Les tokens qui sortent de pump.fun, repérés par le radar.", "b", "", 0, 0, 0, "🔎 Quels tokens", None),
-    ("src_nouv", "Acheter ceux de la 🆕 nouvelle source", "", "b", "", 0, 0, 0, "🔎 Quels tokens", None),
-    ("src_precoce", "Acheter les ⏩ entrées plus tôt", "Les tokens repérés avant une vraie alerte.", "b", "", 0, 0, 0, "🔎 Quels tokens", None),
-    ("note_min", "Note minimum", "En dessous, elle n'achète pas.", "n", "/100", 5, 0, 100, "🔎 Quels tokens", "sel_note_min"),
-    ("frais_min", "Token vu il y a moins de", "Au-delà, elle considère qu'elle arrive trop tard.", "n", "min", 5, 1, 180, "🔎 Quels tokens", None),
-    ("securite", "Sécurité Rugcheck", "Oui = elle n'achète pas un token refusé par Rugcheck (mint, freeze, gros portefeuilles…).", "b", "", 0, 0, 0, "🛡 Protection", None),
-    ("antirug_actif", "Anti-rug", "Oui = elle n'achète pas un token trop jeune, trop peu liquide ou tenu par les initiés.", "b", "", 0, 0, 0, "🛡 Protection", "antirug_actif"),
-    ("antirug_age_min", "Anti-rug : âge minimum sur PumpSwap", "", "n", "min", 1, 0, 1440, "🛡 Protection", "antirug_age_min"),
-    ("antirug_liq", "Anti-rug : liquidité minimum", "", "n", "$", 500, 0, 1000000, "🛡 Protection", "antirug_liq"),
-    ("antirug_seuil", "Anti-rug : initiés au maximum", "Au-dessus de ce %, elle n'achète pas.", "n", "%", 1, 1, 100, "🛡 Protection", "antirug_seuil"),
-    ("esc_actif", "Tokens « escalier » 🪜", "Oui = elle les achète même si l'anti-rug liquidité les bloquerait, et les revend tout à ×1,6.", "b", "", 0, 0, 0, "🛡 Protection", "esc_actif"),
-    ("tout_x", "Revendre tout à", "1,6 = +60 %. 0 = ancienne règle (moitié à ×2, le reste s'il recule).", "n", "×", 0.1, 0, 100, "💰 Revente", "top_x"),
-    ("moitie_x", "Revendre la moitié à", "0 = non. Ex. 1,3 : la moitié part à +30 %, le reste suit la règle du dessus.", "n", "×", 0.05, 0, 10, "💰 Revente", None),
-    ("stop", "Stop : tout vendre si le prix perd", "", "n", "%", 5, 10, 95, "💰 Revente", "sortie_chute"),
-    ("mise", "Mise fictive par achat", "", "n", "SOL", 0.01, 0.01, 10, "🎒 Mise", "sel_mise"),
-    ("max", "Tokens gardés en même temps, au maximum", "", "n", "", 1, 1, 50, "🎒 Mise", "sel_max"),
+    ("src_alerte", "Acheter les vraies alertes", "Les tokens annoncés dans le groupe Telegram : déjà repérés comme prometteurs par le robot.",
+     "b", "", 0, 0, 0, "🔎 Quels tokens", None, "Elle achète les tokens les plus vérifiés.", "Elle ignore les alertes et ne prend que les autres sources."),
+    ("src_radar", "Acheter les tokens du 📡 radar", "Le radar repère chaque minute les tokens qui sortent tout juste de pump.fun, AVANT toute alerte.",
+     "b", "", 0, 0, 0, "🔎 Quels tokens", None, "Elle entre plus tôt : gains possibles plus gros, mais plus de tokens qui s'effondrent.", "Moins d'achats, plus prudent."),
+    ("src_nouv", "Acheter ceux de la 🆕 nouvelle source", "Une 2e source de tokens tout neufs, ajoutée récemment pour en trouver plus.",
+     "b", "", 0, 0, 0, "🔎 Quels tokens", None, "Plus de tokens à choisir, encore peu testés.", "Elle ne prend pas ces tokens."),
+    ("src_precoce", "Acheter les ⏩ entrées plus tôt", "Des tokens qui commencent à bouger, repérés juste avant qu'ils deviennent une vraie alerte.",
+     "b", "", 0, 0, 0, "🔎 Quels tokens", None, "Elle achète avant l'alerte, donc à un prix plus bas, mais sans la confirmation de l'alerte.", "Elle attend que le token soit vraiment alerté."),
+    ("note_min", "Note minimum", "Chaque token reçoit une note sur 100 (sécurité, âge, activité, réseaux…). Elle n'achète qu'à partir de cette note.",
+     "n", "/100", 5, 0, 100, "🔎 Quels tokens", "sel_note_min", "Moins d'achats, des tokens mieux notés.", "Plus d'achats, mais des tokens plus risqués."),
+    ("frais_min", "Token vu il y a moins de", "Temps écoulé depuis que le token a été repéré pour la première fois. Au-delà, elle ne l'achète plus.",
+     "n", "min", 5, 1, 180, "🔎 Quels tokens", None, "Elle achète aussi des tokens repérés depuis longtemps (souvent déjà montés).", "Seulement des tokens tout frais : moins d'achats, mais elle arrive tôt."),
+    ("securite", "Sécurité Rugcheck", "Rugcheck vérifie le token : le créateur peut-il fabriquer des tokens ou bloquer les portefeuilles ? Un seul portefeuille détient-il trop ?",
+     "b", "", 0, 0, 0, "🛡 Protection", None, "Évite les pièges grossiers (conseillé).", "Achète même les tokens refusés : utile pour voir si la sécurité fait rater des gains."),
+    ("antirug_actif", "Anti-rug", "Bloque les tokens qui ressemblent aux arnaques passées : trop jeunes, trop peu d'argent dans la caisse, ou trop tenus par les initiés. Les 3 seuils sont juste en dessous.",
+     "b", "", 0, 0, 0, "🛡 Protection", "antirug_actif", "Moins de chutes brutales, mais quelques bons tokens ratés.", "Plus d'achats, mais plus de « rugs » (créateurs qui partent avec la caisse)."),
+    ("antirug_age_min", "Anti-rug : âge minimum sur PumpSwap", "PumpSwap, c'est là où le token s'échange après pump.fun. Âge minimum qu'il doit avoir là-bas.",
+     "n", "min", 1, 0, 1440, "🛡 Protection", "antirug_age_min", "Elle attend que le token se calme : moins de rugs, mais elle arrive plus tard.", "Elle entre plus tôt : plus risqué."),
+    ("antirug_liq", "Anti-rug : liquidité minimum", "La liquidité, c'est l'argent dans la caisse du token pour acheter et vendre. Petite caisse = le prix s'écroule vite.",
+     "n", "$", 500, 0, 1000000, "🛡 Protection", "antirug_liq", "Seulement des tokens avec une vraie caisse : plus sûr, moins d'achats.", "Accepte les petites caisses : plus d'achats, chutes plus fortes."),
+    ("antirug_seuil", "Anti-rug : initiés au maximum", "Part du token tenue par des groupes de portefeuilles liés entre eux (souvent les créateurs et leurs amis).",
+     "n", "%", 1, 1, 100, "🛡 Protection", "antirug_seuil", "Elle tolère plus d'initiés : plus d'achats, mais ils peuvent tout revendre d'un coup.", "Plus strict : elle refuse dès qu'il y a un peu d'initiés."),
+    ("esc_actif", "Tokens « escalier » 🪜", "Des tokens qui montent lentement et régulièrement, poussés par un robot (des milliers de toutes petites transactions).",
+     "b", "", 0, 0, 0, "🛡 Protection", "esc_actif", "Elle les achète même si l'anti-rug liquidité les bloquerait, et les revend tout à ×1,6.", "Elle les traite comme les autres tokens."),
+    ("tout_x", "Revendre tout à", "Le multiple du prix d'achat où elle revend tout. ×1,6 = +60 %. 0 = ancienne règle (moitié à ×2, puis le reste quand ça redescend).",
+     "n", "×", 0.1, 0, 100, "💰 Revente", "top_x", "Elle vise des gains plus gros, mais plus de tokens retombent avant d'y arriver.", "Elle encaisse plus vite : petits gains, plus souvent."),
+    ("moitie_x", "Revendre la moitié à", "Elle vend la MOITIÉ dès ce multiple, pour mettre une partie du gain à l'abri. Le reste suit la revente du dessus. Non = pas de vente de la moitié.",
+     "n", "×", 0.05, 0, 10, "💰 Revente", None, "Elle sécurise plus tard (gains plus gros, mais moins souvent).", "Elle sécurise très tôt : protège mieux quand ça s'effondre juste après."),
+    ("stop", "Stop : tout vendre si le prix perd", "Si le prix tombe de ce % sous le prix d'achat, elle vend tout pour limiter la perte.",
+     "n", "%", 5, 10, 95, "💰 Revente", "sortie_chute", "Elle supporte plus les secousses, mais les pertes sont plus grosses.", "Elle coupe vite les pertes, mais vend parfois juste avant une remontée."),
+    ("mise", "Mise fictive par achat", "L'argent fictif misé à chaque achat. Ça change la taille des gains en €, pas le % : compare les stratégies en %.",
+     "n", "SOL", 0.01, 0.01, 10, "🎒 Mise", "sel_mise", "Gains et pertes plus gros en €.", "Gains et pertes plus petits en €."),
+    ("max", "Tokens gardés en même temps, au maximum", "Combien de tokens elle peut garder en même temps. Quand elle est au maximum, elle attend d'en revendre un.",
+     "n", "", 1, 1, 50, "🎒 Mise", "sel_max", "Plus d'achats en même temps, donc plus d'argent en jeu.", "Plus sélective : elle rate les tokens arrivés pendant qu'elle est pleine."),
 ]
 
 def defauts(c):
@@ -58,7 +77,7 @@ def strats():
 def valider(regl, base):
     """Ne garde que les champs connus, dans les bornes. Renvoie (réglages, erreurs)."""
     out, err = dict(base), []
-    for k, lib, _, typ, u, _, mn, mx, _, _ in CHAMPS:
+    for k, lib, _, typ, u, _, mn, mx, _, _, _, _ in CHAMPS:
         if k not in regl:
             continue
         if typ == "b":

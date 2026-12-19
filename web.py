@@ -132,8 +132,8 @@ def labo_etat():
     try:
         import labo
         return {"strats": labo.strats(), "defauts": labo.defauts(reglages.lire()), "max": labo.MAX_STRATS, "prefixe": labo.PREFIXE,
-                "champs": [{"k": k, "t": t, "ex": ex, "typ": ty, "u": u, "pas": pas, "min": mn, "max": mx, "g": g, "top": top}
-                           for k, t, ex, ty, u, pas, mn, mx, g, top in labo.CHAMPS]}
+                "champs": [{"k": k, "t": t, "ex": ex, "typ": ty, "u": u, "pas": pas, "min": mn, "max": mx, "g": g, "top": top, "plus": pl, "moins": mo}
+                           for k, t, ex, ty, u, pas, mn, mx, g, top, pl, mo in labo.CHAMPS]}
     except Exception as e:
         return {"strats": [], "erreur": type(e).__name__}
 
