@@ -149,6 +149,7 @@ SCHEMA = {
     "achat_max_jour":     (1000, 1, 1000, "Nombre maximum d'achats par jour (1000 = pas de limite)", "Robot d'achat (ton wallet)"),
     "achat_perte_max_jour": (0.5, 0.01, 100, "Arrêt des achats jusqu'au lendemain après cette perte dans la journée (SOL)", "Robot d'achat (ton wallet)"),
     "achat_slippage":     (15, 0.5, 50, "Écart de prix maximum accepté à l'achat et à la vente (%)", "Robot d'achat (ton wallet)"),
+    "achat_ecart_max":    (20, 1, 500, "Pas d'achat si le vrai prix a déjà monté de plus de (%) depuis que le token a été choisi (trop tard)", "Robot d'achat (ton wallet)"),
     "achat_impact_max":   (5, 0.1, 50, "Pas d'achat si notre achat ferait bouger le prix de plus de (%)", "Robot d'achat (ton wallet)"),
     "bouton_achat":       (True, None, None, "Bouton « Acheter sur Jupiter » sous chaque alerte (chacun avec son propre wallet)", "Entraînement et achat"),
 }

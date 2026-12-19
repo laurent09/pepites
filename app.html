@@ -642,7 +642,8 @@ const SECR=[
    ['achat_capital_fictif','Argent de départ en simulation','Sert seulement à calculer le solde quand il est en simulation.','SOL']]},
   {t:'Sécurité des ordres',k:[
    ['achat_slippage','Écart de prix accepté','Si le prix bouge plus que ça pendant l\'achat ou la vente, l\'ordre est annulé.','%'],
-   ['achat_impact_max','Ne pas acheter si notre achat ferait monter le prix de plus de','Évite les tokens où il y a trop peu d\'argent en caisse.','%']]},
+   ['achat_impact_max','Ne pas acheter si notre achat ferait monter le prix de plus de','Évite les tokens où il y a trop peu d\'argent en caisse.','%'],
+   ['achat_ecart_max','Ne pas acheter si le vrai prix a déjà monté de plus de','Juste avant d\'acheter, le robot demande le vrai prix à Jupiter. Si le token est déjà parti trop haut depuis qu\'il a été choisi, il n\'achète pas : on évite d\'acheter le haut de la vague.','%']]},
   {t:'Seulement si « Copier le wallet 🎯 TOP » est sur Non',k:[
    ['achat_lance','Acheter les alertes 🟢 « lancé »',''],
    ['achat_reveil','Acheter les alertes 🔵 « réveil »',''],

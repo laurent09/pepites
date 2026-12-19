@@ -92,6 +92,33 @@ def devis(entree, sortie, montant, cfg):
          f"&slippageBps={int(cfg['achat_slippage'] * 100)}&restrictIntermediateTokens=true")
     return http(q)
 
+def decimales(mint):
+    """Nombre de decimales du token (6 pour pump.fun)."""
+    try:
+        return int(rpc("getTokenSupply", mint)["value"]["decimals"])
+    except Exception:
+        return 6
+
+def sol_net(p):
+    """SOL vraiment echanges a l'achat (sans les frais ni la caution comptes en simulation)."""
+    return p.get("sol_net") or (p["mise"] - (0 if p.get("reel") else FRAIS_SIM + CAUTION_SIM))
+
+def valeurs_reelles(positions, prix, cfg):
+    """💯 Prix REEL : pour chaque achat en cours, Jupiter dit combien de SOL on recevrait en vendant maintenant.
+    x = SOL recus / SOL payes : c'est le vrai multiple, sans le retard de DexScreener. Le prix utilise par la
+    surveillance devient px0 × x (DexScreener reste la roue de secours et sert a voir la liquidite / les rugs)."""
+    for p in positions:
+        if not p["ouverte"] or not p.get("tokens_restants") or not p.get("tokens"):
+            continue
+        try:
+            q = devis(p["addr"], SOL, p["tokens_restants"], cfg)
+            x = int(q["outAmount"]) / LAMPORTS / (sol_net(p) * p["tokens_restants"] / p["tokens"])
+        except Exception:
+            continue
+        liq = (prix.get(p["addr"]) or (0, p.get("liq0") or 0))[1]
+        prix[p["addr"]] = (p["px0"] * x, liq)
+        p["x_reel"] = round(x, 4)
+
 def compact_u16(b, i=0):
     n, dec = 0, 0
     while True:
@@ -222,6 +249,16 @@ def acheter(dem, cfg, cle, adresse, positions, etat, prix):
     m = marches([dem["addr"]]).get(dem["addr"], (0, 0))
     if not m[0]:
         return f"⏭ {wallet_nom(reel)} · <b>{html.escape(nom)}</b> pas acheté : prix introuvable, pas d'achat."
+    # 💯 prix REEL de cet achat (devis Jupiter), compare au prix vu quand le token a ete choisi
+    try:
+        px_reel = float(q["swapUsdValue"]) / (int(q["outAmount"]) / 10 ** decimales(dem["addr"]))
+    except (KeyError, ValueError, TypeError, ZeroDivisionError):
+        px_reel = 0
+    ref = dem.get("prix") or m[0]
+    ecart = (px_reel / ref - 1) * 100 if px_reel and ref else 0
+    if ecart > cfg["achat_ecart_max"]:
+        return (f"⏭ {wallet_nom(reel)} · <b>{html.escape(nom)}</b> pas acheté : <b>trop tard</b>, le vrai prix a déjà monté de "
+                f"<b>{ecart:.0f} %</b> depuis qu'il a été choisi (limite {cfg['achat_ecart_max']:g} %). On n'achète pas le haut de la vague.")
     sig = None
     if reel:
         sig = echanger(q, cle, adresse)
@@ -234,14 +271,16 @@ def acheter(dem, cfg, cle, adresse, positions, etat, prix):
     positions.append({"id": f"{int(time.time())}-{dem['addr'][:6]}", "addr": dem["addr"], "symbol": nom,
                       "tag": dem.get("tag"), "url": dem.get("url"), "t": time.time(), "reel": reel,
                       "mise": mise + (0 if reel else FRAIS_SIM + CAUTION_SIM), "tokens": tokens, "tokens_restants": tokens,
-                      "px0": m[0], "liq0": m[1], "pmax": m[0], "paliers": [], "ventes": [],
+                      "px0": px_reel or m[0], "px_affiche": m[0], "ecart": round(ecart, 1), "sol_net": mise,
+                      "liq0": m[1], "pmax": px_reel or m[0], "paliers": [], "ventes": [],
                       "sol_recu": 0.0, "ouverte": True, "sig": sig, "strategie": "top" if top else "alertes",
                       "note": dem.get("note"), "esc_x": dem.get("esc_x"), "escalier": dem.get("escalier", True)})
     lien = f"\n<a href=\"https://solscan.io/tx/{sig}\">Voir la transaction</a>" if sig else ""
     import bot
     return (f"🛒 {wallet_nom(reel)} · <b>ACHAT</b>\n"
             f"💎 <b>{html.escape(nom)}</b> {bot.rond(dem.get('tag'))}" + (f"   ⭐ {dem['note']}/100" if dem.get("note") is not None else "") + "\n"
-            f"💸 {sol(mise)} misés\n"
+            f"💸 {sol(mise)} misés"
+            + (f" · prix payé {'+' if ecart >= 0 else '−'}{abs(ecart):.0f} % par rapport au prix vu au choix" if px_reel else "") + "\n"
             + (f"{'🪜 <i>Token escalier : r' if dem.get('escalier', True) else '🎯 <i>R'}evente de tout à ×{str(dem['esc_x']).replace('.', ',')}"
                + (", tout au prix d'achat s'il retombe après ×1,5" if top else "") + f", tout à −{cfg['sortie_chute']:g} % ou au rug.</i>{lien}" if dem.get("esc_x") else
                f"<i>Revente auto : moitié à ×{cfg['sortie_x']:g}"
@@ -379,6 +418,7 @@ def tour(cle, adresse):
         prix = marches(besoin) if besoin else {}
     except Exception as e:
         prix, etat["erreur"] = {}, f"prix : {str(e)[:120]}"
+    valeurs_reelles(positions, prix, cfg)   # 💯 objectif et stop calcules sur le VRAI prix paye et le vrai prix de vente
     messages = surveiller(positions, prix, cfg, cle, adresse)   # les ventes continuent meme si l'achat est coupe
     messages += vendre_a_la_main(ventes_main, positions, prix, cfg, cle, adresse)
     arret = resultat_jour(positions, prix) <= -cfg["achat_perte_max_jour"]

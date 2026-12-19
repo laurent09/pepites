@@ -115,7 +115,7 @@ def demande_robot(t, now, esc_x=None, escalier=False):
         f = os.path.join(d, f"{int(now)}_top_{t['addr']}.json")
         with open(f + ".tmp", "w") as fh:
             json.dump({"addr": t["addr"], "symbol": t["symbol"], "tag": t.get("tag") or t.get("tag_test"), "t": now,
-                       "url": t.get("url"), "source": "top", "note": t.get("note"), "esc_x": esc_x, "escalier": bool(escalier)}, fh)
+                       "url": t.get("url"), "source": "top", "note": t.get("note"), "prix": t.get("price"), "esc_x": esc_x, "escalier": bool(escalier)}, fh)
         os.replace(f + ".tmp", f)
     except OSError as e:
         print(f"demande robot {t['symbol']} : {e}")
