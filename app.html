@@ -133,7 +133,7 @@ pre.bilan{white-space:pre-wrap;font:13px/1.5 system-ui;margin:0}
 <section id="p-tests"><div id="listeG"></div></section>
 <section id="p-analyse"><div class="card"><h2>🔎 Analyser un token</h2><div class="barre"><input class="inp" id="anaAddr" placeholder="Adresse ou lien DexScreener" style="flex:1;min-width:0"><button class="btn" id="anaBtn">Analyser</button></div><div id="anaRes" style="margin-top:10px"></div></div></section>
 <section id="p-scanner"><div class="barre" style="margin-bottom:10px"><button class="btn" id="scanBtn">📡 Scanner maintenant</button><span class="mut" id="scanInfo" style="font-size:12.5px"></span></div><div class="seg" id="segA"><button data-f="tous" class="on">Tous</button><button data-f="ok">✅ Retenus</button><button data-f="ko">❌ Refusés</button></div><div id="listeA"></div></section>
-<section id="p-reglages"><div id="msgR"></div><form id="formR" onsubmit="return false"></form><div class="barre" style="margin-top:6px"><button class="btn" id="saveR">Enregistrer</button><button class="btn sec" id="resetR">⚠️ Tout remettre d'origine</button></div><p class="mut" id="noteR" style="font-size:13px">Les changements s'appliquent au prochain passage du robot (moins d'une minute).</p><div id="barR" class="cache"><span id="barRn"></span><button class="btn sec pt" id="annR" type="button">Annuler</button><button class="btn pt" id="saveR2" type="button">Enregistrer</button></div></section>
+<section id="p-reglages"><div id="msgR"></div><div class="card" id="carteDep"><h2>🏁 Nouveau départ</h2><div class="sous">L'application compte les gains depuis le <b id="depTxt"></b>. Après un gros changement de règle, appuie ici pour repartir de zéro (rien n'est effacé).</div><button class="btn sec" id="depBtn" type="button" style="margin-top:8px">🏁 Repartir de zéro maintenant</button></div><form id="formR" onsubmit="return false"></form><div class="barre" style="margin-top:6px"><button class="btn" id="saveR">Enregistrer</button><button class="btn sec" id="resetR">⚠️ Tout remettre d'origine</button></div><p class="mut" id="noteR" style="font-size:13px">Les changements s'appliquent au prochain passage du robot (moins d'une minute).</p><div id="barR" class="cache"><span id="barRn"></span><button class="btn sec pt" id="annR" type="button">Annuler</button><button class="btn pt" id="saveR2" type="button">Enregistrer</button></div></section>
 <section id="p-regles"><div id="listeRg"></div></section>
 <section id="p-bilan"><div class="card"><pre class="bilan" id="bilan"></pre></div></section>
 <section id="p-serveur"><div class="card" id="serveur"></div><div class="card"><h2>🔁 Derniers passages du robot</h2><div class="scroll"><table><thead><tr><th>Heure</th><th>Regardés</th><th>Retenus</th><th>Publiés</th><th>Bloqués</th><th>État</th></tr></thead><tbody id="listeP"></tbody></table></div></div></section>
@@ -188,6 +188,7 @@ const AIDE={
   <div class="etape"><b class="n">4</b><div><b>🧪 Pour l'instant c'est un test :</b> ${r.achat_reel?'<b class="pos">le robot utilise du vrai argent.</b>':'aucun vrai argent n\'est utilisé. On vérifie que la méthode gagne avant.'}</div></div><p><a href="#lexique">📚 Les mots à connaître →</a></p>`}],
  hero:['💰 Le résultat du robot',()=>`<p>C'est ce que le robot a gagné ou perdu <b>depuis le début</b>, achats terminés + tokens encore en cours.</p><p>${D.reglages.achat_reel?'Il utilise du <b>vrai argent</b>.':'Pour l\'instant c\'est une <b>simulation</b> : il fait exactement comme en vrai, avec les vrais prix, mais sans dépenser d\'argent.'}</p><p>Mise : ${SOLf(D.reglages.achat_mise_sol)} par token (≈ ${EUR(D.reglages.achat_mise_sol)}).</p>`],
  graphe:['📈 Le graphique',()=>`<p>On compare plusieurs façons de faire, <b>comme si on avait mis 10 € à chaque achat</b>.</p><p>La ligne monte quand un token est revendu en gain, elle descend quand il est revendu en perte. Chaque point = une revente.</p><p><b>🎯 Stratégie ×1,6</b> : celle que le bot suit. <b>🧪 Stratégie ×2</b> : mêmes achats, revente à ×2. <b>🧪 Stratégie sans radar</b> : sans les tokens trouvés par le radar. <b>🤖 Bot</b> : ce que fait vraiment le bot avec son wallet.</p><p>Touche le graphique pour voir les chiffres à une heure précise.</p>`],
+ depart:['🏁 Le nouveau départ',()=>`<p>Quand on change une règle importante, on <b>remet les compteurs à zéro</b> : sinon les vieux résultats (avec l'ancienne règle) cachent ce que fait la nouvelle.</p><p>Dernier départ : <b>${dateDep()}</b>.</p><p>Rien n'est effacé : les anciens résultats restent dans « 📦 Avant le … » en bas de la page Wallets. Le patron peut lancer un nouveau départ dans Réglages.</p>`],
  robot:['🤖 Le robot d\'achat',()=>`<p>C'est lui qui <b>achète et revend tout seul</b>, avec son propre wallet.</p><p>Il copie le wallet 🎯 TOP : il achète les mêmes tokens, au même moment.</p><p>🧪 <b>Simulation</b> = il fait comme en vrai mais sans argent. 🟢 <b>Vrai argent</b> = il utilise les SOL de son wallet. Seul le patron peut passer en vrai, avec le bouton vert.</p>`],
  regles_robot:['📏 Ce qu\'il fait',()=>{const r=D.reglages;return `<p>🛒 <b>Il achète</b> ${r.achat_top?`les mêmes tokens que le 🎯 TOP : seulement ceux notés ⭐ ${r.sel_note_min}/100 ou plus, sécurité vérifiée.${r.antirug_actif?` 🛡 Jamais un token arrivé depuis moins de ${r.antirug_age_min} min, avec moins de ${usd(r.antirug_liq)} en caisse, ou avec ${r.antirug_seuil} % d'initiés ou plus.`:''}`:'les alertes '+[r.achat_tot&&'🟡 tôt',r.achat_lance&&'🟢 lancé',r.achat_reveil&&'🔵 réveil'].filter(Boolean).join(', ')+'.'}</p>
   <p>💰 <b>Il revend</b> ${r.achat_top&&r.top_x?`tout à ×${String(r.top_x).replace('.',',')} ; tout au prix d'achat s'il retombe après ×1,5`:`la moitié à ×${String(r.sortie_x).replace('.',',')}, puis le reste`} ; tout s'il perd ${r.sortie_chute} % ou en cas de rug.</p><p>⛔ S'il perd ${SOLf(r.achat_perte_max_jour)} dans la journée, il n'achète plus jusqu'au lendemain.</p>`}],
@@ -238,9 +239,25 @@ $('#cBtn').onclick=async()=>{if($('#cMdp').value!==$('#cMdp2').value)return msg(
  try{await api('/api/creation',{code:$('#cCode').value,nom:$('#cNom').value,mdp:$('#cMdp').value});['#cCode','#cMdp','#cMdp2'].forEach(i=>$(i).value='');await entrer()}catch(e){msg('#msgC',false,e.erreur||'Erreur')}};
 
 /* ---------- chargement ---------- */
-async function charger(){const premier=!D;D=await api('/api/etat');
+const DEP=()=>(D&&D.reglages&&D.reglages.depart_t)||T16;
+const dateDep=()=>{const o=k=>new Intl.DateTimeFormat('fr-FR',Object.assign({timeZone:'Europe/Paris'},k)).format(new Date(DEP()*1000));return o({day:'2-digit',month:'2-digit'})+' à '+Number(o({hour:'numeric',hour12:false}).replace(/\D/g,''))+'h'+o({minute:'2-digit'}).padStart(2,'0')};
+/* Nouveau départ : on ne compte que ce qui a été acheté depuis DEP (les positions encore ouvertes restent). Les anciens chiffres vont dans _avant. */
+function depuisDep(){const t0=DEP();
+ for(const w of D.classement||[]){const av={pct:w.pct,n:w.n,gagnants:w.gagnants,perdants:w.perdants,gain:w.solde-w.capital};
+  const Lg=(w.lignes||[]).filter(l=>l.ouvert||l.t>=t0),f=Lg.filter(l=>!l.ouvert),o=Lg.filter(l=>l.ouvert),som=a=>a.reduce((x,l)=>x+(l.resultat||0),0);
+  Object.assign(w,{_avant:av,lignes:Lg,n:Lg.length,ouverts:o.length,gagnants:f.filter(l=>l.resultat>0).length,perdants:f.filter(l=>!(l.resultat>0)).length,
+   gains:som(f.filter(l=>l.resultat>0)),pertes:som(f.filter(l=>!(l.resultat>0))),en_cours:som(o)});
+  w.solde=w.capital+som(f)+w.en_cours;w.pct=w.capital?Math.round((w.solde-w.capital)/w.capital*1000)/10:0}
+ for(const k of ['fictif','reel']){const W=(D.achat||{})[k];if(!W||!W.lignes)continue;W._avant={ferme:W.ferme,ouvert:W.ouvert,n:W.n};
+  const Lg=W.lignes.filter(l=>l.ouverte||l.t>=t0),f=Lg.filter(l=>!l.ouverte);let c=0;
+  const fin=l=>(l.ventes&&l.ventes.length)?Math.max(...l.ventes.map(v=>v.t)):l.t;
+  W.courbe=f.slice().sort((a,b)=>fin(a)-fin(b)).map(l=>[fin(l),Math.round((c+=l.resultat)*1e6)/1e6]);
+  Object.assign(W,{lignes:Lg,n:Lg.length,ferme:c,ouvert:Lg.filter(l=>l.ouverte).reduce((x,l)=>x+l.resultat,0),gagnants:f.filter(l=>l.resultat>0).length,perdants:f.filter(l=>!(l.resultat>0)).length,
+   gains:f.filter(l=>l.resultat>0).reduce((x,l)=>x+l.resultat,0),pertes:f.filter(l=>!(l.resultat>0)).reduce((x,l)=>x+l.resultat,0)});
+  if(k==='fictif')W.solde=W.capital+W.ferme+W.ouvert}}
+async function charger(){const premier=!D;D=await api('/api/etat');try{depuisDep()}catch(e){console.error('depuisDep',e)}
  $('#moiNom').textContent=D.moi.nom;$('#moiRole').textContent=patron()?'👑 patron':'👀 lecteur';$('#moiRole').className='tag '+(patron()?'ok':'');
- $('#blocUsers').classList.toggle('cache',!patron());['#saveR','#resetR'].forEach(i=>$(i).classList.toggle('cache',!patron()));
+ $('#blocUsers').classList.toggle('cache',!patron());$('#depTxt')&&($('#depTxt').textContent=dateDep());['#saveR','#resetR','#depBtn'].forEach(i=>$(i).classList.toggle('cache',!patron()));
  if(!patron())$('#msgR').innerHTML='<div class="msg ko">👀 Lecture seule : tu vois les réglages mais tu ne peux pas les changer.</div>';
  $('#maj').textContent='🔄 '+heure(Date.now()/1000);
  const f=[rAccueil,rRobot,rWallets,rWallet1,rAlertes,rTests,rScanner,rRegles,rServeur,rLexique];for(const x of f){try{x()}catch(e){console.error(x.name,e)}}
@@ -257,7 +274,7 @@ function rAccueil(){const p=D.passages[0],r=D.reglages,R=D.robots||{},A=D.achat|
  else if(Date.now()/1000-p.t>1800)etat=['ko','⚠️','Le robot ne répond plus',`Dernier passage ${ilya(p.t)}.`];
  else etat=['ok','✅','Tout marche',`Dernier passage ${ilya(p.t)} · ${p.examines} tokens regardés`];
  $('#aEtat').innerHTML=`<div class="etat ${etat[0]}"><div class="ic">${etat[1]}</div><div style="flex:1"><b>${etat[2]}</b><span>${etat[3]}</span></div>${q('accueil')}</div>
-  <div class="pills"><span class="pill">${r.achat_reel?'🟢 Vrai argent':'🧪 Simulation'}</span><span class="pill">📡 Radar ${R.radar_vivants||0} tokens</span><span class="pill">${R.pp_connecte?'⚡ PumpPortal ✓':'⚡ PumpPortal <span class="neg">✗</span>'}</span><a class="pill" href="#" data-aide="debutant">👋 C'est quoi ?</a></div>`;
+  <div class="pills"><span class="pill">${r.achat_reel?'🟢 Vrai argent':'🧪 Simulation'}</span><span class="pill">📡 Radar ${R.radar_vivants||0} tokens</span><span class="pill">${R.pp_connecte?'⚡ PumpPortal ✓':'⚡ PumpPortal <span class="neg">✗</span>'}</span><a class="pill" href="#" data-aide="debutant">👋 C'est quoi ?</a><a class="pill" href="#" data-aide="depart">🏁 Compté depuis le ${dateDep()}</a></div>`;
  const tot=(W.ferme||0)+(W.ouvert||0);
  $('#aHero').innerHTML=`<div class="card" style="cursor:pointer" onclick="location.hash='robot'"><h2>🤖 ${r.achat_reel?'Bot · vrai wallet':'Bot · wallet simulation'} ${q('hero')}</h2>
   <div class="big ${cls(tot)}">${eurTaux()?EUR(tot,1):SOLf(tot,1)}</div><div class="sous">${SOLf(tot,1)} · ${r.achat_reel?'vrai argent':'simulation'} · ${W.n||0} achats</div>
@@ -265,7 +282,7 @@ function rAccueil(){const p=D.passages[0],r=D.reglages,R=D.robots||{},A=D.achat|
  const debut=new Date();debut.setHours(0,0,0,0);const auj=D.journal.filter(j=>j.publie&&j.t0*1000>=debut),V=vivants(),S=(D.selection||{}).bilan;
  const best=auj.filter(j=>j.p0).sort((a,b)=>b.pmax/b.p0-a.pmax/a.p0)[0];
  const top=(D.classement||[]).find(w=>w.nom.startsWith('🎯'));
- $('#aTuiles').innerHTML=`<div class="tuile" onclick="location.hash='wallets'"><div class="ic">🎯</div><div class="l">Stratégie ×1,6 🤖</div><div class="v ${top?cls(top.pct):''}">${top?(top.pct>0?'+':top.pct<0?'−':'')+num(top.pct,1)+' %':'—'}</div>${top&&top.capital!=null?`<div class="s" style="font-size:16px"><b class="${cls(top.solde-top.capital)}">${eurTaux()?EUR(top.solde-top.capital,1):SOLf(top.solde-top.capital,1)}</b></div>`:''}<div class="s">depuis le début${S?' · '+S.n+' achats':''}</div></div>
+ $('#aTuiles').innerHTML=`<div class="tuile" onclick="location.hash='wallets'"><div class="ic">🎯</div><div class="l">Stratégie ×1,6 🤖</div><div class="v ${top?cls(top.pct):''}">${top?(top.pct>0?'+':top.pct<0?'−':'')+num(top.pct,1)+' %':'—'}</div>${top&&top.capital!=null?`<div class="s" style="font-size:16px"><b class="${cls(top.solde-top.capital)}">${eurTaux()?EUR(top.solde-top.capital,1):SOLf(top.solde-top.capital,1)}</b></div>`:''}<div class="s">depuis le ${dateDep()} · ${top?top.n:0} achats</div></div>
   <div class="tuile" onclick="location.hash='alertes'"><div class="ic">🔔</div><div class="l">Alertes aujourd'hui</div><div class="v">${auj.length}</div><div class="s">${best?'meilleure '+X(best.pmax/best.p0):'pas encore'}</div></div>
   <div class="tuile" onclick="location.hash='alertes'"><div class="ic">🔥</div><div class="l">Encore en vie</div><div class="v">${V.length}</div><div class="s">alertes suivies</div></div>
   <div class="tuile" onclick="location.hash='robot'"><div class="ic">⏳</div><div class="l">Robot : en cours</div><div class="v">${W.ouvertes||0}</div><div class="s">tokens achetés</div></div>`;
@@ -277,7 +294,7 @@ function rAccueil(){const p=D.passages[0],r=D.reglages,R=D.robots||{},A=D.achat|
   <details class="card pli"><summary>👀 Trouvailles des guetteurs <span class="tag">test</span></summary>${G.length?G.map(ligneG).join(''):'<div class="vide">Rien pour l\'instant.</div>'}<a class="voir" href="#tests">Tout voir ›</a></details>`}
 /* graphique */
 const GSER=[['🎯 TOP','🎯 Stratégie ×1,6','#338ced'],['🧪 TOP ancienne','🧪 Stratégie ×2','#e76624'],['🧪 TOP sans radar','🧪 Stratégie sans radar','#00a888'],['💼 PRINCIPAL','🤖 Bot','#d28e05']];const T16=1797647940;
-function serieG(){const L=D.classement||[],now=D.maintenant||Date.now()/1000,t0=gPer==='x16'?T16:gPer==='24h'?now-86400:gPer==='7j'?now-7*86400:0;
+function serieG(){const L=D.classement||[],now=D.maintenant||Date.now()/1000,t0=gPer==='x16'?DEP():gPer==='24h'?now-86400:gPer==='7j'?now-7*86400:0;
  return {t0,now,S:GSER.map(([d,nom,col])=>{const w=L.find(x=>x.nom.startsWith(d));if(!w)return null;const f=(w.lignes||[]).filter(l=>!l.ouvert&&l.tf&&l.tf>=t0&&l.t>=t0).sort((a,b)=>a.tf-b.tf);let c=0;
   const pts=f.map(l=>{c+=(l.resultat||0)/(l.mise||0.1)*10;return {t:l.tf,v:c}});const g=f.filter(l=>l.resultat>0).length;
   return {nom,col,pts,tot:c,n:f.length,g,o:(w.lignes||[]).filter(l=>l.ouvert).length,wnom:w.nom}}).filter(Boolean)}}
@@ -289,7 +306,7 @@ function rGraph(){const el=$('#aGraphe');const {t0,now,S}=serieG();const all=S.f
  for(let t=Math.ceil(deb/hs)*hs;t<=now;t+=hs){const d=new Date(t*1000);const lab=hs>=86400?d.toLocaleDateString('fr-FR',{day:'numeric',month:'numeric',timeZone:'Europe/Paris'}):d.toLocaleTimeString('fr-FR',{hour:'2-digit',timeZone:'Europe/Paris'}).replace(/\D+$/,'')+'h';gr+=`<text x="${Xp(t)}" y="${H-5}" text-anchor="middle" fill="#8f96a3" font-size="10">${lab}</text>`}
  const lg=S.map(s=>{let d=`M${Xp(deb)},${Y(0)}`;s.pts.forEach(p=>{d+=` H${Xp(p.t)} V${Y(p.v)}`});d+=` H${Xp(now)}`;return `<path d="${d}" fill="none" stroke="${s.col}" stroke-width="2.4" stroke-linejoin="round"/>`+s.pts.map(p=>`<circle cx="${Xp(p.t)}" cy="${Y(p.v)}" r="3.2" fill="${s.col}" stroke="#161a22" stroke-width="1.5"/>`).join('')}).join('');
  const tri=S.slice().sort((a,b)=>b.tot-a.tot);
- el.innerHTML=`<h2>📈 Qui gagne ? ${q('graphe')}</h2><div class="seg" style="margin-bottom:6px">${[['x16','Règle ×1,6'],['24h','24 h'],['7j','7 j'],['tout','Tout']].map(([k,t])=>`<button data-gper="${k}" class="${gPer===k?'on':''}">${t}</button>`).join('')}</div>
+ el.innerHTML=`<h2>📈 Qui gagne ? ${q('graphe')}</h2><div class="seg" style="margin-bottom:6px">${[['x16','🏁 Depuis le départ'],['24h','24 h']].map(([k,t])=>`<button data-gper="${k}" class="${gPer===k?'on':''}">${t}</button>`).join('')}</div>
   <div style="position:relative"><svg id="gsvg" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;touch-action:pan-y">${gr}${lg}<line id="gcur" y1="${mt}" y2="${H-mb}" stroke="#8f96a3" stroke-dasharray="3 3" style="display:none"/></svg><div id="gtip" class="gtip cache"></div></div>
   ${tri.map((s,i)=>`<div class="li click" data-go="${E(s.wnom)}"><span class="gc" style="background:${s.col}"></span><div class="c"><div class="n">${['🥇','🥈','🥉',''][i]||''} ${E(s.nom)}</div><div class="d">${s.n?`✅ ${s.g} · ❌ ${s.n-s.g}`:'pas encore de vente'}${s.o?` · ⏳ ${s.o}`:''}</div></div><div class="r"><b class="${cls(s.tot)}">${sg(s.tot,1)} €</b></div><span class="chev">›</span></div>`).join('')}
   <div class="sous" style="text-align:center">pour 10 € misés à chaque achat ${q('eurs')}</div>`;
@@ -375,14 +392,16 @@ function carteW(w,med){return `<div class="li click" data-go="${E(w.nom)}"><div 
 function rWallets(){if(segW==='fil')return rFil();const L=D.classement||[];if(!L.length){$('#wVue').innerHTML='<div class="vide">Pas encore de wallet.</div>';return}
  const A=L.filter(w=>w.groupe==='argent'),T=L.filter(w=>w.groupe==='test'),Tn=T.filter(w=>w.n),T0=T.filter(w=>!w.n),X0=L.filter(w=>w.groupe==='eteint'),P0=L.filter(w=>w.groupe==='pause');
  /* depuis la règle ×1,6 */
- const W3=[['🎯 TOP','Revend tout à ×1,6'],['🧪 TOP ancienne','Mêmes achats, revend à ×2'],['🧪 TOP sans radar','Sans les tokens du radar']].map(([d,s])=>{const w=L.find(x=>x.nom.startsWith(d));if(!w)return null;const f=(w.lignes||[]).filter(l=>l.t>=T16&&!l.ouvert);
-  return {w,s,eu:f.reduce((a,l)=>a+(l.resultat||0)/(l.mise||0.1)*10,0),g:f.filter(l=>l.resultat>0).length,n:f.length}}).filter(Boolean).sort((a,b)=>b.eu-a.eu);
- let h=`<div class="card"><h2>🏁 Depuis la règle ×1,6 ${q('eurs')}</h2><div class="sous" style="margin:-6px 0 6px">Depuis le 19/12 à 3h39, <b>comme si on misait 10 € à chaque achat</b>. Ce n'est pas le même chiffre que le % (qui compte depuis la création du wallet).</div>${W3.map((r,i)=>`<div class="li click" data-go="${E(r.w.nom)}"><div class="em">${['🥇','🥈','🥉'][i]}</div><div class="c"><div class="n">${E(NOM(r.w.nom))}</div><div class="d">${SUIVI(r.w.nom)}${E(r.s)} · ✅ ${r.g} · ❌ ${r.n-r.g}</div></div><div class="r"><b class="${cls(r.eu)}">${sg(r.eu,1)} €</b><div class="d">si 10 €/achat</div></div><span class="chev">›</span></div>`).join('')}</div>`;
- h+=`<div class="titre">🧭 Les stratégies (argent fictif) ${q('wallets')}</div><div class="card" style="padding:4px 14px">${A.map(w=>carteW(w,w.nom.startsWith('🎯')?'🎯':'🧪')).join('')}</div>`;
+ const DESC={'🎯 TOP':'Revend tout à ×1,6','🧪 TOP ancienne':'Mêmes achats, revend à ×2','🧪 TOP sans radar':'Sans les tokens du radar'};
+ const desc=n=>{const k=Object.keys(DESC).find(d=>n.startsWith(d));return k?DESC[k]:''};
+ const AS=A.slice().sort((a,b)=>(b.solde-b.capital)-(a.solde-a.capital));
+ let h=`<div class="card"><h2>🧭 Les stratégies ${q('wallets')}</h2><div class="sous" style="margin:-6px 0 6px">Argent fictif · compté depuis le <b>${dateDep()}</b> ${q('depart')}</div>${AS.map((w,i)=>{const g=w.solde-w.capital;return `<div class="li click" data-go="${E(w.nom)}"><div class="em">${['🥇','🥈','🥉'][i]||'·'}</div><div class="c"><div class="n">${E(NOM(w.nom))}</div><div class="d">${SUIVI(w.nom)}${desc(w.nom)?E(desc(w.nom))+'<br>':''}🛒 ${w.n} · ✅ ${w.gagnants||0} · ❌ ${w.perdants||0}${w.ouverts?' · ⏳ '+w.ouverts:''}</div></div><div class="r"><b class="${cls(g)}">${eurTaux()?EUR(g,1):SOLf(g,1)}</b><div class="d">${pctW(w)}</div></div><span class="chev">›</span></div>`}).join('')}</div>`;
  if(Tn.length)h+=`<div class="titre">🏆 Façons de revendre (tests)</div><div class="card" style="padding:4px 14px">${Tn.map((w,i)=>carteW(w,['🥇','🥈','🥉'][i]||'·')).join('')}</div>`;
  if(T0.length)h+=`<div class="sous" style="margin:-4px 4px 12px">Pas encore d'achat : ${T0.map(w=>E(NOM(w.nom))).join(', ')}</div>`;
  if(X0.length)h+=`<details class="card pli"><summary>💤 Éteints, pas rentables (${X0.length})</summary>${X0.map(w=>carteW(w,'💤')).join('')}</details>`;
  if(P0.length)h+=`<details class="card pli"><summary>⏸ En pause (${P0.length})</summary>${P0.map(w=>carteW(w,'⏸')).join('')}</details>`;
+ const AV=L.filter(w=>w._avant&&w._avant.n&&(w.groupe==='argent'||w.groupe==='test'));
+ if(AV.length)h+=`<details class="card pli"><summary>📦 Avant le ${dateDep()} (anciens résultats)</summary><div class="sous">Ce que chaque wallet avait fait depuis sa création, avant la remise à zéro.</div>${AV.map(w=>`<div class="li"><div class="c"><div class="n">${E(NOM(w.nom))}</div><div class="d">${w._avant.n} achats · ✅ ${w._avant.gagnants||0} · ❌ ${w._avant.perdants||0}</div></div><div class="r"><b class="${cls(w._avant.pct)}">${w._avant.pct>0?'+':w._avant.pct<0?'−':''}${num(w._avant.pct,1)} %</b><div class="d">${SOLf(w._avant.gain,1)}</div></div></div>`).join('')}</details>`;
  $('#wVue').innerHTML=h}
 function rFil(){const OK=new Set((D.classement||[]).filter(w=>w.groupe==='argent'||w.groupe==='test').map(w=>w.nom));const H=(D.historique||[]).filter(m=>OK.has(m.w)).slice().reverse();
  const jour=t=>new Date(t*1000).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});const COUL=['#6cb6ff','#f69d50','#c297ff','#57ab5a','#e5534b','#daaa3f','#39c5cf','#ff80c0','#96d0ff','#b4f0a0'];
@@ -642,7 +661,7 @@ function ligneR([k,ti,ex,u]){const s=D.schema[k];if(!s)return '';const v=D.regla
  const txt=(ti+' '+ex+' '+s.libelle).toLowerCase().replace(/<[^>]*>/g,'');
  return `<div class="rg" data-k="${k}" data-u="${E(u||'')}" data-txt="${E(txt)}"><div class="rg-t"><div class="rg-n">${ti||E(s.libelle)} ${qq}</div>${ex?`<div class="rg-d">${ex}</div>`:''}<div class="rg-o">D'origine : <b>${fmtR(s.defaut,u)}</b><span class="dif"> · <span class="tag w">changé</span> <a href="#" data-orig="${k}">↺ remettre</a></span></div></div><div class="rg-c">${ctrl}</div></div>`}
 function rR(){const vus=new Set(),r=D.reglages,pat=patron();SECR.forEach(S=>S.b.forEach(b=>b.k.forEach(x=>vus.add(x[0]))));
- const reste=Object.keys(D.schema).filter(k=>!vus.has(k));const secs=reste.length?SECR.concat([{ic:'📦',t:'Autres réglages',d:'',av:1,b:[{k:reste.map(k=>[k,'',''])}]}]):SECR;
+ const reste=Object.keys(D.schema).filter(k=>!vus.has(k)&&k!=='depart_t');const secs=reste.length?SECR.concat([{ic:'📦',t:'Autres réglages',d:'',av:1,b:[{k:reste.map(k=>[k,'',''])}]}]):SECR;
  const oui=k=>r[k]?'<b class="pos">✓</b>':'<b class="neg">✗</b>';
  $('#formR').className=pat?'':'lect';
  $('#formR').innerHTML=`<div class="card"><h2>📋 En ce moment</h2><ul class="rres"><li>🔔 Alertes ${r.actif?'<b class="pos">allumées</b>':'<b class="neg">en pause</b>'} · 🟡 ${oui('tot_actif')} 🟢 ${oui('lance_actif')} 🔵 ${oui('reveil_actif')}</li>
@@ -667,6 +686,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-orig]');if
 function valeursR(){const o={};for(const k of Object.keys(D.schema)){const el=$('#r_'+k);o[k]=el?valR(el):D.reglages[k]}return o}
 async function sauver(body,txt){try{const r=await api('/api/reglages',body);D.reglages=r.reglages;rR();$('#msgR').innerHTML=`<div class="msg ok">${txt}</div>`}catch(e){$('#msgR').innerHTML=`<div class="msg ko">${(e.erreurs||[e.erreur||'Erreur']).map(E).join('<br>')}</div>`}window.scrollTo(0,0)}
 $('#saveR').onclick=()=>sauver(valeursR(),'✅ Réglages enregistrés. Ils s\'appliquent au prochain passage du robot.');$('#saveR2').onclick=()=>$('#saveR').click();$('#annR').onclick=()=>rR();
+$('#depBtn').onclick=async()=>{if(!confirm('Repartir de zéro maintenant ? Les compteurs de l\'application recommencent à 0. Rien n\'est effacé, le robot ne change pas.'))return;await sauver({depart_t:Math.floor(Date.now()/1000)},'🏁 Nouveau départ : les compteurs repartent de zéro.');charger().catch(()=>{})};
 $('#resetR').onclick=()=>{if(confirm('Remettre TOUS les réglages d\'origine ?'))sauver({reinitialiser:true},'✅ Réglages d\'origine remis.')};
 
 /* ---------- démarrage ---------- */

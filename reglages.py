@@ -134,6 +134,7 @@ SCHEMA = {
     "test_mise":          (0.05, 0.001, 100, "Wallets de test 1️⃣–7️⃣ : mise par alerte, comptée en SOL", "Entraînement et achat"),
     "achat_actif":        (True, None, None, "Robot d'achat actif (décoché = plus aucun achat ; les ventes automatiques continuent)", "Robot d'achat (ton wallet)"),
     "achat_reel":         (False, None, None, "Mode RÉEL : achète vraiment avec les SOL du wallet (décoché = simulation, aucun ordre envoyé)", "Robot d'achat (ton wallet)"),
+    "depart_t":           (1797647940, 0, 4000000000, "Nouveau départ : l'application compte les gains à partir de ce moment (heure unix)", "Affichage"),
     "achat_capital_fictif": (1, 0.1, 1000, "Capital de départ du wallet fictif, pour voir le solde (SOL)", "Robot d'achat (ton wallet)"),
     "achat_mise_sol":     (0.05, 0.01, 2, "Mise par achat (SOL)", "Robot d'achat (ton wallet)"),
     "achat_top":          (True, None, None, "🎯 Acheter comme le wallet TOP ⭐ (seulement les tokens les mieux notés) — décoché = acheter les alertes des catégories ci-dessous", "Robot d'achat (ton wallet)"),
