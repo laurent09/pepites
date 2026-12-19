@@ -325,9 +325,9 @@ def classement(journal=None, c=None):
         ajouter(NOM_SEL, "argent", "les tokens les mieux notés ⭐", selection.bilan(selection.lire(), c), lignes_selection(c),
                 achete=f"Seulement les tokens notés ⭐ {c['sel_note_min']}/100 ou plus (petits, jeunes, pas encore partis), "
                        f"vus il y a moins de 15 min, sécurité OK. {c['sel_max']} tokens maximum en même temps."
-                       + (f" 🛡 Anti-rug : il n'achète pas si la liquidité est sous {c['antirug_liq']:,.0f} $".replace(",", " ")
+                       + (f" 🛡 Anti-rug : il n'achète pas un token arrivé depuis moins de {c['antirug_age_min']:g} min, ni si la liquidité est sous {c['antirug_liq']:,.0f} $".replace(",", " ")
                           + f" ou si les insiders ont {c['antirug_seuil']:g} % ou plus." if c.get("antirug_actif") else ""),
-                revend="Vend la moitié à ×2, garde le reste pour plus haut. Dès que le prix a fait ×1,5, il revend tout s'il retombe au prix d'achat. Stop : tout vendu à −50 %."
+                revend=f"Vend la moitié à ×2, puis le reste dès que le prix recule de {c['top_recul']:g} % depuis son plus haut. Dès que le prix a fait ×1,5, il revend tout s'il retombe au prix d'achat. Stop : tout vendu à −50 %."
                        + (f" 🪜 Token « escalier » (montée lente poussée par un robot) : il revend tout à ×{c['esc_x']:g}." if c.get("esc_actif") else ""),
                 mise=c["sel_mise"], role=f"Il ne prend que les tokens les mieux notés ⭐ (test « petit budget » : {c['sel_capital_eur']:g} € de départ).")
     except Exception:

@@ -242,7 +242,7 @@ def acheter(dem, cfg, cle, adresse, positions, etat, prix):
             f"💸 {sol(mise)} misés\n"
             + (f"🪜 <i>Token escalier : revente de tout à ×{str(dem['esc_x']).replace('.', ',')}, tout à −{cfg['sortie_chute']:g} % ou au rug.</i>{lien}" if dem.get("esc_x") else
                f"<i>Revente auto : moitié à ×{cfg['sortie_x']:g}"
-               + (", tout au prix d'achat s'il retombe après ×1,5" if top else "")
+               + (f", le reste s'il recule de {cfg['top_recul']:g} % depuis son plus haut, tout au prix d'achat s'il retombe après ×1,5" if top else "")
                + f", tout à −{cfg['sortie_chute']:g} % ou au rug.</i>{lien}"))
 
 def vendre(p, part, raison, cfg, cle, adresse, x):
@@ -293,7 +293,7 @@ def surveiller(positions, prix, cfg, cle, adresse):
             action = (1, "escalier", None)   # 🪜 token escalier : on prend le gain et on sort avant que la reserve soit retiree
         elif p.get("strategie") == "top" and p["pmax"] >= 1.5 * p["px0"] and x <= 1.0:
             action = (1, "x1", None)   # methode du wallet TOP : on ne laisse pas un gain redevenir une perte
-        elif f"x{cfg['sortie_x']:g}" in p["paliers"] and px <= 0.5 * p["pmax"]:
+        elif f"x{cfg['sortie_x']:g}" in p["paliers"] and px <= (1 - (cfg["top_recul"] / 100 if p.get("strategie") == "top" else 0.5)) * p["pmax"]:
             action = (1, "retombe", None)
         elif time.time() - p["t"] > cfg["sortie_jours"] * 86400:
             action = (1, "fin du suivi", None)

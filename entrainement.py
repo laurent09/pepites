@@ -151,8 +151,8 @@ def avancer(j, px, liq, now, c, cles=None):
             vendre(1, "temps")
         elif R.get("x1") and st["max"] >= R["x1"] and x <= 1.0:
             vendre(1, "x1")
-        elif "x2" in st["paliers"] and x <= 0.5 * st["max"]:
-            vendre(1, "retombe")
+        elif "x2" in st["paliers"] and x <= (1 - R.get("recul", 0.5)) * st["max"]:
+            vendre(1, "retombe")   # recul depuis le plus haut : 50 % par defaut, 20 % pour le TOP (regle « recul »)
         elif now - j["t0"] > c["sortie_jours"] * 86400:
             vendre(1, "fin")
         elif not R.get("tout"):

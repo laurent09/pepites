@@ -129,10 +129,14 @@ def escalier(t, c):
     return bool(c.get("esc_actif") and tx >= c["esc_tx_min"] and (t.get("vol") or 0) / max(tx, 1) < c["esc_tx_usd_max"]
                 and (t.get("age_h") or 0) * 60 >= c["esc_age_min"])
 
-def antirug_raisons(sec, liq, c):
+def antirug_raisons(sec, liq, c, age_min=None):
     """Raisons (texte) et detecteurs declenches pour ce token."""
     s = sec or {}
     ini, raisons, quoi = s.get("inities"), [], []
+    if age_min is not None and age_min < c["antirug_age_min"]:
+        raisons.append(f"⏱ Arrivé sur PumpSwap il y a <b>{age_min:.0f} min</b> seulement : trop tôt. "
+                       "Le 18/12, 11 achats sur 18 faits aussi tôt ont fini en rug.")
+        quoi.append("jeune")
     if ini is not None and ini >= c["antirug_seuil"]:
         raisons.append(f"👥 Insiders : <b>{ini:.0f} %</b> du token, dans {s.get('reseaux') or '?'} groupe(s) de wallets liés : "
                        "ils peuvent tout revendre d'un coup.")
@@ -206,7 +210,7 @@ def passage(tous, journal, now, c, marches):
             continue
         sec_inf = (t.get("securite") or {}).get("infos") or (d.get("sec") or {}).get(t["addr"], {}).get("infos")
         esc = escalier(t, c)
-        raisons, quoi = ([], []) if esc else antirug_raisons(sec_inf, t.get("liq") or 0, c)
+        raisons, quoi = ([], []) if esc else antirug_raisons(sec_inf, t.get("liq") or 0, c, (t.get("age_h") or 0) * 60)
         if raisons and c.get("antirug_actif"):
             # 🛡 on n'achete pas ; on le suit pour du faux, pour savoir si on a bien fait
             jf = {"publie": True, "symbol": t["symbol"], "tag": t.get("tag") or t.get("tag_test"), "addr": t["addr"],
@@ -238,7 +242,7 @@ def passage(tous, journal, now, c, marches):
                 f"📈 {bot.pc(t.get('h1p'))} sur 1 h · {bot.pc(t.get('h24p'))} sur 24 h\n"
                 f"🔎 Trouvé par : {p['source']}\n"
                 + (f"🪜 <b>Token escalier</b> (montée lente poussée par un robot) : revente de <b>tout à ×{str(c['esc_x']).replace('.', ',')}</b> · stop −50 %\n\n" if esc else
-                   "🎯 Revente : moitié à ×2 · revend à ×1 si ça retombe après ×1,5 · stop −50 %\n\n") +
+                   f"🎯 Revente : moitié à ×2, le reste s'il recule de {c['top_recul']:g} % · revend à ×1 si ça retombe après ×1,5 · stop −50 %\n\n") +
                 f"💼 Solde {sol(b['solde'])} · {b['ouverts']}/{c['sel_max']} achats en cours\n"
                 f"📊 <a href=\"{html.escape(t.get('url') or '')}\">DexScreener</a>\n<code>{html.escape(t['addr'])}</code>")
         if not esc:
@@ -248,6 +252,9 @@ def passage(tous, journal, now, c, marches):
             if p["addr"] in ESC_1812 and ouverte(p):
                 p["escalier"], p["j"]["regle"] = True, {"tout": c["esc_x"]}
         d["_esc1812"] = True
+    for p in pos + (d.get("fantomes") or []):   # 🎯 apres x2, le reste part s'il recule de top_recul % depuis son plus haut
+        if ouverte(p):
+            p["j"].setdefault("regle", {})["recul"] = c["top_recul"] / 100
     # 2) suivi des positions ouvertes : ventes
     ouv = [p for p in pos if ouverte(p)]
     if ouv:
