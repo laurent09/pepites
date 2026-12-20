@@ -540,7 +540,8 @@ def main():
 
     if cfg["actif"]:   # résumé des tests (7 méthodes, ⏩, radar, guetteurs) : un message par heure
         try:
-            wallets.envoyer_si_l_heure(send, cfg, journal)
+            if cfg.get("tg_resume_actif", True):
+                wallets.envoyer_si_l_heure(send, cfg, journal)
         except Exception as e:
             print(f"resume tests : {type(e).__name__} {e}")
 

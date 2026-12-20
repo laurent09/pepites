@@ -132,6 +132,10 @@ SCHEMA = {
     "tendance_hausse":    (30, 0, 10000, "Hausse minimum depuis le creux des 10 derniers jours (%)", "Tendance longue (test)"),
     "tableau_actif":      (True, None, None, "Message épinglé « Pépites en cours », mis à jour à chaque passage", "Tableau épinglé"),
     "entr_actif":         (True, None, None, "Bilan quotidien du portefeuille fictif (entraînement, aucun argent réel)", "Entraînement et achat"),
+    "tg_resume_actif":    (True, None, None, "Résumé des tests sur Telegram (repérages, wallets test) toutes les … minutes ci-dessous", "Telegram"),
+    "sel_telegram":       (True, None, None, "Messages ACHAT et VENTE du 🎯 TOP sur Telegram", "Telegram"),
+    "antirug_telegram":   (True, None, None, "Messages 🛡 ANTI-RUG sur Telegram (pas acheté, terminé, « trop jeune » rattrapé)", "Telegram"),
+    "achat_refus_telegram": (True, None, None, "Messages ⏭ du robot d'achat quand il n'achète pas (trop tard, limite…)", "Telegram"),
     "tg_tests_detail":    (False, None, None, "Messages de test un par un sur Telegram (sinon : un seul résumé par heure)", "Telegram"),
     "tg_resume_min":      (60, 15, 240, "Résumé des tests sur Telegram toutes les … minutes", "Telegram"),
     "eteint_actuelle":     (True, None, None, "Éteindre le wallet 1️⃣ Actuelle (il n'achète plus, ses anciens achats restent visibles)", "🏆 Tri des wallets"),
@@ -222,6 +226,18 @@ def lire():
             cfg["achat_mise_sol"] = 0.1
             try:
                 brut.update(achat_mise_sol=0.1, _mise1912=True)
+                with open(FICHIER + ".tmp", "w") as f:
+                    json.dump(brut, f, ensure_ascii=False, indent=1)
+                os.replace(FICHIER + ".tmp", FICHIER)
+            except OSError:
+                pass
+        if not brut.get("_tg2012"):   # une seule fois : tri des messages Telegram (demande du 20/12) ; mises a jour et alertes gardees
+            NOUV = {"sortie_actif": False, "veille_telegram": False, "tendance_telegram": False, "methodes_telegram": False,
+                    "gardien_actif": False, "entr_actif": False, "tg_resume_actif": False, "sel_telegram": False,
+                    "antirug_telegram": False, "achat_refus_telegram": False}
+            cfg.update(NOUV)
+            try:
+                brut.update(NOUV, _tg2012=True)
                 with open(FICHIER + ".tmp", "w") as f:
                     json.dump(brut, f, ensure_ascii=False, indent=1)
                 os.replace(FICHIER + ".tmp", FICHIER)

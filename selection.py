@@ -99,7 +99,13 @@ def securite_ok(t, d, now, c):
                         "lp_libre": any("LP Unlocked" in str(x) or "LP non verrouill" in str(x) for x in (r.get("bloque") or []) + (r.get("alertes") or []))}
     return ok
 
-def envoyer(texte):
+def envoyer_ar(texte):
+    envoyer(texte, "antirug")
+
+def envoyer(texte, genre="sel"):
+    """genre « sel » = messages du 🎯 TOP, « antirug » = messages anti-rug : chacun a son interrupteur (tri du 20/12)."""
+    if not reglages.lire().get("antirug_telegram" if genre == "antirug" else "sel_telegram"):
+        return
     import bot
     try:
         bot.send(texte)
@@ -157,7 +163,7 @@ def antirug_achat(p, c):
     if not raisons:
         return
     p["antirug"], p["antirug_quoi"] = True, quoi
-    envoyer(f"🛡 <b>ANTI-RUG (test)</b> · ⚠️ <b>{html.escape(p['symbol'])}</b>\n" + "\n".join(raisons)
+    envoyer_ar(f"🛡 <b>ANTI-RUG (test)</b> · ⚠️ <b>{html.escape(p['symbol'])}</b>\n" + "\n".join(raisons)
             + "\n🧪 Le TOP l'achète quand même : on regarde si l'alerte avait raison.")
 
 def antirug_fin(p, r, d):
@@ -178,7 +184,7 @@ def antirug_fin(p, r, d):
     else:
         v = (f"✅ <b>L'alerte avait raison</b> : perte de {sol(-r)}." if r < 0
              else f"❌ <b>L'alerte s'est trompée</b> : gain de {sol(r)}.")
-    envoyer(f"🛡 <b>ANTI-RUG</b> · {html.escape(p['symbol'])} est terminé\n{v}\n\n"
+    envoyer_ar(f"🛡 <b>ANTI-RUG</b> · {html.escape(p['symbol'])} est terminé\n{v}\n\n"
             f"📊 Score : ✅ {sc['raison']} bonne(s) décision(s) · ❌ {sc['tort']} erreur(s)\n"
             f"Ce que l'anti-rug rapporte au TOP : <b>{sol(sc['evite'] - sc['rate'], True)}</b>")
 
@@ -262,14 +268,14 @@ def passage(tous, journal, now, c, marches):
                                                  "note": t["note"], "url": t.get("url"), "j": jf, "sec": sec_inf,
                                                  "fantome": True, "antirug": True, "antirug_quoi": quoi})
             deja.add(t["addr"])
-            envoyer(f"🛡 <b>ANTI-RUG</b> · ⛔ <b>{html.escape(t['symbol'])}</b> pas acheté   ⭐ {t['note']}/100\n" + "\n".join(raisons)
+            envoyer_ar(f"🛡 <b>ANTI-RUG</b> · ⛔ <b>{html.escape(t['symbol'])}</b> pas acheté   ⭐ {t['note']}/100\n" + "\n".join(raisons)
                     + f"\n👀 Je le suis quand même pour du faux, pour vérifier qu'on a eu raison.\n<code>{html.escape(t['addr'])}</code>")
             continue
         if t["addr"] in jeunes:   # il a passé l'âge minimum et tout est OK : on l'achète
             for f in d.get("fantomes") or []:
                 if f["addr"] == t["addr"]:
                     f["rattrape"] = now
-            envoyer(f"⏱ <b>{html.escape(t['symbol'])}</b> refusé « trop jeune » tout à l'heure : il a maintenant passé "
+            envoyer_ar(f"⏱ <b>{html.escape(t['symbol'])}</b> refusé « trop jeune » tout à l'heure : il a maintenant passé "
                     f"{c['antirug_age_min']:g} min et tout est OK, on l'achète.")
         j = {"publie": True, "symbol": t["symbol"], "tag": t.get("tag") or t.get("tag_test"), "addr": t["addr"],
              "t0": now, "p0": t["price"], "liq0": t.get("liq") or 0}

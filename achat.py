@@ -523,7 +523,7 @@ def tour(cle, adresse):
             m = acheter(dem, cfg, cle, adresse, positions, etat, prix)
         except Exception as e:
             m = f"⚠️ Achat de {dem.get('symbol', '?')} raté : {str(e)[:150]}"
-        if m:
+        if m and not (m.startswith("⏭") and not cfg.get("achat_refus_telegram", True)):   # ⏭ « pas acheté » : interrupteur (tri du 20/12)
             messages.append(m)
     ecrire(POSITIONS, positions[-500:])
     fermees = [p for p in positions if not p["ouverte"]]
