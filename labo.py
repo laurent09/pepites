@@ -47,6 +47,8 @@ CHAMPS = [
      "b", "", 0, 0, 0, "🛡 Protection", None, "Évite les pièges grossiers (conseillé).", "Achète même les tokens refusés : utile pour voir si la sécurité fait rater des gains."),
     ("garde_fou", "Garde-fou si la sécurité est coupée", "Quand la sécurité Rugcheck est sur Non : refuse quand même un token dont la caisse (LP) n'est pas verrouillée — le créateur pourrait la vider d'un coup — ou dont un seul portefeuille (ou le créateur) détient plus de la moitié, ou qui n'a pas été lancé sur pump.fun (copies d'un vrai token, créées ailleurs puis vidées).",
      "b", "", 0, 0, 0, "🛡 Protection", None, "Évite les rugs « caisse vidée » et les arnaques grossières, même sans Rugcheck.", "Sans Rugcheck, elle achète vraiment tout."),
+    ("pumpfun_seul", "Garde-fou : seulement les tokens lancés sur pump.fun", "Quand le garde-fou est allumé : Oui = refuse les tokens lancés ailleurs que sur pump.fun. Étude du 20/12 soir : les tokens lancés ailleurs, valeur 15-25 k$, ont été les meilleurs (+11 %/achat).",
+     "b", "", 0, 0, 0, "🛡 Protection", None, "Évite les copies créées ailleurs, mais rate les tokens des autres plateformes.", "Accepte les tokens des autres plateformes (le garde-fou vérifie quand même la caisse et le plus gros portefeuille)."),
     ("antirug_actif", "Anti-rug", "Bloque les tokens qui ressemblent aux arnaques passées : trop jeunes, trop peu d'argent dans la caisse, ou trop tenus par les initiés. Les 3 seuils sont juste en dessous.",
      "b", "", 0, 0, 0, "🛡 Protection", "antirug_actif", "Moins de chutes brutales, mais quelques bons tokens ratés.", "Plus d'achats, mais plus de « rugs » (créateurs qui partent avec la caisse)."),
     ("antirug_age_min", "Anti-rug : âge minimum sur PumpSwap", "PumpSwap, c'est là où le token s'échange après pump.fun. Âge minimum qu'il doit avoir là-bas.",
@@ -76,10 +78,10 @@ def defauts(c):
     return {"src_alerte": True, "src_radar": True, "src_nouv": True, "src_precoce": True, "note_min": c["sel_note_min"], "frais_min": 15,
             "securite": True, "antirug_actif": bool(c["antirug_actif"]), "antirug_age_min": c["antirug_age_min"], "antirug_liq": c["antirug_liq"],
             "antirug_seuil": c["antirug_seuil"], "esc_actif": bool(c["esc_actif"]), "tout_x": c["top_x"], "moitie_x": 0,
-            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0, "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0}
+            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0, "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True}
 
 NOUVEAUX = {"src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0,
-            "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0}   # champs ajoutés après la création de certaines stratégies
+            "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True}   # champs ajoutés après la création de certaines stratégies
 
 def _lire(f, defaut):
     try:
@@ -393,6 +395,37 @@ def graine_zone_2012(c):
     conf["_zone2012"] = True
     _ecrire(CONF, conf)
 
+LOT_HORS_PUMP_2012 = [   # point du 20/12 soir : tokens lancés ailleurs que sur pump.fun, valeur 15-25 k$ ≈ +11 %/achat, 83 % gagnants (707 tokens, 2 moitiés)
+    ("🌐 Hors pump.fun 15-25k", {"tout_x": 1.5, "stop": 20, "duree_max": 5}),
+    ("🌐 Hors pump.fun 15-25k · stop serré", {"tout_x": 100, "stop": 10, "duree_max": 5}),
+    ("🌐 Hors pump.fun 15-25k · ×2 15 min", {"tout_x": 2, "stop": 20, "duree_max": 15}),
+    ("🌐 Hors pump.fun 15-25k · sans garde-fou", {"tout_x": 1.5, "stop": 20, "duree_max": 5, "garde_fou": False}),
+]
+PERDANTS_2012B = ("⚡ 3-10 min · stop serré", "⚡ 3-10 min · 10 min", "⚡ 3-10 min · avec Rugcheck", "⚡ Éclair 5-10 min", "⚡ Éclair 5 min")
+
+def point_2012b(c):
+    """Une seule fois (point automatique du 20/12 soir) : stratégies « hors pump.fun », zones ouvertes aux autres plateformes,
+    retrait des stratégies très perdantes (plus de 20 achats, −5 à −21 %/achat en vrai)."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2012b"):
+        return
+    for s in list(conf.get("strats") or []):
+        if s["nom"] in PERDANTS_2012B and conf.get("robot") != s["id"]:
+            action("supprimer", {"id": s["id"]}, c)
+        elif s["nom"].startswith("💎 Zone"):
+            action("modifier", {"id": s["id"], "regl": {"pumpfun_seul": False}}, c)
+    base = {"src_alerte": False, "src_radar": True, "src_nouv": True, "src_precoce": False, "src_escalier": False, "note_min": 0,
+            "frais_min": 3, "mc_min": 15000, "mc_max": 25000, "securite": False, "garde_fou": True, "pumpfun_seul": False,
+            "antirug_actif": False, "esc_actif": False, "moitie_x": 0, "mise": 0.1, "max": 5}
+    for nom, rev in LOT_HORS_PUMP_2012:
+        _, err = action("creer", {"nom": nom, "regl": dict(base, **rev)}, c)
+        if err and "existe déjà" not in err:
+            print(f"labo point : {nom} : {err}")
+            return
+    conf = _lire(CONF, {})
+    conf["_point2012b"] = True
+    _ecrire(CONF, conf)
+
 def passage(tous, dsel, now, c, vus, marches):
     import selection
     try:
@@ -406,6 +439,7 @@ def passage(tous, dsel, now, c, vus, marches):
         graine_eclair2_2012(c)
         graine_lot_2012(c)
         graine_zone_2012(c)
+        point_2012b(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
@@ -452,7 +486,7 @@ def passage(tous, dsel, now, c, vus, marches):
                     cs = (dsel.get("sec") or {}).get(t["addr"]) or {}
                     inf = cs.get("infos") or {}
                     if (max(inf.get("max1") or 0, inf.get("createur") or 0) > 50 or cs.get("lp_libre")
-                            or inf.get("lp_verrou") is None or inf["lp_verrou"] < 90 or inf.get("pumpfun") is False):
+                            or inf.get("lp_verrou") is None or inf["lp_verrou"] < 90 or (inf.get("pumpfun") is False and R.get("pumpfun_seul", True))):
                         continue   # un seul portefeuille a presque tout, ou caisse (LP) pas verrouillée : on ne prend pas
             sec_inf = (t.get("securite") or {}).get("infos") or (dsel.get("sec") or {}).get(t["addr"], {}).get("infos")
             esc = selection.escalier(t, c2)
@@ -490,7 +524,7 @@ def positions(sid):
 def textes(s, c):
     R = s["regl"]
     src = [n for k, n in (("src_alerte", "vraies alertes"), ("src_radar", "📡 radar"), ("src_nouv", "🆕 nouvelle source"), ("src_precoce", "⏩ entrées plus tôt"), ("src_escalier", "🪜 escaliers")) if R.get(k)]
-    prot = ", ".join(x for x in ("sécurité Rugcheck" if R["securite"] else "", "anti-rug 🛡" if R["antirug_actif"] else "", "garde-fou (caisse verrouillée, pas de portefeuille > 50 %, lancé sur pump.fun)" if R.get("garde_fou") and not R["securite"] else "") if x) or "sans protection"
+    prot = ", ".join(x for x in ("sécurité Rugcheck" if R["securite"] else "", "anti-rug 🛡" if R["antirug_actif"] else "", ("garde-fou (caisse verrouillée, pas de portefeuille > 50 %" + (", lancé sur pump.fun)" if R.get("pumpfun_seul", True) else ", toutes plateformes)")) if R.get("garde_fou") and not R["securite"] else "") if x) or "sans protection"
     achete = (f"Tokens notés ⭐ {R['note_min']:g}/100 ou plus ({', '.join(src)}), {prot}." if src != ["🪜 escaliers"]
               else f"Les tokens qui commencent à monter en escalier 🪜{' « propre »' if R.get('esc_propre') else ''} (repérés par le guetteur), {prot}.")
     x = lambda v: f"×{v:g}".replace(".", ",")
