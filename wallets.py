@@ -356,7 +356,7 @@ def classement(journal=None, c=None):
         pass
     try:
         dsel = selection.lire()
-        if dsel.get("m13") or c.get("moitie_x"):
+        if False and (dsel.get("m13") or c.get("moitie_x")):   # 🧪 « TOP moitié tôt » retiré le 20/12 (−62 %)
             mx = f"{c.get('moitie_x') or 1.3:g}".replace(".", ",")
             ajouter("🧪 TOP moitié tôt (test)", "argent", "les mêmes tokens que 🎯 TOP ⭐", selection.bilan(dsel, c, "m13"), lignes_selection(c, "m13"),
                     achete="Exactement les mêmes tokens que le wallet 🎯 TOP ⭐, au même moment et au même prix (depuis le 19/12 après-midi).",

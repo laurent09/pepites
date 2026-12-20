@@ -31,6 +31,10 @@ CHAMPS = [
      "n", "/100", 5, 0, 100, "🔎 Quels tokens", "sel_note_min", "Moins d'achats, des tokens mieux notés.", "Plus d'achats, mais des tokens plus risqués."),
     ("frais_min", "Token vu il y a moins de", "Temps écoulé depuis que le token a été repéré pour la première fois. Au-delà, elle ne l'achète plus.",
      "n", "min", 5, 1, 180, "🔎 Quels tokens", None, "Elle achète aussi des tokens repérés depuis longtemps (souvent déjà montés).", "Seulement des tokens tout frais : moins d'achats, mais elle arrive tôt."),
+    ("age_min", "Âge du token : au moins", "Depuis combien de minutes le token est sorti de pump.fun. Elle n'achète pas les tokens plus jeunes. 0 = pas de limite.",
+     "n", "min", 1, 0, 1440, "🔎 Quels tokens", None, "Elle attend que le token ait un peu vécu.", "Elle peut acheter des tokens tout juste sortis."),
+    ("age_max", "Âge du token : au plus", "Elle n'achète pas les tokens plus vieux que ça. 0 = pas de limite. Étude du 20/12 : les tokens repérés entre 5 et 10 min ont le mieux marché, ceux de plus de 30 min ont perdu.",
+     "n", "min", 1, 0, 1440, "🔎 Quels tokens", None, "Elle accepte des tokens plus vieux.", "Seulement des tokens très frais."),
     ("securite", "Sécurité Rugcheck", "Rugcheck vérifie le token : le créateur peut-il fabriquer des tokens ou bloquer les portefeuilles ? Un seul portefeuille détient-il trop ?",
      "b", "", 0, 0, 0, "🛡 Protection", None, "Évite les pièges grossiers (conseillé).", "Achète même les tokens refusés : utile pour voir si la sécurité fait rater des gains."),
     ("garde_fou", "Garde-fou si la sécurité est coupée", "Quand la sécurité Rugcheck est sur Non : refuse quand même un token dont la caisse (LP) n'est pas verrouillée — le créateur pourrait la vider d'un coup — ou dont un seul portefeuille (ou le créateur) détient plus de la moitié, ou qui n'a pas été lancé sur pump.fun (copies d'un vrai token, créées ailleurs puis vidées).",
@@ -64,9 +68,9 @@ def defauts(c):
     return {"src_alerte": True, "src_radar": True, "src_nouv": True, "src_precoce": True, "note_min": c["sel_note_min"], "frais_min": 15,
             "securite": True, "antirug_actif": bool(c["antirug_actif"]), "antirug_age_min": c["antirug_age_min"], "antirug_liq": c["antirug_liq"],
             "antirug_seuil": c["antirug_seuil"], "esc_actif": bool(c["esc_actif"]), "tout_x": c["top_x"], "moitie_x": 0,
-            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False}
+            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0}
 
-NOUVEAUX = {"src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False}   # champs ajoutés après la création de certaines stratégies
+NOUVEAUX = {"src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0}   # champs ajoutés après la création de certaines stratégies
 
 def _lire(f, defaut):
     try:
@@ -271,6 +275,37 @@ def graine_eclair_2012(c):
     conf["_eclair2012"] = True
     _ecrire(CONF, conf)
 
+def graine_eclair2_2012(c):
+    """Une seule fois (demande du 20/12) : « ⚡ Éclair 5-10 min » = comme Éclair, mais seulement les tokens âgés de 3 à 10 min
+    (étude 20/12 : repérés vers 5-10 min ≈ +7 % radar, +22 % nouvelle source, 75 % gagnants)."""
+    conf = _lire(CONF, {})
+    if conf.get("_eclair2_2012"):
+        return
+    _, err = action("creer", {"nom": "⚡ Éclair 5-10 min", "regl": {
+        "src_alerte": False, "src_radar": True, "src_nouv": True, "src_precoce": False, "src_escalier": False, "note_min": 0,
+        "frais_min": 3, "age_min": 3, "age_max": 10, "securite": False, "garde_fou": True, "antirug_actif": False, "esc_actif": False,
+        "tout_x": 1.5, "moitie_x": 0, "stop": 20, "duree_max": 5, "mise": 0.1, "max": 5}}, c)
+    if err and "existe déjà" not in err:
+        print(f"labo éclair 5-10 : {err}")
+        return
+    conf = _lire(CONF, {})
+    conf["_eclair2_2012"] = True
+    _ecrire(CONF, conf)
+
+PERDANTS_2012 = ("Moitié à ×1,3", "🪜 Escaliers ×1,3", "🪜 Escaliers ×1,5", "🪜 Escaliers sans sécurité")
+
+def retrait_perdants_2012(c):
+    """Une seule fois (demande du 20/12) : on enlève les stratégies qui perdent beaucoup (−20 % ou pire), pour ne pas mélanger."""
+    conf = _lire(CONF, {})
+    if conf.get("_perd2012"):
+        return
+    for s in list(conf.get("strats") or []):
+        if s["nom"] in PERDANTS_2012:
+            action("supprimer", {"id": s["id"]}, c)
+    conf = _lire(CONF, {})
+    conf["_perd2012"] = True
+    _ecrire(CONF, conf)
+
 def passage(tous, dsel, now, c, vus, marches):
     import selection
     try:
@@ -280,6 +315,8 @@ def passage(tous, dsel, now, c, vus, marches):
         correction_rug_2012()
         retrait_faux_2012()
         graine_eclair_2012(c)
+        retrait_perdants_2012(c)
+        graine_eclair2_2012(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
@@ -295,7 +332,9 @@ def passage(tous, dsel, now, c, vus, marches):
         deja = {p["addr"] for p in pos if now - p["t"] < 3 * 86400}
         cands = sorted((t for t in tous or [] if (t.get("tag") or t.get("precoce")) and not t.get("attente") and R.get("src_" + source(t))
                         and (t.get("note") or 0) >= R["note_min"] and t.get("price") and t["addr"] not in deja and not t.get("deja")
-                        and now - vus.get(t["addr"], now) < R["frais_min"] * 60),
+                        and now - vus.get(t["addr"], now) < R["frais_min"] * 60
+                        and (t.get("age_h") or 0) * 60 >= (R.get("age_min") or 0)
+                        and (not R.get("age_max") or (t.get("age_h") or 0) * 60 <= R["age_max"])),
                        key=lambda t: -t["note"])
         if R.get("src_escalier"):   # 🪜 escaliers repérés à l'instant par le guetteur
             import escaliers
@@ -357,4 +396,6 @@ def textes(s, c):
               else f"Les tokens qui commencent à monter en escalier 🪜{' « propre »' if R.get('esc_propre') else ''} (repérés par le guetteur), {prot}.")
     x = lambda v: f"×{v:g}".replace(".", ",")
     rev = (f"Moitié à {x(R['moitie_x'])}, " if R.get("moitie_x") else "") + (f"tout à {x(R['tout_x'])}" if R["tout_x"] else f"moitié à ×2, le reste s'il recule de {c['top_recul']:g} %") + f". Stop −{R['stop']:g} %." + (f" Tout revendu au bout de {R['duree_max']:g} min." if R.get("duree_max") else "")
+    if R.get("age_min") or R.get("age_max"):
+        achete += f" Seulement les tokens âgés de {R.get('age_min') or 0:g}" + (f" à {R['age_max']:g} min." if R.get("age_max") else " min ou plus.")
     return achete, rev
