@@ -8,7 +8,7 @@ import reglages, entrainement
 
 CONF = os.path.join(reglages.DIR, "labo_conf.json")
 FICHIER = os.path.join(reglages.DIR, "labo.json")
-MAX_STRATS = 8
+MAX_STRATS = 12
 PREFIXE = "🧪 Labo · "
 
 # (clé, libellé, explication, type b=oui/non n=nombre, unité, pas, min, max, thème, réglage ×1,6 correspondant)
@@ -306,6 +306,33 @@ def retrait_perdants_2012(c):
     conf["_perd2012"] = True
     _ecrire(CONF, conf)
 
+LOT_2012 = [   # (nom, sources, revente) — demande du 20/12 : en essayer plein pour trouver la bonne
+    ("🆕 Nouvelle source 3-10 min", {"src_radar": False}, {"tout_x": 1.5, "stop": 20, "duree_max": 5}),
+    ("🆕 Nouvelle source · laisse courir", {"src_radar": False}, {"tout_x": 2, "stop": 20, "duree_max": 15}),
+    ("⚡ 3-10 min · stop serré", {}, {"tout_x": 100, "stop": 10, "duree_max": 5}),
+    ("⚡ 3-10 min · 3 min", {}, {"tout_x": 1.5, "stop": 20, "duree_max": 3}),
+    ("⚡ 3-10 min · 10 min", {}, {"tout_x": 1.5, "stop": 20, "duree_max": 10}),
+    ("⚡ 3-10 min · petits gains", {}, {"tout_x": 1.2, "stop": 20, "duree_max": 5}),
+    ("⚡ 3-10 min · avec Rugcheck", {"securite": True}, {"tout_x": 1.5, "stop": 20, "duree_max": 5}),
+]
+
+def graine_lot_2012(c):
+    """Une seule fois (demande du 20/12) : 7 variantes de l'Éclair 5-10 min (tokens âgés de 3 à 10 min)."""
+    conf = _lire(CONF, {})
+    if conf.get("_lot2012"):
+        return
+    base = {"src_alerte": False, "src_radar": True, "src_nouv": True, "src_precoce": False, "src_escalier": False, "note_min": 0,
+            "frais_min": 3, "age_min": 3, "age_max": 10, "securite": False, "garde_fou": True, "antirug_actif": False, "esc_actif": False,
+            "moitie_x": 0, "mise": 0.1, "max": 5}
+    for nom, src, rev in LOT_2012:
+        _, err = action("creer", {"nom": nom, "regl": dict(base, **src, **rev)}, c)
+        if err and "existe déjà" not in err:
+            print(f"labo lot : {nom} : {err}")
+            return
+    conf = _lire(CONF, {})
+    conf["_lot2012"] = True
+    _ecrire(CONF, conf)
+
 def passage(tous, dsel, now, c, vus, marches):
     import selection
     try:
@@ -317,6 +344,7 @@ def passage(tous, dsel, now, c, vus, marches):
         graine_eclair_2012(c)
         retrait_perdants_2012(c)
         graine_eclair2_2012(c)
+        graine_lot_2012(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
@@ -395,7 +423,7 @@ def textes(s, c):
     achete = (f"Tokens notés ⭐ {R['note_min']:g}/100 ou plus ({', '.join(src)}), {prot}." if src != ["🪜 escaliers"]
               else f"Les tokens qui commencent à monter en escalier 🪜{' « propre »' if R.get('esc_propre') else ''} (repérés par le guetteur), {prot}.")
     x = lambda v: f"×{v:g}".replace(".", ",")
-    rev = (f"Moitié à {x(R['moitie_x'])}, " if R.get("moitie_x") else "") + (f"tout à {x(R['tout_x'])}" if R["tout_x"] else f"moitié à ×2, le reste s'il recule de {c['top_recul']:g} %") + f". Stop −{R['stop']:g} %." + (f" Tout revendu au bout de {R['duree_max']:g} min." if R.get("duree_max") else "")
+    rev = (f"Moitié à {x(R['moitie_x'])}, " if R.get("moitie_x") else "") + ("pas d'objectif de gain" if R["tout_x"] >= 100 else f"tout à {x(R['tout_x'])}" if R["tout_x"] else f"moitié à ×2, le reste s'il recule de {c['top_recul']:g} %") + f". Stop −{R['stop']:g} %." + (f" Tout revendu au bout de {R['duree_max']:g} min." if R.get("duree_max") else "")
     if R.get("age_min") or R.get("age_max"):
         achete += f" Seulement les tokens âgés de {R.get('age_min') or 0:g}" + (f" à {R['age_max']:g} min." if R.get("age_max") else " min ou plus.")
     return achete, rev
