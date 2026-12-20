@@ -302,7 +302,7 @@ def passage(tous, journal, now, c, marches):
                 f"📊 <a href=\"{html.escape(t.get('url') or '')}\">DexScreener</a>\n<code>{html.escape(t['addr'])}</code>")
         if not esc:
             antirug_achat(p, c)
-    acheter_sans_radar(tous, d, now, c, vus)
+    # acheter_sans_radar(tous, d, now, c, vus)   # 🧪 « TOP sans radar » retiré (demande du 20/12 : en déficit, ne sert plus)
     try:   # 🧪 labo : chaque stratégie avec ses propres réglages (fictif, ne touche à rien d'autre)
         import labo
         labo.passage(tous, d, now, c, vus, marches)
