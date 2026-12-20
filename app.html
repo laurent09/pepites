@@ -271,6 +271,9 @@ $('#cBtn').onclick=async()=>{if($('#cMdp').value!==$('#cMdp2').value)return msg(
 /* ---------- chargement ---------- */
 const installee=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const DEP=()=>(D&&D.reglages&&D.reglages.depart_t)||T16;
+const dateT=t=>{const o=k=>new Intl.DateTimeFormat('fr-FR',Object.assign({timeZone:'Europe/Paris'},k)).format(new Date(t*1000));return o({day:'2-digit',month:'2-digit'})+' à '+Number(o({hour:'numeric',hour12:false}).replace(/\D/g,''))+'h'+o({minute:'2-digit'}).padStart(2,'0')};
+const depuisW=w=>w.labo_zero?'🔄 depuis le '+dateT(w.labo_zero):w.labo_cree&&w.labo_cree>DEP()?'depuis le '+dateT(w.labo_cree):'depuis le '+dateDep();
+const departRobot=()=>{const t=((D.achat||{}).etat||{}).remise_t;return t?'🔄 remis à zéro le '+dateT(t):'depuis le '+dateDep()};
 const dateDep=()=>{const o=k=>new Intl.DateTimeFormat('fr-FR',Object.assign({timeZone:'Europe/Paris'},k)).format(new Date(DEP()*1000));return o({day:'2-digit',month:'2-digit'})+' à '+Number(o({hour:'numeric',hour12:false}).replace(/\D/g,''))+'h'+o({minute:'2-digit'}).padStart(2,'0')};
 /* Nouveau départ : on ne compte que ce qui a été acheté depuis DEP (les positions encore ouvertes restent). Les anciens chiffres vont dans _avant. */
 function depuisDep(){const t0=DEP();
@@ -318,12 +321,12 @@ function rAccueil(){const p=D.passages[0],r=D.reglages,R=D.robots||{},A=D.achat|
   <div class="pills"><span class="pill">${r.achat_reel?'🟢 Vrai argent':'🧪 Simulation'}</span><span class="pill">📡 Radar ${R.radar_vivants||0} tokens</span><span class="pill">${R.pp_connecte?'⚡ PumpPortal ✓':'⚡ PumpPortal <span class="neg">✗</span>'}</span><a class="pill" href="#" data-aide="debutant">👋 C'est quoi ?</a>${installee()?'':'<a class="pill att" href="#" data-aide="installer"><i>📲</i> Installer l\'appli sur ton téléphone</a>'}<a class="pill" href="#" data-aide="depart">🏁 Compté depuis le ${dateDep()}</a></div>`;
  const tot=(W.ferme||0)+(W.ouvert||0);
  $('#aHero').innerHTML=`<div class="card" style="cursor:pointer" onclick="location.hash='robot'"><h2>🤖 ${r.achat_reel?'Bot · vrai wallet':'Bot · wallet simulation'} ${q('hero')}</h2>
-  <div class="big ${cls(tot)}">${eurTaux()?EUR(tot,1):SOLf(tot,1)}</div><div class="sous">${SOLf(tot,1)} · ${r.achat_reel?'vrai argent':'simulation'} · ${W.n||0} achats</div>
+  <div class="big ${cls(tot)}">${eurTaux()?EUR(tot,1):SOLf(tot,1)}</div><div class="sous">${SOLf(tot,1)} · ${r.achat_reel?'vrai argent':'simulation'} · ${W.n||0} achats · ${departRobot()}</div>
   <div class="chips"><span class="chip">Aujourd'hui <b class="${cls(W.jour||0)}">${eurTaux()?EUR(W.jour||0,1):SOLf(W.jour||0,1)}</b></span><span class="chip">✅ ${W.gagnants||0} gagnés</span><span class="chip">❌ ${W.perdants||0} perdus</span>${W.ouvertes?`<span class="chip">⏳ ${W.ouvertes} en cours</span>`:''}</div></div>`;
  const debut=new Date();debut.setHours(0,0,0,0);const auj=D.journal.filter(j=>j.publie&&j.t0*1000>=debut),V=vivants(),S=(D.selection||{}).bilan;
  const best=auj.filter(j=>j.p0).sort((a,b)=>b.pmax/b.p0-a.pmax/a.p0)[0];
  const CL=D.classement||[],top=CL.find(w=>w.nom===robotNom());
- const tuileS=(w,ic,l)=>`<div class="tuile" data-strat="${E(w.nom)}" style="cursor:pointer"><div class="ic">${ic}</div><div class="l">${l}</div><div class="v ${cls(w.pct)}">${(w.pct>0?'+':w.pct<0?'−':'')+num(w.pct,1)+' %'}</div>${w.capital!=null?`<div class="s" style="font-size:16px"><b class="${cls(w.solde-w.capital)}">${eurTaux()?EUR(w.solde-w.capital,1):SOLf(w.solde-w.capital,1)}</b></div>`:''}<div class="s">${w.n} achats · ✅ ${w.gagnants||0} · ❌ ${w.perdants||0}</div></div>`;
+ const tuileS=(w,ic,l)=>`<div class="tuile" data-strat="${E(w.nom)}" style="cursor:pointer"><div class="ic">${ic}</div><div class="l">${l}</div><div class="v ${cls(w.pct)}">${(w.pct>0?'+':w.pct<0?'−':'')+num(w.pct,1)+' %'}</div>${w.capital!=null?`<div class="s" style="font-size:16px"><b class="${cls(w.solde-w.capital)}">${eurTaux()?EUR(w.solde-w.capital,1):SOLf(w.solde-w.capital,1)}</b></div>`:''}<div class="s">${w.n} achats · ✅ ${w.gagnants||0} · ❌ ${w.perdants||0}</div><div class="s">${depuisW(w)}</div></div>`;
  const EPA=(LBX().accueil||[]).map(n=>CL.find(w=>w.nom===n)).filter(w=>w&&w!==top);
  $('#aPerso').innerHTML=patron()?`<button class="btn sec" type="button" id="aChoix" style="width:100%;margin:0 0 10px">✏️ Choisir les stratégies affichées ici</button>`:'';
  $('#aTuiles').innerHTML=(top?tuileS(top,'🤖','Le robot suit : '+E(NOM(top.nom))):'')+EPA.map(w=>tuileS(w,'📌',E(NOM(w.nom)))).join('')+`
@@ -380,7 +383,7 @@ function rRobot(){const A=D.achat||{},e=A.etat||{},r=D.reglages,reel=!!r.achat_r
  {const rw=(D.classement||[]).find(w=>w.nom===robotNom());h+=`<div class="card"><h2>🧭 Il suit la stratégie</h2><div style="font-size:19px;font-weight:800">${rw?E(NOM(rw.nom)):'—'}</div>${rw?`<div class="sous">${E(rw.achete||'')}<br>💰 ${E(rw.revend||'')}</div>`:''}
   ${pat?`<button class="btn plein" id="rbChoix" type="button" style="width:100%;margin-top:10px">🔀 Changer de stratégie</button>`+(reel?'':`<button class="btn sec" id="rbZero" type="button" style="width:100%;margin-top:8px">🔄 Remettre à zéro</button>`):''}</div>`}
  const tot=(W.ferme||0)+(W.ouvert||0);
- h+=`<div class="card"><h2>📈 Résultat ${reel?'en vrai':'en simulation'} ${q('hero')}</h2><div class="big ${cls(tot)}">${eurTaux()?EUR(tot,1):SOLf(tot,1)}</div><div class="sous">${SOLf(tot,1)}</div>
+ h+=`<div class="card"><h2>📈 Résultat ${reel?'en vrai':'en simulation'} ${q('hero')}</h2><div class="sous" style="margin-top:-6px">${reel?'':departRobot()}</div><div class="big ${cls(tot)}">${eurTaux()?EUR(tot,1):SOLf(tot,1)}</div><div class="sous">${SOLf(tot,1)}</div>
   <div class="grille" style="margin-top:12px"><div class="tuile" style="cursor:default"><div class="l">Aujourd'hui</div><div class="v ${cls(W.jour||0)}" style="font-size:19px">${SOLf(W.jour||0,1)}</div></div>
   <div class="tuile" style="cursor:default"><div class="l">✅ Gagnés</div><div class="v pos" style="font-size:19px">${W.gagnants||0}</div><div class="s">${SOLf(W.gains||0,1)}</div></div>
   <div class="tuile" style="cursor:default"><div class="l">❌ Perdus</div><div class="v neg" style="font-size:19px">${W.perdants||0}</div><div class="s">${SOLf(W.pertes||0,1)}</div></div>
@@ -510,7 +513,7 @@ document.addEventListener('click',async e=>{const c=e.target.closest('[data-stra
 let laboId='';
 const fmtL=(v,ch)=>ch.typ==='b'?(v?'Oui':'Non'):ch.k==='duree_max'&&!v?'Non':(ch.k==='moitie_x'||ch.k==='tout_x')&&!v?(ch.k==='tout_x'?'0 (ancienne)':'Non'):ch.u==='×'?'×'+fmtS(v,'',ch.pas<1?ch.pas:1):fmtS(v,ch.u,ch.pas<1?ch.pas:1).replace(/^(\d+)(\d{3}) \$/,'$1 $2 $');
 function ouvrirLabo(w){const LB=D.labo||{},s=(LB.strats||[]).find(x=>x.id===w.labo);if(!s)return;laboId=s.id;stratNom=w.nom;const pat=patron(),g=w.solde-w.capital,dft=LB.defauts||{};
- let h=`<div class="sous" style="margin-top:-4px">🧪 Labo · créée le ${new Date(s.cree*1000).toLocaleDateString('fr-FR',{day:'numeric',month:'numeric'})} · Résultat : <b class="${cls(g)}">${eurTaux()?EUR(g,1):SOLf(g,1)}</b> (${pctW(w)})</div>
+ let h=`<div class="sous" style="margin-top:-4px">🧪 Labo · créée le ${new Date(s.cree*1000).toLocaleDateString('fr-FR',{day:'numeric',month:'numeric'})}${s.zero?' · 🔄 remise à zéro le '+dateT(s.zero):''} · Résultat : <b class="${cls(g)}">${eurTaux()?EUR(g,1):SOLf(g,1)}</b> (${pctW(w)})</div>
   <div class="card" style="margin:10px 0;padding:10px 12px"><div>🛒 <b>Achète :</b> ${E(w.achete)}</div><div style="margin-top:4px">💰 <b>Revend :</b> ${E(w.revend)}</div></div>`+boutonsSuivi(w);
  if(pat)h+=`<label class="champ"><span>Nom</span><input id="labNom" value="${E(s.nom)}" maxlength="40"></label>
   <div class="lr" data-k="actif" style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="barre" style="justify-content:space-between;flex-wrap:nowrap"><div style="flex:1"><b style="font-size:15px">Stratégie allumée</b><div class="mut" style="font-size:13px">Non = elle n'achète plus (elle revend quand même ce qu'elle a).</div></div><button type="button" class="btn ${s.actif?'':'sec'} pt" data-ltog="${s.actif?1:0}" style="min-width:64px">${s.actif?'Oui':'Non'}</button></div></div>`;

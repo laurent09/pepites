@@ -380,7 +380,7 @@ def classement(journal=None, c=None):
             b = selection.bilan({"capital_sol": dsel.get("capital_sol"), "p": pos}, c, "p")
             ajouter(labo.PREFIXE + st["nom"], "argent", "stratégie du labo", b, lig, achete=ach, revend=rev, mise=st["regl"]["mise"],
                     role="Labo : une stratégie avec ses propres réglages, pour tester d'autres choix sans toucher à la ×1,6.")
-            out[-1].update(labo=st["id"], labo_actif=bool(st.get("actif")), labo_cree=st.get("cree"))
+            out[-1].update(labo=st["id"], labo_actif=bool(st.get("actif")), labo_cree=st.get("cree"), labo_zero=st.get("zero"))
     except Exception:
         pass
     try:
