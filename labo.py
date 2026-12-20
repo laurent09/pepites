@@ -254,6 +254,23 @@ def retrait_faux_2012():
     conf["_faux2012"] = True
     _ecrire(CONF, conf)
 
+def graine_eclair_2012(c):
+    """Une seule fois (demande du 20/12) : « ⚡ Éclair 5 min » = radar + nouvelle source, revendu très vite.
+    Étude sur 1 297 tokens : revendre au bout de 5 min (ou ×1,5, ou −20 %) ≈ +3 à +5 % par achat sur ces 2 sources."""
+    conf = _lire(CONF, {})
+    if conf.get("_eclair2012"):
+        return
+    _, err = action("creer", {"nom": "⚡ Éclair 5 min", "regl": {
+        "src_alerte": False, "src_radar": True, "src_nouv": True, "src_precoce": False, "src_escalier": False, "note_min": 0,
+        "frais_min": 3, "securite": False, "garde_fou": True, "antirug_actif": False, "esc_actif": False,
+        "tout_x": 1.5, "moitie_x": 0, "stop": 20, "duree_max": 5, "mise": 0.1, "max": 5}}, c)
+    if err and "existe déjà" not in err:
+        print(f"labo éclair : {err}")
+        return
+    conf = _lire(CONF, {})
+    conf["_eclair2012"] = True
+    _ecrire(CONF, conf)
+
 def passage(tous, dsel, now, c, vus, marches):
     import selection
     try:
@@ -262,6 +279,7 @@ def passage(tous, dsel, now, c, vus, marches):
         graine_esc2(c)
         correction_rug_2012()
         retrait_faux_2012()
+        graine_eclair_2012(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
