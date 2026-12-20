@@ -512,7 +512,7 @@ class H(BaseHTTPRequestHandler):
             if reglages.lire().get("achat_reel"):
                 return self.envoyer(400, {"erreur": "Le robot est en vrai argent : la remise à zéro ne concerne que la simulation."})
             try:
-                with open(os.path.join(DIR, "achats", "remise_demande"), "w") as fh:
+                with open(os.path.join(DIR, "achats", "demandes", "remise_demande"), "w") as fh:
                     fh.write(f"{time.time()} {nom}")
             except OSError as e:
                 return self.envoyer(500, {"erreur": f"Remise à zéro impossible : {e}"})

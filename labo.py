@@ -180,10 +180,7 @@ def action(a, donnees, c):
             s["modifie"] = time.time()
     elif a == "robot":   # 🤖 le robot d'achat suit cette stratégie (id vide = le 🎯 TOP, comme avant)
         conf["robot"] = s["id"] if s and donnees.get("oui", True) else ""
-    elif a == "zero":   # 🔄 la stratégie repart de zéro (ses achats fictifs sont effacés, ses réglages restent)
-        d = _lire(FICHIER, {})
-        (d.get("pos") or {}).pop(s["id"], None)
-        _ecrire(FICHIER, d)
+    elif a == "zero":   # 🔄 la stratégie repart de zéro : le robot efface ses achats fictifs à son prochain passage (ses réglages restent)
         s["zero"] = time.time()
     elif a == "supprimer":
         if conf.get("robot") == s["id"]:
@@ -384,6 +381,11 @@ def passage(tous, dsel, now, c, vus, marches):
     d = _lire(FICHIER, {})
     toutes = d.setdefault("pos", {})
     rob = robot_strat()
+    faits = d.setdefault("zero_fait", {})
+    for s in ss:   # 🔄 remise à zéro demandée depuis le site
+        if s.get("zero") and s["zero"] > faits.get(s["id"], 0):
+            toutes[s["id"]] = []
+            faits[s["id"]] = s["zero"]
     for s in ss:
         if not s.get("actif"):
             continue
