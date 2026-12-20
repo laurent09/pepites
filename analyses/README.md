@@ -17,3 +17,9 @@
 - Valeur > 60 k$ : −8 %/achat. Caisse < 21 k$ : −4 à −7 %. Alertes : −3,5 %.
 - Âge au moment où on le voit : 6-18 min = le mieux (+5 %), plus vieux = perte.
 - Limite : « rug » détecté à 52 % (règle trop large : à affiner), prix réel d'achat moins bon que la bougie.
+
+### 20/12 21h — point des 6 h
+- Radar + nouvelle source coupés en 2 : pump.fun −6,6 %/achat ; autres plateformes +4,5 % ; **autres plateformes, valeur 15-25 k$ : +11,1 %/achat (A +8,6 / B +13,0), 83 % gagnants, n = 707**. Valeur ≥ 25 k$ : perte.
+- Hors pump.fun, Rugcheck montre la caisse jamais verrouillée (pool pump_fun_amm ou meteora ouvert par quelqu'un d'autre) → le garde-fou les refusait tous.
+- 314 achats réels des stratégies comparés aux bougies : rugs 13 % (−96 %), stop réel ×0,74, « pas d'objectif » (durée) ×1,13 en moyenne, objectif ×1,57.
+- Plancher ×1,2 → ×1,1 : +5,4 %/achat sur bougies, mais négatif avec −7 % de glissement → rejeté.

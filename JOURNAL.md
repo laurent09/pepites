@@ -12,7 +12,7 @@ Comment le mettre à jour (à la fin, avant de publier) :
 
 ---
 
-## État actuel (20/12/2026, fin d'après-midi)
+## État actuel (20/12/2026, 21h30)
 
 ### Le robot
 - **Simulation seulement** (aucun vrai argent). Le mode réel, c'est Laurent qui l'allume lui-même, et seulement quand une stratégie a fait ses preuves.
@@ -22,12 +22,13 @@ Comment le mettre à jour (à la fin, avant de publier) :
 
 ### Les stratégies en test (labo, argent fictif, 0,97 SOL chacune au départ)
 Créées le 20/12 d'après l'analyse de ~1 300 courbes (voir « Ce qu'on a appris ») :
-- ⚡ Éclair 5 min — radar + nouvelle source, revente ×1,5 / −20 % / 5 min
-- ⚡ Éclair 5-10 min — pareil, seulement les tokens âgés de 3 à 10 min
 - 🆕 Nouvelle source 3-10 min (×1,5 / −20 % / 5 min) et 🆕 Nouvelle source · laisse courir (×2 / −20 % / 15 min)
-- ⚡ 3-10 min · stop serré (pas d'objectif, −10 %, 5 min) · · 3 min · · 10 min · · petits gains (×1,2) · · avec Rugcheck
-- 💎 Zone 15-35k (×1,5/−20 %/5 min), · laisse courir (×2/−20 %/15 min), · stop serré (−10 %, 5 min) — valeur 15-35 k$, caisse 20-36 k$
+- ⚡ 3-10 min · 3 min · · petits gains (×1,2) — pump.fun surtout, en perte (−13 / −23 % au 20/12 21h)
+- 💎 Zone 15-35k (×1,5/−20 %/5 min), · laisse courir (×2/−20 %/15 min), · stop serré (−10 %, 5 min) — valeur 15-35 k$, caisse 20-36 k$, **ouvertes aux autres plateformes que pump.fun le 20/12 soir** (avant : 0 achat, le garde-fou les refusait toutes)
+- 🌐 Hors pump.fun 15-25k (×1,5/−20/5), · stop serré (−10/5), · ×2 15 min, · sans garde-fou — créées le 20/12 21h
 - 🪜 Escaliers propres (aucun achat jusqu'ici)
+- Nouveau réglage labo « Garde-fou : seulement les tokens lancés sur pump.fun » (Oui par défaut). Non = garde-fou léger : seulement « pas de portefeuille > 50 % » (hors pump.fun la caisse n'est jamais verrouillée, Rugcheck le confirme).
+- Retirées le 20/12 21h (perte nette, > 20 achats) : ⚡ Éclair 5 min, ⚡ Éclair 5-10 min, ⚡ 3-10 min · stop serré / · 10 min / · avec Rugcheck.
 - Retirées le 20/12 car très perdantes : TOP moitié tôt, Moitié à ×1,3, Escaliers ×1,3 / ×1,5 / sans sécurité, TOP sans radar.
 
 ### Telegram (tri du 20/12)
@@ -39,6 +40,9 @@ Créées le 20/12 d'après l'analyse de ~1 300 courbes (voir « Ce qu'on a appri
 - Chaque stratégie : boutons « 🤖 Le robot suit cette stratégie », « 📌 Mettre en haut et sur l'accueil », « 🔄 Remettre cette stratégie à zéro » (labo).
 
 ## Ce qu'on a appris (analyses du 20/12)
+- **20/12 soir, 2 familles de tokens** (radar + nouvelle source) : ceux de **pump.fun** (adresse finit par « pump ») perdent (−6,6 %/achat) ; ceux des **autres plateformes** gagnent (+4,5 %), surtout **valeur 15-25 k$ : +11 %/achat, 83 % gagnants, positif sur les 2 moitiés (707 tokens)**. Au-dessus de 25 k$ ils perdent.
+- **Achats réels des stratégies (314, 20/12)** : 42 rugs (13 %) à −96 % mangent tout le gain ; les stops s'exécutent vers ×0,74 (pas ×0,80) ; 30 stops sur 69 avaient touché ×1,2 avant.
+- Testé et **rejeté** : « plancher » (dès ×1,2, revendre si ça redescend à ×1,1) : +5 %/achat sur bougies, mais avec le glissement réel (−7 %) il ne gagne plus rien (moitié B : pire).
 - **Meilleure zone : valeur 15-35 k$ et caisse 20-36 k$** au moment où on voit le token (voir analyses/README.md).
 - Les tokens des **alertes** (ce qu'achetait le TOP) perdent quelle que soit la revente (−3 à −11 %/achat). La règle ×1,6 / 3 h ≈ −3,6 %/achat.
 - Les tokens du **radar** et de la **nouvelle source**, repérés **entre 3 et 10 min** après leur sortie de pump.fun, revendus **vite** (3 à 15 min) : ≈ +6 à +20 %/achat dans le passé, 75 % gagnants, positif sur les 2 moitiés de la période. Plus de 30 min d'âge : −7 à −9 %.
@@ -57,6 +61,7 @@ Créées le 20/12 d'après l'analyse de ~1 300 courbes (voir « Ce qu'on a appri
 - [ ] En attente de Laurent : clé SMTP Brevo (il l'installe lui-même), icône sur l'écran d'accueil.
 
 ## Historique (le plus récent en haut)
+2026-12-20 21:30 · point automatique des 6 h · découverte pump.fun / autres plateformes ; réglage « seulement pump.fun » ; 4 stratégies 🌐 Hors pump.fun 15-25k ; zones ouvertes ; 5 perdantes retirées ; plancher testé et rejeté.
 - 2026-12-20 soir · conversation « Pépites » · Fiche complète par token (analyses/fiche_token.py) sur 1 640 tokens : la zone valeur 15-35 k$ + caisse 20-36 k$ ressort (+14 à +19 %/achat, 85 % gagnants, sur les 2 moitiés). 3 stratégies « 💎 Zone 15-35k » installées, filtres valeur/caisse ajoutés au labo, limite 20. Point automatique toutes les 6 h programmé (autonomie pour créer/retirer des stratégies de TEST).
 - 2026-12-20 · conversation « Pépites » · Skill « pepites-lolo » + ce journal créés. Clé de lecture : plusieurs empreintes possibles (une par conversation).
 - 2026-12-20 · conversation « Pépites » · Tri des messages Telegram (voir État actuel).
