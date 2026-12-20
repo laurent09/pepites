@@ -220,12 +220,32 @@ def graine_esc2(c):
     conf["_esc2_1912"] = True
     _ecrire(CONF, conf)
 
+def correction_rug_2012():
+    """Une seule fois (20/12) : les faux gains géants (UGOS, PUMPTRACK, INSTAR…) venaient d'un prix absurde
+    affiché quand la caisse du token était vidée (rug). On les remet à ce qu'ils valaient vraiment : rien."""
+    conf = _lire(CONF, {})
+    if conf.get("_rug2012"):
+        return
+    d = _lire(FICHIER, {})
+    for pos in (d.get("pos") or {}).values():
+        for p in pos:
+            for st in (p.get("j", {}).get("strat") or {}).values():
+                for v in st.get("ventes") or []:
+                    if str(v[0]).startswith("objectif") and v[1] >= 20:
+                        st["recu"] = max(st.get("recu", 0) - v[3] * st.get("mise", 0), 0)
+                        v[0], v[1], v[3] = "rug", 0, 0
+    _ecrire(FICHIER, d)
+    conf = _lire(CONF, {})
+    conf["_rug2012"] = True
+    _ecrire(CONF, conf)
+
 def passage(tous, dsel, now, c, vus, marches):
     import selection
     try:
         graine_1912(c)
         graine_esc(c)
         graine_esc2(c)
+        correction_rug_2012()
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()

@@ -141,7 +141,10 @@ def avancer(j, px, liq, now, c, cles=None):
 
         st["rug_vu"] = st.get("rug_vu", 0) + 1 if rug else 0
         stop = R.get("stop", 1 - c["sortie_chute"] / 100)
+        if rug and st["rug_vu"] < 2:
+            continue   # caisse (liquidité) vidée ? on attend la confirmation ; le prix affiché ne veut plus rien dire (pas d'« objectif » sur un faux prix)
         if st["rug_vu"] >= 2:
+            x = min(x, liq / j["liq0"])   # caisse vidée : on ne peut pas revendre plus cher que ce qu'il reste dedans
             vendre(1, "rug")
         elif x <= stop:
             vendre(1, "chute")
