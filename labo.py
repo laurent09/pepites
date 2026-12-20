@@ -239,6 +239,21 @@ def correction_rug_2012():
     conf["_rug2012"] = True
     _ecrire(CONF, conf)
 
+FAUX_2012 = {"9whbyjSzANiCqZrRC7ADoYKqUX1V7jCGSYnPY1CnjU7", "5nQxqELrdc1ro1QuNaxzv59jQYyDUhihbXMY5faLa2iM",
+             "AEn3b7mora3hscSBKQNUbbSL7EdnmNB1CeXu5xAxepJs"}   # faux INSTAR, UGOS, faux PUMPTRACK (copies vidées)
+
+def retrait_faux_2012():
+    """Une seule fois (demande du 20/12) : on retire ces 3 faux tokens des listes du labo, ils faussent les résultats."""
+    conf = _lire(CONF, {})
+    if conf.get("_faux2012"):
+        return
+    d = _lire(FICHIER, {})
+    d["pos"] = {k: [p for p in v if p.get("addr") not in FAUX_2012] for k, v in (d.get("pos") or {}).items()}
+    _ecrire(FICHIER, d)
+    conf = _lire(CONF, {})
+    conf["_faux2012"] = True
+    _ecrire(CONF, conf)
+
 def passage(tous, dsel, now, c, vus, marches):
     import selection
     try:
@@ -246,6 +261,7 @@ def passage(tous, dsel, now, c, vus, marches):
         graine_esc(c)
         graine_esc2(c)
         correction_rug_2012()
+        retrait_faux_2012()
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
