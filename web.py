@@ -141,7 +141,9 @@ def labo_etat():
     """Le labo : ses stratégies (réglages), la liste des réglages possibles et le point de départ (réglages de la ×1,6)."""
     try:
         import labo
-        return {"strats": labo.strats(), "defauts": labo.defauts(reglages.lire()), "max": labo.MAX_STRATS, "prefixe": labo.PREFIXE,
+        rob = labo.robot_strat()
+        return {"strats": labo.strats(), "robot": rob["id"] if rob else "", "robot_nom": labo.PREFIXE + rob["nom"] if rob else "",
+                "accueil": labo.accueil(), "defauts": labo.defauts(reglages.lire()), "max": labo.MAX_STRATS, "prefixe": labo.PREFIXE,
                 "champs": [{"k": k, "t": t, "ex": ex, "typ": ty, "u": u, "pas": pas, "min": mn, "max": mx, "g": g, "top": top, "plus": pl, "moins": mo}
                            for k, t, ex, ty, u, pas, mn, mx, g, top, pl, mo in labo.CHAMPS]}
     except Exception as e:
@@ -505,6 +507,15 @@ class H(BaseHTTPRequestHandler):
                     json.dump({"addr": addr, "t": time.time(), "par": nom}, fh)
             except OSError as e:
                 return self.envoyer(500, {"erreur": f"Demande de vente impossible : {e}"})
+            return self.envoyer(200, {"ok": True})
+        if self.path == "/api/robot_remise":   # 🔄 la simulation du robot repart de zéro (le vrai wallet ne bouge jamais)
+            if reglages.lire().get("achat_reel"):
+                return self.envoyer(400, {"erreur": "Le robot est en vrai argent : la remise à zéro ne concerne que la simulation."})
+            try:
+                with open(os.path.join(DIR, "achats", "remise_demande"), "w") as fh:
+                    fh.write(f"{time.time()} {nom}")
+            except OSError as e:
+                return self.envoyer(500, {"erreur": f"Remise à zéro impossible : {e}"})
             return self.envoyer(200, {"ok": True})
         if self.path == "/api/labo":
             import labo

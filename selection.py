@@ -107,8 +107,9 @@ def envoyer(texte):
     except Exception as e:
         print(f"telegram selection : {type(e).__name__}")
 
-def demande_robot(t, now, esc_x=None, escalier=False):
-    """Depose une demande pour le robot d'achat (service pepites-achat), marquee « top »."""
+def demande_robot(t, now, esc_x=None, escalier=False, regle=None, strat=None):
+    """Depose une demande pour le robot d'achat (service pepites-achat), marquee « top »
+    (ou « labo » quand le robot suit une strategie du labo : sa revente est dans « regle »)."""
     d = os.path.join(reglages.DIR, "achats", "demandes")
     if not os.path.isdir(d):
         return
@@ -116,7 +117,8 @@ def demande_robot(t, now, esc_x=None, escalier=False):
         f = os.path.join(d, f"{int(now)}_top_{t['addr']}.json")
         with open(f + ".tmp", "w") as fh:
             json.dump({"addr": t["addr"], "symbol": t["symbol"], "tag": t.get("tag") or t.get("tag_test"), "t": now,
-                       "url": t.get("url"), "source": "top", "note": t.get("note"), "prix": t.get("price"), "esc_x": esc_x, "escalier": bool(escalier)}, fh)
+                       "url": t.get("url"), "source": "labo" if regle else "top", "note": t.get("note"), "prix": t.get("price"), "esc_x": esc_x, "escalier": bool(escalier),
+                       "regle": regle, "strat": strat}, fh)
         os.replace(f + ".tmp", f)
     except OSError as e:
         print(f"demande robot {t['symbol']} : {e}")
@@ -289,7 +291,9 @@ def passage(tous, journal, now, c, marches):
             jm["regle"] = dict(jm.get("regle") or {}, moitie=c["moitie_x"])
             d.setdefault("m13", []).append(dict(p, j=jm, sec=None))
         deja.add(t["addr"])
-        demande_robot(t, now, obj, esc)   # le robot d'achat suit ce wallet si « achat_top » est coché
+        import labo
+        if not labo.robot_strat():   # 🤖 le robot suit une stratégie du labo : il ne copie plus le TOP
+            demande_robot(t, now, obj, esc)   # le robot d'achat suit ce wallet si « achat_top » est coché
         b = bilan(d, c)
         envoyer(f"{TETE}\n🛒 <b>ACHAT</b> — {sol(c['sel_mise'])}\n💎 <b>{html.escape(t['symbol'])}</b> {bot.rond(j['tag'])}   ⭐ <b>{t['note']}/100</b>\n\n"
                 f"💰 Vaut <b>{scanner.fmt_usd(t['mc'])}</b> · créé il y a {bot.duree(t['age_h'])}\n"

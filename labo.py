@@ -85,6 +85,15 @@ def _ecrire(f, d):
         json.dump(d, fh, ensure_ascii=False)
     os.replace(f + ".tmp", f)
 
+def robot_strat():
+    """La stratégie du labo que le robot d'achat suit (None = il suit le 🎯 TOP, comme avant)."""
+    conf = _lire(CONF, {})
+    return next((x for x in conf.get("strats") or [] if x["id"] == conf.get("robot") and x.get("actif")), None)
+
+def accueil():
+    """Les stratégies épinglées (📌 en haut de la liste et sur l'accueil), par nom de wallet."""
+    return _lire(CONF, {}).get("accueil") or []
+
 def strats():
     ss = _lire(CONF, {}).get("strats") or []
     for x in ss:
@@ -138,6 +147,16 @@ def action(a, donnees, c):
         if err:
             return ss, " ".join(err)
         ss.append({"id": "L" + secrets.token_hex(4), "nom": nom, "cree": time.time(), "actif": True, "regl": regl})
+    elif a == "robot" and not donnees.get("id"):
+        conf["robot"] = ""
+    elif a == "epingler":   # 📌 n'importe quelle stratégie (labo ou non) : en haut de la liste et sur l'accueil
+        nom, ep = str(donnees.get("nom") or "")[:80], conf.setdefault("accueil", [])
+        if not nom:
+            return ss, "Il faut un nom."
+        if nom in ep:
+            ep.remove(nom)
+        else:
+            ep.append(nom)
     elif not s:
         return ss, "Stratégie introuvable."
     elif a == "modifier":
@@ -147,6 +166,9 @@ def action(a, donnees, c):
                 return ss, "Il faut un nom."
             if any(x["nom"].lower() == nom.lower() and x is not s for x in ss):
                 return ss, "Ce nom existe déjà."
+            ep = conf.get("accueil") or []
+            if PREFIXE + s["nom"] in ep:
+                ep[ep.index(PREFIXE + s["nom"])] = PREFIXE + nom
             s["nom"] = nom
         if "actif" in donnees:
             s["actif"] = bool(donnees["actif"])
@@ -156,7 +178,11 @@ def action(a, donnees, c):
                 return ss, " ".join(err)
             s["regl"] = regl
             s["modifie"] = time.time()
+    elif a == "robot":   # 🤖 le robot d'achat suit cette stratégie (id vide = le 🎯 TOP, comme avant)
+        conf["robot"] = s["id"] if s and donnees.get("oui", True) else ""
     elif a == "supprimer":
+        if conf.get("robot") == s["id"]:
+            conf["robot"] = ""
         ss.remove(s)
         d = _lire(FICHIER, {})
         (d.get("pos") or {}).pop(s["id"], None)
@@ -352,6 +378,7 @@ def passage(tous, dsel, now, c, vus, marches):
         return
     d = _lire(FICHIER, {})
     toutes = d.setdefault("pos", {})
+    rob = robot_strat()
     for s in ss:
         if not s.get("actif"):
             continue
@@ -394,6 +421,8 @@ def passage(tous, dsel, now, c, vus, marches):
             j = {"publie": True, "symbol": t["symbol"], "tag": t.get("tag") or t.get("tag_test"), "addr": t["addr"],
                  "t0": now, "p0": t["price"], "liq0": t.get("liq") or 0, "regle": regle(R, c, esc)}
             entrainement.avancer(j, t["price"], t.get("liq") or 0, now, c, cles=[selection.METHODE])
+            if rob and rob["id"] == s["id"]:   # 🤖 le robot d'achat copie cet achat, avec la même revente
+                selection.demande_robot(t, now, regle=j["regle"], strat=s["nom"])
             pos.append({"addr": t["addr"], "symbol": t["symbol"], "t": now, "mise": R["mise"], "note": t["note"],
                         "source": NOM_SOURCE[source(t)], "url": t.get("url"), "j": j, "escalier": esc, "sec": sec_inf})
             deja.add(t["addr"])

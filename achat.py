@@ -20,6 +20,7 @@ PRIVE = os.environ.get("ACHAT_PRIVE", "/var/lib/pepites-achat")  # cle du wallet
 CLE = os.path.join(PRIVE, "wallet.json")
 ETAT, POSITIONS = os.path.join(PUBLIC, "etat.json"), os.path.join(PUBLIC, "positions.json")
 REMISE = os.path.join(PUBLIC, "remise_1812")
+REMISE_DEMANDE = os.path.join(PUBLIC, "remise_demande")   # ecrit par le site (bouton « Remettre à zéro »)
 TOPX = os.path.join(PUBLIC, "topx_1912")   # marque : achats en cours passes a « tout a x1,6 »   # marque : simulation remise a zero
 RPC = os.environ.get("RPC_URL", "https://api.mainnet-beta.solana.com")
 JUP = "https://lite-api.jup.ag/swap/v1"
@@ -230,7 +231,22 @@ def wallet_nom(reel):
 
 RAISONS = {"chute": "stop : chute de −50 %", "retombe": "ça retombe", "rug": "rug", "fin du suivi": "fin du suivi",
            "x1": "revenu au prix d'achat après ×1,5", "manuel": "vendu à la main depuis le tableau de bord",
-           "escalier": "objectif du token escalier atteint", "objectif": "objectif atteint"}
+           "escalier": "objectif du token escalier atteint", "objectif": "objectif atteint",
+           "stop": "stop de la stratégie", "temps": "durée maximum atteinte", "moitié": "moitié vendue"}
+
+def revente_regle(g):
+    """La revente d'une stratégie du labo, en clair."""
+    x = lambda v: f"×{v:g}".replace(".", ",")
+    out = []
+    if g.get("moitie"):
+        out.append(f"moitié à {x(g['moitie'])}")
+    if g.get("tout") and g["tout"] < 100:
+        out.append(f"tout à {x(g['tout'])}")
+    if g.get("stop"):
+        out.append(f"stop −{round((1 - g['stop']) * 100):g} %")
+    if g.get("temps"):
+        out.append(f"tout revendu au bout de {g['temps'] / 60:g} min")
+    return ", ".join(out) or "revente du TOP"
 
 def raison_claire(r):
     return RAISONS.get(r, r.replace("palier x", "objectif ×"))
@@ -257,9 +273,9 @@ def acheter(dem, cfg, cle, adresse, positions, etat, prix):
     nom = dem.get("symbol", "?")
     reel = cfg["achat_reel"]
     top = cfg.get("achat_top")
-    if top and dem.get("source") != "top":
+    if top and dem.get("source") not in ("top", "labo"):
         return None   # le robot suit le wallet TOP : il ignore les autres alertes
-    if not top and (dem.get("source") == "top" or not cfg.get(CATEGORIES.get(dem.get("tag"), ""), False)):
+    if not top and (dem.get("source") in ("top", "labo") or not cfg.get(CATEGORIES.get(dem.get("tag"), ""), False)):
         return None   # categorie non achetee : rien a dire
     if any(p["addr"] == dem["addr"] and p["ouverte"] for p in positions):
         return None
@@ -307,14 +323,16 @@ def acheter(dem, cfg, cle, adresse, positions, etat, prix):
                       "px0": px_reel or m[0], "px_affiche": m[0], "ecart": round(ecart, 1), "sol_net": mise,
                       "liq0": m[1], "pmax": px_reel or m[0], "paliers": [], "ventes": [],
                       "sol_recu": 0.0, "ouverte": True, "sig": sig, "strategie": "top" if top else "alertes",
-                      "note": dem.get("note"), "esc_x": dem.get("esc_x"), "escalier": dem.get("escalier", True)})
+                      "note": dem.get("note"), "esc_x": dem.get("esc_x"), "escalier": dem.get("escalier", True),
+                      "regle": dem.get("regle"), "strat_nom": dem.get("strat")})
     lien = f"\n<a href=\"https://solscan.io/tx/{sig}\">Voir la transaction</a>" if sig else ""
     import bot
     return (f"🛒 {wallet_nom(reel)} · <b>ACHAT</b>\n"
             f"💎 <b>{html.escape(nom)}</b> {bot.rond(dem.get('tag'))}" + (f"   ⭐ {dem['note']}/100" if dem.get("note") is not None else "") + "\n"
             f"💸 {sol(mise)} misés"
             + (f" · prix payé {'+' if ecart >= 0 else '−'}{abs(ecart):.0f} % par rapport au prix vu au choix" if px_reel else "") + "\n"
-            + (f"{'🪜 <i>Token escalier : r' if dem.get('escalier', True) else '🎯 <i>R'}evente de tout à ×{str(dem['esc_x']).replace('.', ',')}"
+            + (f"🧪 <i>Stratégie « {html.escape(dem.get('strat') or '?')} » : {revente_regle(dem['regle'])}.</i>{lien}" if dem.get("regle") else
+               f"{'🪜 <i>Token escalier : r' if dem.get('escalier', True) else '🎯 <i>R'}evente de tout à ×{str(dem['esc_x']).replace('.', ',')}"
                + (", tout au prix d'achat s'il retombe après ×1,5" if top else "") + f", tout à −{cfg['sortie_chute']:g} % ou au rug.</i>{lien}" if dem.get("esc_x") else
                f"<i>Revente auto : moitié à ×{cfg['sortie_x']:g}"
                + (f", le reste s'il recule de {cfg['top_recul']:g} % depuis son plus haut, tout au prix d'achat s'il retombe après ×1,5" if top else "")
@@ -371,8 +389,20 @@ def surveiller(positions, prix, cfg, cle, adresse):
         p["px_dernier"] = px
         x = px / p["px0"]
         action = None
+        g = p.get("regle")
         if p.get("liq0") and liq < p["liq0"] * (1 - cfg["sortie_rug"] / 100):
             action = (1, "rug probable", None)
+        elif g:   # 🧪 stratégie du labo suivie par le robot : sa propre revente (stop, objectif, durée maximum)
+            if g.get("stop") and x <= g["stop"]:
+                action = (1, "stop", None)
+            elif g.get("tout") and x >= g["tout"]:
+                action = (1, "objectif", None)
+            elif g.get("moitie") and x >= g["moitie"] and "moitie" not in p["paliers"]:
+                action = (0.5, "moitié", "moitie")
+            elif g.get("temps") and time.time() - p["t"] >= g["temps"]:
+                action = (1, "temps", None)
+            elif time.time() - p["t"] > cfg["sortie_jours"] * 86400:
+                action = (1, "fin du suivi", None)
         elif x <= 1 - cfg["sortie_chute"] / 100:
             action = (1, "chute", None)
         elif p.get("esc_x") and x >= p["esc_x"]:
@@ -388,7 +418,7 @@ def surveiller(positions, prix, cfg, cle, adresse):
                 if x >= m and f"x{m:g}" not in p["paliers"]:
                     action = (0.5, f"palier x{m:g}", f"x{m:g}")
                     break   # un palier par tour
-        if action and action[0] >= 1 and action[1] not in ("fin du suivi", "escalier", "objectif"):
+        if action and action[0] >= 1 and action[1] not in ("fin du suivi", "escalier", "objectif", "temps", "moitié"):
             # tout vendre seulement si c'est encore vrai 3 tours de suite (environ 1 min) : un token qui change
             # de bourse (pump.fun -> PumpSwap) semble « vide » quelques instants, ce n'est pas un rug
             p["alerte_vente"] = p.get("alerte_vente", 0) + 1
@@ -441,6 +471,17 @@ def tour(cle, adresse):
         with open(REMISE, "w") as fh:
             fh.write(str(time.time()))
         etat.pop("arret_jour", None)
+    if os.path.exists(REMISE_DEMANDE):   # 🔄 bouton « Remettre à zéro » du site : la simulation repart de zéro (le vrai wallet ne bouge pas)
+        t = int(time.time())
+        ecrire(os.path.join(PUBLIC, f"positions_archive_{t}.json"), [p for p in positions if not p.get("reel")])
+        positions = [p for p in positions if p.get("reel")]
+        ecrire(POSITIONS, positions)
+        try:
+            os.remove(REMISE_DEMANDE)
+        except OSError:
+            pass
+        etat.pop("arret_jour", None)
+        etat["remise_t"] = t
     if not os.path.exists(TOPX) and cfg.get("top_x"):   # une seule fois (19/12) : les achats TOP en cours sans vente passent a « tout a x1,6 »
         for p in positions:
             if p["ouverte"] and p.get("strategie") == "top" and not p.get("ventes") and not p.get("esc_x"):

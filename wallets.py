@@ -388,9 +388,15 @@ def classement(journal=None, c=None):
         quoi_p = ("les mêmes tokens que 🎯 TOP ⭐" if c.get("achat_top") else "les alertes " + ", ".join(cats)) + " (simulation du robot d'achat)"
         ach_p = (f"Les mêmes tokens que le wallet 🎯 TOP ⭐ (notés ⭐ {c['sel_note_min']}/100 ou plus), {c['achat_max_ouverts']} au maximum en même temps."
                  if c.get("achat_top") else f"Les vraies alertes {', '.join(cats) or '(aucune catégorie cochée)'}, {c['achat_max_jour']:g} achats maximum par jour.")
+        import labo
+        rob = labo.robot_strat()
+        if rob and c.get("achat_top"):   # 🤖 le robot suit une stratégie du labo
+            quoi_p = f"les mêmes tokens que {labo.PREFIXE}{rob['nom']} (simulation du robot d'achat)"
+            ach_p = f"Les mêmes tokens que la stratégie « {rob['nom']} » du labo, {c['achat_max_ouverts']} au maximum en même temps."
+        rev_p = (("Comme la stratégie « " + rob["nom"] + " » : " + labo.textes(rob, c)[1] + " Tout vendu aussi s'il y a un rug.") if rob and c.get("achat_top") else None)
         ajouter(NOM_PRINCIPAL, "argent", quoi_p, principal(c), lignes_principal(c),
                 achete=ach_p,
-                revend=(f"Comme le 🎯 TOP : vend TOUT dès ×{c['top_x']:g}".replace(".", ",") + ". Tout au prix d'achat s'il retombe après ×1,5. Tout vendu s'il perd 50 % ou s'il y a un rug." if c.get("achat_top") and c.get("top_x") else
+                revend=rev_p or (f"Comme le 🎯 TOP : vend TOUT dès ×{c['top_x']:g}".replace(".", ",") + ". Tout au prix d'achat s'il retombe après ×1,5. Tout vendu s'il perd 50 % ou s'il y a un rug." if c.get("achat_top") and c.get("top_x") else
                         "Vend la moitié à ×2, puis la moitié du reste à chaque palier (×5, ×10…). " + ("Tout au prix d'achat s'il retombe après ×1,5. " if c.get("achat_top") else "") + "Tout vendu s'il perd 50 %, s'il retombe de moitié après ×2, ou s'il y a un rug."),
                 mise=c["achat_mise_sol"], role="La copie exacte de ton futur vrai wallet : le jour où tu coches « Mode RÉEL », c'est lui qui achète pour de vrai.")
     except Exception:
