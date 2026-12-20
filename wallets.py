@@ -417,6 +417,8 @@ def classement(journal=None, c=None):
     for x in out:
         if x["nom"] == NOM_PRINCIPAL:
             x["groupe"], x["note_groupe"] = "pause", "C'est la simulation du robot d'achat : tout est sur la page 🤖 Robot."
+        elif x["nom"] == NOM_SEL:   # 🎯 TOP mis de côté le 20/12 (−64 %) : il continue de tourner, mais rangé avec les éteints
+            x["groupe"], x["note_groupe"] = "eteint", "Mis de côté le 20/12 (−64 %) : il continue de tourner pour mémoire."
         elif x["groupe"] == "test" and x["eteint"]:
             x["groupe"] = "eteint"
         elif x["groupe"] == "test" and not x["nom"].startswith("A"):
