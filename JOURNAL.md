@@ -26,6 +26,7 @@ Créées le 20/12 d'après l'analyse de ~1 300 courbes (voir « Ce qu'on a appri
 - ⚡ Éclair 5-10 min — pareil, seulement les tokens âgés de 3 à 10 min
 - 🆕 Nouvelle source 3-10 min (×1,5 / −20 % / 5 min) et 🆕 Nouvelle source · laisse courir (×2 / −20 % / 15 min)
 - ⚡ 3-10 min · stop serré (pas d'objectif, −10 %, 5 min) · · 3 min · · 10 min · · petits gains (×1,2) · · avec Rugcheck
+- 💎 Zone 15-35k (×1,5/−20 %/5 min), · laisse courir (×2/−20 %/15 min), · stop serré (−10 %, 5 min) — valeur 15-35 k$, caisse 20-36 k$
 - 🪜 Escaliers propres (aucun achat jusqu'ici)
 - Retirées le 20/12 car très perdantes : TOP moitié tôt, Moitié à ×1,3, Escaliers ×1,3 / ×1,5 / sans sécurité, TOP sans radar.
 
@@ -38,6 +39,7 @@ Créées le 20/12 d'après l'analyse de ~1 300 courbes (voir « Ce qu'on a appri
 - Chaque stratégie : boutons « 🤖 Le robot suit cette stratégie », « 📌 Mettre en haut et sur l'accueil », « 🔄 Remettre cette stratégie à zéro » (labo).
 
 ## Ce qu'on a appris (analyses du 20/12)
+- **Meilleure zone : valeur 15-35 k$ et caisse 20-36 k$** au moment où on voit le token (voir analyses/README.md).
 - Les tokens des **alertes** (ce qu'achetait le TOP) perdent quelle que soit la revente (−3 à −11 %/achat). La règle ×1,6 / 3 h ≈ −3,6 %/achat.
 - Les tokens du **radar** et de la **nouvelle source**, repérés **entre 3 et 10 min** après leur sortie de pump.fun, revendus **vite** (3 à 15 min) : ≈ +6 à +20 %/achat dans le passé, 75 % gagnants, positif sur les 2 moitiés de la période. Plus de 30 min d'âge : −7 à −9 %.
 - Explication probable (recherche web) : pump.fun rachète le token automatiquement pendant les 5 premières minutes après la migration (« BOOST », ~17 SOL), puis s'arrête.
@@ -46,6 +48,8 @@ Créées le 20/12 d'après l'analyse de ~1 300 courbes (voir « Ce qu'on a appri
 - Faux gains géants (UGOS, PUMPTRACK, INSTAR) = caisses vidées avec un prix absurde : corrigés (confirmation du rug + plafond liquidité) et garde-fou « lancé sur pump.fun ».
 
 ## À faire
+- [ ] Point automatique toutes les 6 h (≈ 20h50, 2h50, 8h50, 14h50) : analyse A (6 dernières heures, chaque token des stratégies) + B (grosse base), nouvelles stratégies de test, récap. Laurent a donné son accord durable pour créer / retirer des stratégies de TEST ; pas pour changer la stratégie du robot, le vrai argent, les alertes ou Telegram.
+- [ ] Affiner la détection des rugs dans fiche_token.py (52 % : trop large).
 - [ ] Ce soir (20/12, ~20h45) : classement des stratégies du labo, aider Laurent à choisir celle que suit le robot.
 - [ ] Finir l'analyse complète des courbes (tokens morts compris), l'enregistrer dans un dossier `analyses/` du dépôt.
 - [ ] Gardien IA : lui trouver un nouvel usage (proposition : conseil du soir sur la meilleure stratégie).
@@ -53,6 +57,7 @@ Créées le 20/12 d'après l'analyse de ~1 300 courbes (voir « Ce qu'on a appri
 - [ ] En attente de Laurent : clé SMTP Brevo (il l'installe lui-même), icône sur l'écran d'accueil.
 
 ## Historique (le plus récent en haut)
+- 2026-12-20 soir · conversation « Pépites » · Fiche complète par token (analyses/fiche_token.py) sur 1 640 tokens : la zone valeur 15-35 k$ + caisse 20-36 k$ ressort (+14 à +19 %/achat, 85 % gagnants, sur les 2 moitiés). 3 stratégies « 💎 Zone 15-35k » installées, filtres valeur/caisse ajoutés au labo, limite 20. Point automatique toutes les 6 h programmé (autonomie pour créer/retirer des stratégies de TEST).
 - 2026-12-20 · conversation « Pépites » · Skill « pepites-lolo » + ce journal créés. Clé de lecture : plusieurs empreintes possibles (une par conversation).
 - 2026-12-20 · conversation « Pépites » · Tri des messages Telegram (voir État actuel).
 - 2026-12-20 · conversation « Pépites » · Robot : choix de la stratégie suivie (TOP ou labo), remise à zéro de la simulation (bouton), stratégies épinglées sur l'accueil, dates de remise à zéro.

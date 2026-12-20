@@ -8,7 +8,7 @@ import reglages, entrainement
 
 CONF = os.path.join(reglages.DIR, "labo_conf.json")
 FICHIER = os.path.join(reglages.DIR, "labo.json")
-MAX_STRATS = 12
+MAX_STRATS = 20
 PREFIXE = "🧪 Labo · "
 
 # (clé, libellé, explication, type b=oui/non n=nombre, unité, pas, min, max, thème, réglage ×1,6 correspondant)
@@ -35,6 +35,14 @@ CHAMPS = [
      "n", "min", 1, 0, 1440, "🔎 Quels tokens", None, "Elle attend que le token ait un peu vécu.", "Elle peut acheter des tokens tout juste sortis."),
     ("age_max", "Âge du token : au plus", "Elle n'achète pas les tokens plus vieux que ça. 0 = pas de limite. Étude du 20/12 : les tokens repérés entre 5 et 10 min ont le mieux marché, ceux de plus de 30 min ont perdu.",
      "n", "min", 1, 0, 1440, "🔎 Quels tokens", None, "Elle accepte des tokens plus vieux.", "Seulement des tokens très frais."),
+    ("mc_min", "Valeur du token : au moins", "Ce que vaut le token en tout (market cap) au moment où elle le voit. 0 = pas de limite.",
+     "n", "$", 1000, 0, 100000000, "🔎 Quels tokens", None, "Elle évite les tout petits tokens.", "Elle accepte les tout petits tokens."),
+    ("mc_max", "Valeur du token : au plus", "0 = pas de limite. Étude du 20/12 : entre 15 000 et 35 000 $ = la meilleure zone.",
+     "n", "$", 1000, 0, 100000000, "🔎 Quels tokens", None, "Elle accepte des tokens plus gros.", "Seulement de petits tokens."),
+    ("liq_min", "Caisse : au moins", "L'argent dans la caisse du token (liquidité) au moment où elle le voit. 0 = pas de limite.",
+     "n", "$", 1000, 0, 100000000, "🔎 Quels tokens", None, "Seulement des caisses plus grosses.", "Accepte les petites caisses."),
+    ("liq_max", "Caisse : au plus", "0 = pas de limite. Étude du 20/12 : entre 20 000 et 36 000 $ = la meilleure zone.",
+     "n", "$", 1000, 0, 100000000, "🔎 Quels tokens", None, "Accepte des caisses plus grosses.", "Seulement des caisses moyennes."),
     ("securite", "Sécurité Rugcheck", "Rugcheck vérifie le token : le créateur peut-il fabriquer des tokens ou bloquer les portefeuilles ? Un seul portefeuille détient-il trop ?",
      "b", "", 0, 0, 0, "🛡 Protection", None, "Évite les pièges grossiers (conseillé).", "Achète même les tokens refusés : utile pour voir si la sécurité fait rater des gains."),
     ("garde_fou", "Garde-fou si la sécurité est coupée", "Quand la sécurité Rugcheck est sur Non : refuse quand même un token dont la caisse (LP) n'est pas verrouillée — le créateur pourrait la vider d'un coup — ou dont un seul portefeuille (ou le créateur) détient plus de la moitié, ou qui n'a pas été lancé sur pump.fun (copies d'un vrai token, créées ailleurs puis vidées).",
@@ -68,9 +76,10 @@ def defauts(c):
     return {"src_alerte": True, "src_radar": True, "src_nouv": True, "src_precoce": True, "note_min": c["sel_note_min"], "frais_min": 15,
             "securite": True, "antirug_actif": bool(c["antirug_actif"]), "antirug_age_min": c["antirug_age_min"], "antirug_liq": c["antirug_liq"],
             "antirug_seuil": c["antirug_seuil"], "esc_actif": bool(c["esc_actif"]), "tout_x": c["top_x"], "moitie_x": 0,
-            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0}
+            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0, "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0}
 
-NOUVEAUX = {"src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0}   # champs ajoutés après la création de certaines stratégies
+NOUVEAUX = {"src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0,
+            "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0}   # champs ajoutés après la création de certaines stratégies
 
 def _lire(f, defaut):
     try:
@@ -361,6 +370,29 @@ def graine_lot_2012(c):
     conf["_lot2012"] = True
     _ecrire(CONF, conf)
 
+LOT_ZONE_2012 = [   # étude des fiches du 20/12 soir : valeur 15-35 k$ et caisse 20-36 k$ ≈ +14 à +19 %/achat, 85 % gagnants, sur les 2 moitiés
+    ("💎 Zone 15-35k", {"tout_x": 1.5, "stop": 20, "duree_max": 5}),
+    ("💎 Zone 15-35k · laisse courir", {"tout_x": 2, "stop": 20, "duree_max": 15}),
+    ("💎 Zone 15-35k · stop serré", {"tout_x": 100, "stop": 10, "duree_max": 5}),
+]
+
+def graine_zone_2012(c):
+    """Une seule fois (point du 20/12) : 3 stratégies « zone » (petite valeur, caisse moyenne)."""
+    conf = _lire(CONF, {})
+    if conf.get("_zone2012"):
+        return
+    base = {"src_alerte": False, "src_radar": True, "src_nouv": True, "src_precoce": False, "src_escalier": False, "note_min": 0,
+            "frais_min": 3, "mc_min": 15000, "mc_max": 35000, "liq_min": 20000, "liq_max": 36000, "securite": False, "garde_fou": True,
+            "antirug_actif": False, "esc_actif": False, "moitie_x": 0, "mise": 0.1, "max": 5}
+    for nom, rev in LOT_ZONE_2012:
+        _, err = action("creer", {"nom": nom, "regl": dict(base, **rev)}, c)
+        if err and "existe déjà" not in err:
+            print(f"labo zone : {nom} : {err}")
+            return
+    conf = _lire(CONF, {})
+    conf["_zone2012"] = True
+    _ecrire(CONF, conf)
+
 def passage(tous, dsel, now, c, vus, marches):
     import selection
     try:
@@ -373,6 +405,7 @@ def passage(tous, dsel, now, c, vus, marches):
         retrait_perdants_2012(c)
         graine_eclair2_2012(c)
         graine_lot_2012(c)
+        graine_zone_2012(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
@@ -396,7 +429,9 @@ def passage(tous, dsel, now, c, vus, marches):
                         and (t.get("note") or 0) >= R["note_min"] and t.get("price") and t["addr"] not in deja and not t.get("deja")
                         and now - vus.get(t["addr"], now) < R["frais_min"] * 60
                         and (t.get("age_h") or 0) * 60 >= (R.get("age_min") or 0)
-                        and (not R.get("age_max") or (t.get("age_h") or 0) * 60 <= R["age_max"])),
+                        and (not R.get("age_max") or (t.get("age_h") or 0) * 60 <= R["age_max"])
+                        and (t.get("mc") or 0) >= (R.get("mc_min") or 0) and (not R.get("mc_max") or (t.get("mc") or 0) <= R["mc_max"])
+                        and (t.get("liq") or 0) >= (R.get("liq_min") or 0) and (not R.get("liq_max") or (t.get("liq") or 0) <= R["liq_max"])),
                        key=lambda t: -t["note"])
         if R.get("src_escalier"):   # 🪜 escaliers repérés à l'instant par le guetteur
             import escaliers
@@ -460,6 +495,11 @@ def textes(s, c):
               else f"Les tokens qui commencent à monter en escalier 🪜{' « propre »' if R.get('esc_propre') else ''} (repérés par le guetteur), {prot}.")
     x = lambda v: f"×{v:g}".replace(".", ",")
     rev = (f"Moitié à {x(R['moitie_x'])}, " if R.get("moitie_x") else "") + ("pas d'objectif de gain" if R["tout_x"] >= 100 else f"tout à {x(R['tout_x'])}" if R["tout_x"] else f"moitié à ×2, le reste s'il recule de {c['top_recul']:g} %") + f". Stop −{R['stop']:g} %." + (f" Tout revendu au bout de {R['duree_max']:g} min." if R.get("duree_max") else "")
+    k = lambda v: f"{v / 1000:g} k$"
+    if R.get("mc_min") or R.get("mc_max"):
+        achete += f" Valeur entre {k(R.get('mc_min') or 0)} et {k(R['mc_max']) if R.get('mc_max') else '∞'}."
+    if R.get("liq_min") or R.get("liq_max"):
+        achete += f" Caisse entre {k(R.get('liq_min') or 0)} et {k(R['liq_max']) if R.get('liq_max') else '∞'}."
     if R.get("age_min") or R.get("age_max"):
         achete += f" Seulement les tokens âgés de {R.get('age_min') or 0:g}" + (f" à {R['age_max']:g} min." if R.get("age_max") else " min ou plus.")
     return achete, rev
