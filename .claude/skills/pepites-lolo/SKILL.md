@@ -1,0 +1,56 @@
+---
+name: pepites-lolo
+description: "Use for any change, fix, analysis or question about Pépites Lolo, Laurent's Solana memecoin robot (Telegram group « Pepite », bot « Pépites Lolo Alertes », app https://pepite-lolo.duckdns.org, GitHub laurent09/pepites): alerts, strategies/labo, buying robot (simulation), Telegram messages, results."
+---
+
+# Pépites Lolo — le robot des tokens Solana de Laurent
+
+## 0. TOUJOURS EN PREMIER : le journal
+1. Récupère le code à jour : `git clone https://github.com/laurent09/pepites` (ou `git pull` s'il est déjà là).
+2. **Lis `JOURNAL.md` (racine du dépôt) EN ENTIER** avant de répondre ou de toucher à quoi que ce soit. Il dit où on en est, ce qui a été fait par les autres conversations, ce qui a été essayé, et ce qui reste à faire. Ne refais pas, ne défais pas ce qui y est écrit sans en parler à Laurent.
+3. **À la fin de ton travail**, mets `JOURNAL.md` à jour (ligne en haut de « Historique », « État actuel », « À faire ») et publie-le avec ton changement. Si tu n'as rien publié, propose à Laurent de publier juste le journal.
+4. Si le connecteur « Mes Apps » est disponible, suis aussi ses règles (lire_journal, noter_suivi, ecrire_journal).
+
+## 1. Laurent
+- Il n'est pas développeur. Il écrit en français, souvent en **dictée vocale** (mots déformés : devine le sens). Il est souvent sur **iPhone** : réponses courtes, simples, claires du premier coup d'œil, tableaux plutôt que longs paragraphes.
+- Son but : **gagner à court terme**, trouver une stratégie gagnante, rapide et fiable — y compris sur les tokens qui chutent ou « rug ».
+- Pense comme un trader qui veut réussir : chercher, tester, améliorer sans arrêt (internet, analyses, agents si besoin). Mais rester honnête : dire quand ce n'est pas prouvé.
+
+## 2. Règles d'or (ne jamais les enfreindre)
+- **Ne rien changer au comportement du robot sans son « oui » explicite.** Les nouveautés partent en test / observation sauf s'il dit autrement. Une demande claire de sa part (« fais », « mets en ligne », « vas-y », « enlève… », « oui ») vaut accord.
+- **Publier = pousser sur `main`** : le serveur s'installe tout seul en 4 à 10 min. Jamais sans son « oui ». Pour l'écran : montrer des captures d'abord. Terminer par la question « Je mets en ligne … ? » dans un paragraphe à part.
+- **Jamais de mot de passe ni de clé dans la conversation.** Ne jamais demander, lire ni taper un mot de passe. Les secrets passent par un fichier `.env` que Laurent installe lui-même (ligne Terminal avec `read -rsp`).
+- **Claude n'achète jamais, ne déplace jamais d'argent.** Le mode réel, c'est Laurent qui l'allume. La clé du wallet ne quitte jamais le serveur. Ne pas conseiller de détenir les wallets d'autres personnes.
+- User-Agent toujours `pepites-scanner/1.0 (script perso)`. Pas de faux navigateur, pas de scraping de X.
+- Serveur partagé avec d'autres applis : ne jamais toucher `/etc/caddy/Caddyfile` ni les fichiers, ports ou services d'une autre appli. Caddy : `reload`, jamais `restart`. Redémarrer notre service `pepites-web` est permis.
+- Toujours **relire les données en direct** avant de donner un chiffre. Heure de Paris = UTC+1.
+- Ses infos personnelles restent privées.
+
+## 3. Comment c'est fait
+- Serveur : VPS OVH, code dans `/opt/pepites`, données dans `/var/lib/pepites` (variable `PEPITES_DIR`), mise à jour automatique depuis `main` (`deploy/maj.sh`).
+- Services : `bot.py` toutes les minutes (precoce → escaliers → selection → labo), `achat.py` (robot d'achat, boucle de 20 s, simulation), `pepites-gardien` (Gardien IA, éteint le 20/12), `web.py` (port 3004, https://pepite-lolo.duckdns.org, page `app.html`).
+- Fichiers clés : `reglages.py` (tous les réglages + changements « une seule fois » `_xxx`), `selection.py` (🎯 TOP, anti-rug, demandes au robot), `labo.py` (stratégies d'essai, chacune ses réglages ; graines « une seule fois »), `achat.py` (robot d'achat ; suit le TOP ou une stratégie du labo via `regle`), `wallets.py` (classement), `entrainement.py` (revente simulée), `securite.py` (Rugcheck), `precoce.py` (radar 📡 / nouvelle source 🆕).
+- Le site ne peut écrire que dans `achats/demandes/` du dossier du robot d'achat (sinon « Permission denied ») : passer les demandes par là.
+- Pour changer un réglage déjà enregistré chez Laurent : ajouter un bloc « une seule fois » dans `reglages.lire()` (drapeau `_nomDate`), jamais en éditant le serveur.
+
+## 4. Publier (après le « oui »)
+```
+cd pepites && git add <fichiers> && git commit -m "…" && for i in 1 2 3 4; do git push -q origin main; git ls-remote origin main | grep -q $(git rev-parse HEAD) && echo POUSSE && break; sleep $((2**i)); done
+H=$(git rev-parse --short HEAD); for i in $(seq 60); do curl -s https://pepite-lolo.duckdns.org/api/sante | grep -q $H && echo INSTALLE && break; sleep 10; done
+```
+Puis vérifier `/api/sante` : `passage_erreur` doit être `false`.
+
+## 5. Lire les résultats en direct
+- `GET https://pepite-lolo.duckdns.org/api/sante` : public (version installée, dernier passage).
+- `GET /api/lecture` avec l'en-tête `X-Cle-Lecture: <clé>` : tout en lecture seule (classement des stratégies, journal des alertes, radar, anti-rug, robot d'achat…). Rien ne peut être modifié avec.
+- Chaque conversation a **sa propre clé** : génère-la toi-même (`python3 -c "import secrets;print(secrets.token_urlsafe(32))"`), garde-la dans ton dossier temporaire (jamais dans le dépôt, jamais dans la conversation), et ajoute **seulement son empreinte** sha256 sur une nouvelle ligne de `deploy/cle_lecture.sha256` avec un commentaire `# conversation …`. Ne supprime pas les lignes des autres. Publier avec le « oui » de Laurent.
+
+## 6. Tester avant de montrer
+- Lancer le site en local sur une copie des données : script Python qui remplace `comptes.session` par un patron, puis `ThreadingHTTPServer(("127.0.0.1", 3999), web.H)`, avec `PEPITES_DIR` pointant vers une copie. Les appels POST demandent l'en-tête `X-Pepites: 1`.
+- Captures d'écran avec Playwright (iPhone : 390×844), et les montrer à Laurent avant de publier une modif d'écran.
+- Tester une fonction du robot d'achat sans réseau : remplacer `achat.vendre`, `achat.marches`, `achat.solde_sol` par des fausses fonctions.
+
+## 7. Façon de répondre
+- D'abord le résultat, en 2–5 lignes ou un petit tableau. Pas de jargon (dire « caisse » pour liquidité, « rug » = arnaque où la caisse est vidée).
+- Dire clairement ce qui est fait, ce qui est en test, et ce qui attend son accord.
+- Finir, si besoin, par UNE question d'accord, seule dans le dernier paragraphe.

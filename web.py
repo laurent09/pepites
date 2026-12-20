@@ -254,13 +254,14 @@ def cle_lecture_ok(cle):
     """Acces en lecture seule pour Claude : seule l'empreinte (sha256) de la cle est sur le serveur."""
     import hashlib, hmac
     try:
-        with open(CLE_LECTURE) as f:
-            attendu = f.read().strip()
+        with open(CLE_LECTURE) as f:   # une empreinte par ligne : chaque conversation Claude peut avoir sa propre clé
+            attendus = [l.split("#")[0].strip() for l in f]
     except FileNotFoundError:
         return False
-    if not cle or len(attendu) != 64:
+    if not cle:
         return False
-    return hmac.compare_digest(hashlib.sha256(cle.encode()).hexdigest(), attendu)
+    h = hashlib.sha256(cle.encode()).hexdigest()
+    return any(len(a) == 64 and hmac.compare_digest(h, a) for a in attendus)
 
 VERROU_ANALYSE, DERNIERE_ANALYSE = threading.Lock(), [0.0]
 
