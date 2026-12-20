@@ -38,7 +38,9 @@ def verifier(addr, cfg=None):
     infos = {"top10": round(top10, 1), "max1": round(max1, 1), "createur": round(createur, 1),
              "inities": round(inities, 1), "detenteurs": r.get("totalHolders"), "lp_verrou": None if lp is None else round(lp),
              "score": r.get("score_normalised"), "reseaux": len(r.get("insiderNetworks") or []),
-             "inities_vus": r.get("graphInsidersDetected")}
+             "inities_vus": r.get("graphInsidersDetected"),
+             # lancé sur pump.fun ? (les faux UGOS / PUMPTRACK / INSTAR du 19/12 avaient été créés ailleurs, puis vidés)
+             "pumpfun": ((r.get("launchpad") or {}).get("platform") == "pump_fun") or str(addr).endswith("pump")}
 
     bloque, alertes = [], []
     if r.get("rugged"): bloque.append("déjà signalé comme arnaque (rugged)")
