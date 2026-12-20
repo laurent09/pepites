@@ -180,6 +180,11 @@ def action(a, donnees, c):
             s["modifie"] = time.time()
     elif a == "robot":   # 🤖 le robot d'achat suit cette stratégie (id vide = le 🎯 TOP, comme avant)
         conf["robot"] = s["id"] if s and donnees.get("oui", True) else ""
+    elif a == "zero":   # 🔄 la stratégie repart de zéro (ses achats fictifs sont effacés, ses réglages restent)
+        d = _lire(FICHIER, {})
+        (d.get("pos") or {}).pop(s["id"], None)
+        _ecrire(FICHIER, d)
+        s["zero"] = time.time()
     elif a == "supprimer":
         if conf.get("robot") == s["id"]:
             conf["robot"] = ""

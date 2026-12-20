@@ -132,7 +132,7 @@ html,body{overscroll-behavior-y:contain}
 <div id="appli" class="cache">
 <div id="tirer">↓ Tire pour actualiser</div><header id="haut"><button id="retour" class="cache" aria-label="Retour">‹</button><h1 id="titre">Accueil</h1><button class="q" id="qPage" aria-label="Aide">?</button><div id="maj"></div></header>
 <main>
-<section id="p-accueil"><div id="aEtat"></div><div id="aHero"></div><div class="tuiles" id="aTuiles"></div><div class="card" id="aGraphe"></div><div id="aListes"></div></section>
+<section id="p-accueil"><div id="aEtat"></div><div id="aHero"></div><div id="aPerso"></div><div class="tuiles" id="aTuiles"></div><div class="card" id="aGraphe"></div><div id="aListes"></div></section>
 <section id="p-robot"><div id="robotVue"></div></section>
 <section id="p-wallets"><div class="seg" id="segW"><button data-segw="classement" class="on">🧭 Stratégies</button><button data-segw="fil">💬 En direct</button></div><div id="wVue"></div></section>
 <section id="p-wallet"><div id="w1Vue"></div></section>
@@ -325,6 +325,7 @@ function rAccueil(){const p=D.passages[0],r=D.reglages,R=D.robots||{},A=D.achat|
  const CL=D.classement||[],top=CL.find(w=>w.nom===robotNom());
  const tuileS=(w,ic,l)=>`<div class="tuile" data-strat="${E(w.nom)}" style="cursor:pointer"><div class="ic">${ic}</div><div class="l">${l}</div><div class="v ${cls(w.pct)}">${(w.pct>0?'+':w.pct<0?'−':'')+num(w.pct,1)+' %'}</div>${w.capital!=null?`<div class="s" style="font-size:16px"><b class="${cls(w.solde-w.capital)}">${eurTaux()?EUR(w.solde-w.capital,1):SOLf(w.solde-w.capital,1)}</b></div>`:''}<div class="s">${w.n} achats · ✅ ${w.gagnants||0} · ❌ ${w.perdants||0}</div></div>`;
  const EPA=(LBX().accueil||[]).map(n=>CL.find(w=>w.nom===n)).filter(w=>w&&w!==top);
+ $('#aPerso').innerHTML=patron()?`<button class="btn sec" type="button" id="aChoix" style="width:100%;margin:0 0 10px">✏️ Choisir les stratégies affichées ici</button>`:'';
  $('#aTuiles').innerHTML=(top?tuileS(top,'🤖','Le robot suit : '+E(NOM(top.nom))):'')+EPA.map(w=>tuileS(w,'📌',E(NOM(w.nom)))).join('')+`
   <div class="tuile" onclick="location.hash='alertes'"><div class="ic">🔔</div><div class="l">Alertes aujourd'hui</div><div class="v">${auj.length}</div><div class="s">${best?'meilleure '+X(best.pmax/best.p0):'pas encore'}</div></div>
   <div class="tuile" onclick="location.hash='alertes'"><div class="ic">🔥</div><div class="l">Encore en vie</div><div class="v">${V.length}</div><div class="s">alertes suivies</div></div>
@@ -377,7 +378,7 @@ function rRobot(){const A=D.achat||{},e=A.etat||{},r=D.reglages,reel=!!r.achat_r
  if(e.erreur)h+=`<div class="msg ko">⚠️ ${E(e.erreur)}</div>`;
  h+='<div id="rbMsg"></div>';
  {const rw=(D.classement||[]).find(w=>w.nom===robotNom());h+=`<div class="card"><h2>🧭 Il suit la stratégie</h2><div style="font-size:19px;font-weight:800">${rw?E(NOM(rw.nom)):'—'}</div>${rw?`<div class="sous">${E(rw.achete||'')}<br>💰 ${E(rw.revend||'')}</div>`:''}
-  ${pat?`<button class="btn plein" id="rbChoix" type="button" style="width:100%;margin-top:10px">🔀 Changer de stratégie</button>`+(reel?'':`<button class="btn sec" id="rbZero" type="button" style="width:100%;margin-top:8px">🔄 Remettre le wallet simulation à zéro</button><div class="mut" style="font-size:13px;margin-top:4px">Pour voir d'où on part avec une nouvelle stratégie. Les anciens achats fictifs sont archivés, le vrai wallet ne bouge pas.</div>`):''}</div>`}
+  ${pat?`<button class="btn plein" id="rbChoix" type="button" style="width:100%;margin-top:10px">🔀 Changer de stratégie</button>`+(reel?'':`<button class="btn sec" id="rbZero" type="button" style="width:100%;margin-top:8px">🔄 Remettre à zéro</button>`):''}</div>`}
  const tot=(W.ferme||0)+(W.ouvert||0);
  h+=`<div class="card"><h2>📈 Résultat ${reel?'en vrai':'en simulation'} ${q('hero')}</h2><div class="big ${cls(tot)}">${eurTaux()?EUR(tot,1):SOLf(tot,1)}</div><div class="sous">${SOLf(tot,1)}</div>
   <div class="grille" style="margin-top:12px"><div class="tuile" style="cursor:default"><div class="l">Aujourd'hui</div><div class="v ${cls(W.jour||0)}" style="font-size:19px">${SOLf(W.jour||0,1)}</div></div>
@@ -409,6 +410,11 @@ function rRobot(){const A=D.achat||{},e=A.etat||{},r=D.reglages,reel=!!r.achat_r
  const ouvert=$('#robotVue details:last-child')?.open;$('#robotVue').innerHTML=h;if(ouvert)$('#robotVue details:last-child').open=true;rRW();
  const c=$('#copAdr');if(c)c.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(e.adresse||'').then(()=>{c.textContent='Copié ✓'})};
  const s=$('#rbSave');if(s)s.onclick=()=>robotRegle({achat_mise_sol:+$('#rbMise').value,achat_max_ouverts:+$('#rbOuv').value,achat_perte_max_jour:+$('#rbPerte').value},'✅ Enregistré.')}
+function choixAccueil(){const L=(D.classement||[]).filter(w=>w.nom!==robotNom()&&!w.nom.startsWith('💼')).sort((a,b)=>(b.solde-b.capital)/(b.capital||1)-(a.solde-a.capital)/(a.capital||1));
+ $('#fT').innerHTML='✏️ Quoi afficher sur l\'accueil ?';
+ $('#fC').innerHTML=`<div class="sous" style="margin-top:-4px">Touche une stratégie pour l'afficher ✅ ou la cacher ⬜. La stratégie du robot 🤖 est toujours affichée.</div>`
+  +L.map(w=>{const on=epingle(w.nom);return `<div class="li" data-acc="${E(w.nom)}" style="cursor:pointer"><div class="em" style="font-size:24px">${on?'✅':'⬜'}</div><div class="c"><div class="n">${E(NOM(w.nom))}</div><div class="d">${w.n} achats · ✅ ${w.gagnants||0} · ❌ ${w.perdants||0}</div></div><div class="r"><b class="${cls(w.solde-w.capital)}">${pctW(w)}</b></div></div>`}).join('');
+ $('#fOk').textContent='Terminé';$('#voile').classList.add('on');$('#feuille').classList.add('on')}
 function choixRobot(){const L=(D.classement||[]).filter(peutRobot).sort((a,b)=>(b.solde-b.capital)/(b.capital||1)-(a.solde-a.capital)/(a.capital||1));
  const h=`<div class="sous" style="margin-top:-4px">Touche la stratégie que le robot doit suivre. Il achètera les mêmes tokens et les revendra de la même façon. ${D.reglages.achat_reel?'<b class="neg">⚠️ Le robot est en VRAI argent.</b>':'Il est en simulation : aucun vrai argent.'}</div>`
   +L.map(w=>{const g=w.solde-w.capital,on=suitRobot(w);return `<div class="li" ${on?'':`data-robotsuit="${E(w.labo||'')}" data-rnom="${E(NOM(w.nom))}"`} style="cursor:pointer;${on?'background:var(--card2,rgba(51,140,237,.12));border-radius:10px':''}"><div class="em">${on?'🤖':'○'}</div><div class="c"><div class="n">${E(NOM(w.nom))}</div><div class="d">${w.n} achats · ✅ ${w.gagnants||0} · ❌ ${w.perdants||0}${w.labo&&!w.labo_actif?' · ⏸ en pause':''}</div></div><div class="r"><b class="${cls(g)}">${pctW(w)}</b><div class="d">${on?'suivie':''}</div></div></div>`}).join('');
@@ -475,6 +481,7 @@ const suitRobot=w=>w&&w.nom===robotNom();
 const epingle=n=>(LBX().accueil||[]).includes(n);
 const peutRobot=w=>w&&(w.labo||w.nom.startsWith('🎯'));
 function boutonsSuivi(w){if(!patron())return '';let h='<div class="card" style="margin:12px 0;padding:10px 12px">';
+ if(w.labo)h+=`<button class="btn sec" type="button" data-lzero="${E(w.labo)}" style="width:100%;margin-bottom:10px">🔄 Remettre cette stratégie à zéro</button>`;
  if(peutRobot(w))h+=suitRobot(w)?`<div style="font-weight:700">🤖 Le robot suit cette stratégie ✓</div><div class="mut" style="font-size:13px;margin-top:2px">Il achète les mêmes tokens et les revend de la même façon.</div>`
   :`<button class="btn plein" type="button" data-robotsuit="${E(w.labo||'')}" data-rnom="${E(NOM(w.nom))}" style="width:100%">🤖 Le robot suit cette stratégie</button><div class="mut" style="font-size:13px;margin-top:4px">Il achètera les mêmes tokens et les revendra de la même façon. ${D.reglages.achat_reel?'<b class="neg">Attention : le robot est en VRAI argent.</b>':'Il est en simulation : aucun vrai argent.'}</div>`;
  h+=`<button class="btn sec" type="button" data-epingle="${E(w.nom)}" style="width:100%;margin-top:${peutRobot(w)?10:0}px">${epingle(w.nom)?'📌 Retirer de l\'accueil':'📌 Mettre en haut et sur l\'accueil'}</button></div>`;
@@ -528,12 +535,27 @@ function nouvLabo(copie){const LB=D.labo||{},src=copie?(LB.strats||[]).find(x=>x
 async function apresLabo(x,nom){if(x&&x.labo)D.labo=x.labo;await charger();rWallets();const w=(D.classement||[]).find(w=>w.nom===(D.labo.prefixe||'🧪 Labo · ')+nom);if(w)ouvrirLabo(w);else{$('#voile').classList.remove('on');$('#feuille').classList.remove('on')}}
 async function rafraichirTout(){await charger();rWallets();rAccueil();rRobot()}
 document.addEventListener('click',async e=>{
- const rs=e.target.closest('[data-robotsuit]');if(rs){const id=rs.dataset.robotsuit;
-  if(!confirm('Le robot va suivre « '+rs.dataset.rnom+' » pour ses prochains achats.'+(D.reglages.achat_reel?'\n\n⚠️ ATTENTION : il est en VRAI argent.':'\n\nIl est en simulation : aucun vrai argent.')+'\n\nCe qu\'il a déjà acheté garde sa revente. Continuer ?'))return;
-  try{const x=await api('/api/labo',{action:'robot',id:id||undefined});D.labo=x.labo;$('#voile').classList.remove('on');$('#feuille').classList.remove('on');await rafraichirTout();location.hash='robot'}catch(err){alert(err.erreur||'Erreur')}return}
+ const rs=e.target.closest('[data-robotsuit]');if(rs){const id=rs.dataset.robotsuit,reel=D.reglages.achat_reel;
+  $('#fT').innerHTML='🤖 Le robot suit « '+E(rs.dataset.rnom)+' »';
+  $('#fC').innerHTML=`<div class="sous" style="margin-top:-4px">Il achètera les mêmes tokens et les revendra de la même façon.</div>`
+   +(reel?`<div class="msg ko">⚠️ Le robot est en VRAI argent.</div><button class="btn plein" type="button" data-rsgo="${E(id)}" data-zero="0" style="width:100%;margin-top:12px">✅ Oui, il suit cette stratégie</button>`
+   :`<button class="btn plein" type="button" data-rsgo="${E(id)}" data-zero="1" style="width:100%;margin-top:12px">✅ Oui, et on repart de zéro</button><div class="mut" style="font-size:13px;margin-top:4px">Conseillé : on voit ce que donne la nouvelle stratégie, sans les anciens achats.</div>
+     <button class="btn sec" type="button" data-rsgo="${E(id)}" data-zero="0" style="width:100%;margin-top:10px">Oui, sans remettre à zéro</button>`)
+;
+  $('#fOk').textContent='Annuler';$('#voile').classList.add('on');$('#feuille').classList.add('on');return}
+ const lz=e.target.closest('[data-lzero]');if(lz){if(lz.dataset.ok!=='1'){lz.dataset.ok='1';lz.textContent='🔄 Sûr ? Touche encore pour remettre à zéro';lz.classList.remove('sec');return}
+  try{const x=await api('/api/labo',{action:'zero',id:lz.dataset.lzero});D.labo=x.labo;await rafraichirTout();const w=(D.classement||[]).find(w=>w.labo===lz.dataset.lzero);if(w)ouvrirStrat(w.nom)}catch(err){alert(err.erreur||'Erreur')}return}
+ if(e.target.closest('#rsNon')){$('#voile').classList.remove('on');$('#feuille').classList.remove('on');return}
+ const go=e.target.closest('[data-rsgo]');if(go){go.disabled=true;go.textContent='⏳…';
+  try{const x=await api('/api/labo',{action:'robot',id:go.dataset.rsgo||undefined});D.labo=x.labo;if(go.dataset.zero==='1')await api('/api/robot_remise',{});
+   $('#voile').classList.remove('on');$('#feuille').classList.remove('on');await rafraichirTout();location.hash='robot';
+   $('#rbMsg').innerHTML=`<div class="msg ok">✅ C'est fait.${go.dataset.zero==='1'?' Le wallet simulation repart de zéro dans les 20 secondes.':''}</div>`;if(go.dataset.zero==='1')setTimeout(rafraichirTout,25000)}catch(err){alert(err.erreur||'Erreur')}return}
  const ep=e.target.closest('[data-epingle]');if(ep){try{const x=await api('/api/labo',{action:'epingler',nom:ep.dataset.epingle});D.labo=x.labo;await rafraichirTout();const w=(D.classement||[]).find(w=>w.nom===ep.dataset.epingle);if(w)ouvrirStrat(w.nom)}catch(err){alert(err.erreur||'Erreur')}return}
  if(e.target.closest('#rbChoix')){choixRobot();return}
- if(e.target.closest('#rbZero')){if(!confirm('Remettre le wallet de SIMULATION du robot à zéro ?\n\nSes achats fictifs sont archivés et il repart de '+SOLf(((D.achat||{}).fictif||{}).capital||0)+'. Le vrai wallet ne bouge pas.'))return;
+ if(e.target.closest('#aChoix')){choixAccueil();return}
+ const ac=e.target.closest('[data-acc]');if(ac){const em=ac.querySelector('.em');em.textContent=em.textContent==='✅'?'⬜':'✅';
+  try{const x=await api('/api/labo',{action:'epingler',nom:ac.dataset.acc});D.labo=x.labo;rAccueil();rWallets()}catch(err){alert(err.erreur||'Erreur')}return}
+ const rz=e.target.closest('#rbZero');if(rz){if(rz.dataset.ok!=='1'){rz.dataset.ok='1';rz.textContent='🔄 Sûr ? Touche encore pour remettre à zéro';rz.classList.remove('sec');return}
   try{await api('/api/robot_remise',{});$('#rbMsg').innerHTML='<div class="msg ok">🔄 Remise à zéro demandée : c\'est fait dans les 20 secondes.</div>';setTimeout(rafraichirTout,25000)}catch(err){$('#rbMsg').innerHTML=`<div class="msg ko">${E(err.erreur||'Erreur')}</div>`}return}
  if(e.target.closest('#labNew')){nouvLabo();return}
  const t=e.target.closest('#fC [data-ltog]');if(t){const v=t.dataset.ltog!=='1';t.dataset.ltog=v?1:0;t.textContent=v?'Oui':'Non';t.classList.toggle('sec',!v);t.style.outline='2px solid var(--warn)';return}
