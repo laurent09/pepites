@@ -82,7 +82,7 @@ def passage(tous, now):
           "vol_h1": round(sum(t.get("vh1") or 0 for t in base)),
           "lancements_1h": len(pp.get("nouveaux") or []), "migrations_3h": len(pp.get("migrations") or {}),
           "copies": copies, "mots": sorted(((m, n) for m, n in mots.items() if n >= 3), key=lambda x: -x[1])[:8],
-          "meilleurs": [[t["symbol"], round(t["h1p"])] for t in sorted([t for t in base if t.get("h1p") is not None], key=lambda t: -t["h1p"])[:3]]}
+          "meilleurs": [[t["symbol"], round(t["h1p"])] for t in sorted([t for t in base if t.get("h1p") is not None and t["h1p"] < 3000], key=lambda t: -t["h1p"])[:3]]}
     pt["note"] = note(pt, pts)
     pts.append(pt)
     _ecrire({"points": pts})
