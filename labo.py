@@ -567,6 +567,23 @@ def lot_2112d(c):
     conf["_lot2112d"] = True
     _ecrire(CONF, conf)
 
+ELARGIS_2112 = ("🛒 Acheteurs ≥ 60 %", "🛒 Acheteurs ≥ 70 %", "🌐 Avec réseaux sociaux", "🌐 Réseaux · acheteurs ≥ 60 %", "💰 Valeur > 60 k$",
+                "💧 Caisse ≥ 30 k$", "🔔 Vraies alertes · ×1,5 5 min", "⏩ Entrées plus tôt · ×1,5 5 min", "🛡 Rugcheck · volume sain",
+                "💎 Zone 15-35k", "💎 Zone 15-35k · laisse courir", "💎 Zone 15-35k · stop serré")
+
+def elargir_2112(c):
+    """Une seule fois (21/12 soir) : ces stratégies n'achetaient rien car elles ne prenaient que les tokens repérés il y a moins de 3 min.
+    On leur laisse 30 min : le token peut remplir leur condition (acheteurs, taille, réseaux…) un peu plus tard."""
+    conf = _lire(CONF, {})
+    if conf.get("_elargi2112"):
+        return
+    for s in list(conf.get("strats") or []):
+        if s["nom"] in ELARGIS_2112:
+            action("modifier", {"id": s["id"], "regl": {"frais_min": 30}}, c)
+    conf = _lire(CONF, {})
+    conf["_elargi2112"] = True
+    _ecrire(CONF, conf)
+
 def passage(tous, dsel, now, c, vus, marches):
     import selection
     try:
@@ -585,6 +602,7 @@ def passage(tous, dsel, now, c, vus, marches):
         point_2112b(c)
         point_2112c(c)
         lot_2112d(c)
+        elargir_2112(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
