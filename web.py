@@ -270,6 +270,46 @@ def analyse_adresse(texte):
     m = re.findall(r"[1-9A-HJ-NP-Za-km-z]{32,44}", texte)
     return m[-1] if m else None
 
+# ---------- 📈 Graphique d'un token (bougies 1 min à 4 h, GeckoTerminal) ----------
+_PAIRES, _BOUGIES = {}, {}
+_TF = {"1m": ("minute", 1, 60), "5m": ("minute", 5, 300), "15m": ("minute", 15, 900), "1h": ("hour", 1, 3600), "4h": ("hour", 4, 14400)}
+
+def _get_json(url):
+    import urllib.request, urllib.error
+    req = urllib.request.Request(url, headers={"User-Agent": "pepites-scanner/1.0 (script perso)", "Accept": "application/json"})
+    for essai in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=15) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or essai == 2:
+                raise
+            time.sleep(2 + 3 * essai)   # GeckoTerminal : trop de demandes d'un coup, on réessaie
+
+def bougies(pair, tf, avant=None):
+    """Bougies [t, ouverture, haut, bas, clôture, volume $] d'une paire Solana. pair = adresse du lien DexScreener (même en minuscules)."""
+    if not (32 <= len(pair) <= 50 and pair.isalnum()) or tf not in _TF:
+        raise ValueError("paire ou durée invalide")
+    vrai = _PAIRES.get(pair.lower())
+    if not vrai:   # les liens enregistrés sont en minuscules : DexScreener redonne la vraie adresse
+        p = (_get_json("https://api.dexscreener.com/latest/dex/pairs/solana/" + pair).get("pairs") or [None])[0]
+        if not p:
+            raise ValueError("paire inconnue")
+        vrai = _PAIRES[pair.lower()] = p["pairAddress"]
+    unite, agg, sec = _TF[tf]
+    avant = int(min(float(avant or time.time()), time.time()))
+    cle = (vrai, tf, avant // 60)
+    if cle in _BOUGIES and time.time() - _BOUGIES[cle][0] < 30:
+        return _BOUGIES[cle][1]
+    d = _get_json(f"https://api.geckoterminal.com/api/v2/networks/solana/pools/{vrai}/ohlcv/{unite}?aggregate={agg}&limit=300"
+                  f"&before_timestamp={avant + sec}&currency=usd&token=base")
+    liste = sorted(((d.get("data") or {}).get("attributes") or {}).get("ohlcv_list") or [])
+    out = {"pair": vrai, "tf": tf, "b": liste}
+    if len(_BOUGIES) > 300:
+        _BOUGIES.clear()
+    _BOUGIES[cle] = (time.time(), out)
+    return out
+
 class H(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
@@ -471,6 +511,13 @@ class H(BaseHTTPRequestHandler):
                 return self.envoyer(200, {"t": time.time(), "tokens": scanner.scan()})
             except Exception as e:
                 return self.envoyer(502, {"erreur": f"DexScreener ne répond pas ({type(e).__name__})"})
+        if self.path == "/api/bougies":   # 📈 graphique d'un token (comme DexScreener) : bougies GeckoTerminal, avec cache
+            try:
+                return self.envoyer(200, bougies(str(donnees.get("pair", ""))[:60], str(donnees.get("tf", "1m")), donnees.get("avant")))
+            except ValueError as e:
+                return self.envoyer(400, {"erreur": str(e)})
+            except Exception as e:
+                return self.envoyer(502, {"erreur": f"graphique indisponible pour le moment ({type(e).__name__})"})
         if self.path == "/api/securite":
             addr = str(donnees.get("addr", ""))
             if not (32 <= len(addr) <= 50 and addr.isalnum()):
