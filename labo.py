@@ -8,7 +8,7 @@ import reglages, entrainement
 
 CONF = os.path.join(reglages.DIR, "labo_conf.json")
 FICHIER = os.path.join(reglages.DIR, "labo.json")
-MAX_STRATS = 20
+MAX_STRATS = 50
 PREFIXE = "🧪 Labo · "
 
 # (clé, libellé, explication, type b=oui/non n=nombre, unité, pas, min, max, thème, réglage ×1,6 correspondant)
@@ -47,6 +47,14 @@ CHAMPS = [
      "n", "$", 5000, 0, 100000000, "🔎 Quels tokens", None, "Accepte les tokens déjà très échangés.", "Évite les tokens au volume gonflé (souvent des rugs)."),
     ("vol_mc_max", "Volume / valeur : au plus", "Le volume échangé divisé par la valeur du token, au moment où on le voit. 0 = pas de limite. Point du 21/12 (381 achats réels) : au-dessus de 2, un tiers sont des rugs et −22 % par achat ; en dessous de 1, ≈ +1 %.",
      "n", "×", 0.5, 0, 100, "🔎 Quels tokens", None, "Accepte les tokens au volume gonflé.", "Évite les tokens au volume gonflé (souvent des rugs)."),
+    ("m5p_min", "Élan : hausse sur 5 min au moins", "Le prix doit avoir monté d'au moins ce % sur les 5 dernières minutes (chiffre DexScreener). 0 = pas de condition. Piste du 21/12 : les tokens qui montaient juste avant l'achat étaient les meilleurs.",
+     "n", "%", 5, 0, 1000, "🔎 Quels tokens", None, "Seulement les tokens qui montent fort à l'instant.", "Accepte aussi les tokens calmes."),
+    ("m5p_max", "Rebond : baisse sur 5 min au moins", "Pour acheter APRÈS une chute (pari sur le rebond) : le prix doit avoir baissé d'au moins ce % sur 5 min. 0 = pas de condition.",
+     "n", "%", 5, 0, 95, "🔎 Quels tokens", None, "Attend une chute plus forte avant d'acheter.", "Achète sur une petite baisse."),
+    ("achats_min", "Acheteurs : au moins", "Part des achats parmi les échanges de la dernière heure. 60 % = plus d'acheteurs que de vendeurs. 0 = pas de condition.",
+     "n", "%", 5, 0, 100, "🔎 Quels tokens", None, "Seulement quand les acheteurs dominent nettement.", "Accepte même quand les vendeurs dominent."),
+    ("reseaux", "Avec réseaux sociaux ou site", "Oui = seulement les tokens qui ont un compte (X, Telegram…) ou un site affiché sur DexScreener.",
+     "b", "", 0, 0, 0, "🔎 Quels tokens", None, "Écarte les tokens sans rien derrière.", "Accepte tous les tokens."),
     ("securite", "Sécurité Rugcheck", "Rugcheck vérifie le token : le créateur peut-il fabriquer des tokens ou bloquer les portefeuilles ? Un seul portefeuille détient-il trop ?",
      "b", "", 0, 0, 0, "🛡 Protection", None, "Évite les pièges grossiers (conseillé).", "Achète même les tokens refusés : utile pour voir si la sécurité fait rater des gains."),
     ("garde_fou", "Garde-fou si la sécurité est coupée", "Quand la sécurité Rugcheck est sur Non : refuse quand même un token dont la caisse (LP) n'est pas verrouillée — le créateur pourrait la vider d'un coup — ou dont un seul portefeuille (ou le créateur) détient plus de la moitié, ou qui n'a pas été lancé sur pump.fun (copies d'un vrai token, créées ailleurs puis vidées).",
@@ -82,10 +90,10 @@ def defauts(c):
     return {"src_alerte": True, "src_radar": True, "src_nouv": True, "src_precoce": True, "note_min": c["sel_note_min"], "frais_min": 15,
             "securite": True, "antirug_actif": bool(c["antirug_actif"]), "antirug_age_min": c["antirug_age_min"], "antirug_liq": c["antirug_liq"],
             "antirug_seuil": c["antirug_seuil"], "esc_actif": bool(c["esc_actif"]), "tout_x": c["top_x"], "moitie_x": 0,
-            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0, "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0}
+            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0, "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False}
 
 NOUVEAUX = {"src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0,
-            "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0}   # champs ajoutés après la création de certaines stratégies
+            "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False}   # champs ajoutés après la création de certaines stratégies
 
 def _lire(f, defaut):
     try:
@@ -513,6 +521,52 @@ def point_2112c(c):
     conf["_point2112c"] = True
     _ecrire(CONF, conf)
 
+R15 = {"tout_x": 1.5, "stop": 20, "duree_max": 5}
+R3H = {"tout_x": 3, "stop": 10, "duree_max": 60}
+LOT_2112D = [   # demande de Laurent du 21/12 : beaucoup de stratégies d'un coup, une idée de sélection par stratégie
+    ("⚡ Élan +10 % 5 min", {"m5p_min": 10, "frais_min": 30}, R15),
+    ("⚡ Élan +25 % 5 min", {"m5p_min": 25, "frais_min": 30}, R15),
+    ("⚡ Élan +10 % · ×3 1 h", {"m5p_min": 10, "frais_min": 30}, R3H),
+    ("⚡ Élan +10 % · volume sain", {"m5p_min": 10, "vol_mc_max": 1, "frais_min": 30}, R15),
+    ("🛒 Acheteurs ≥ 60 %", {"achats_min": 60}, R15),
+    ("🛒 Acheteurs ≥ 70 %", {"achats_min": 70}, R15),
+    ("🛒 Acheteurs ≥ 60 % · élan +10 %", {"achats_min": 60, "m5p_min": 10, "frais_min": 30}, R15),
+    ("🌐 Avec réseaux sociaux", {"reseaux": True}, R15),
+    ("🌐 Réseaux · acheteurs ≥ 60 %", {"reseaux": True, "achats_min": 60}, R15),
+    ("⭐ Note ≥ 50", {"note_min": 50}, R15),
+    ("⭐ Note ≥ 70", {"note_min": 70}, R15),
+    ("💰 Valeur 30-60 k$", {"mc_min": 30000, "mc_max": 60000}, R15),
+    ("💰 Valeur > 60 k$", {"mc_min": 60000}, R15),
+    ("💧 Caisse ≥ 30 k$", {"liq_min": 30000}, R15),
+    ("⏳ Âge 10-30 min", {"age_min": 10, "age_max": 30, "frais_min": 30}, R15),
+    ("⏳ Âge 30 min - 2 h", {"age_min": 30, "age_max": 120, "frais_min": 120}, R15),
+    ("🔔 Vraies alertes · ×1,5 5 min", {"src_alerte": True, "src_radar": False, "src_nouv": False}, R15),
+    ("⏩ Entrées plus tôt · ×1,5 5 min", {"src_precoce": True, "src_radar": False, "src_nouv": False}, R15),
+    ("🪜 Escaliers · ×1,3 30 min", {"src_escalier": True, "src_radar": False, "src_nouv": False}, {"tout_x": 1.3, "stop": 20, "duree_max": 30}),
+    ("🎯 Combo acheteurs + élan + volume sain · ×3 1 h", {"achats_min": 60, "m5p_min": 10, "vol_mc_max": 1, "frais_min": 30}, R3H),
+    ("🛡 Rugcheck · volume sain", {"securite": True, "vol_mc_max": 1}, R15),
+    ("📉 Rebond après −15 % en 5 min", {"m5p_max": 15, "frais_min": 30}, {"tout_x": 1.3, "stop": 20, "duree_max": 15}),
+    ("📉 Rebond après −30 % en 5 min", {"m5p_max": 30, "frais_min": 30}, {"tout_x": 1.3, "stop": 20, "duree_max": 15}),
+    ("🐢 ×1,3 sans stop 15 min", {}, {"tout_x": 1.3, "stop": 95, "duree_max": 15}),
+]
+
+def lot_2112d(c):
+    """Une seule fois (demande de Laurent du 21/12 après-midi) : 24 stratégies de test d'un coup, une piste de sélection chacune."""
+    conf = _lire(CONF, {})
+    if conf.get("_lot2112d"):
+        return
+    base = {"src_alerte": False, "src_radar": True, "src_nouv": True, "src_precoce": False, "src_escalier": False, "note_min": 0,
+            "frais_min": 3, "securite": False, "garde_fou": True, "antirug_actif": False, "esc_actif": False, "esc_propre": False,
+            "moitie_x": 0, "mise": 0.1, "max": 5}
+    for nom, filtre, rev in LOT_2112D:
+        _, err = action("creer", {"nom": nom, "regl": dict(base, **filtre, **rev)}, c)
+        if err and "existe déjà" not in err:
+            print(f"labo lot : {nom} : {err}")
+            return
+    conf = _lire(CONF, {})
+    conf["_lot2112d"] = True
+    _ecrire(CONF, conf)
+
 def passage(tous, dsel, now, c, vus, marches):
     import selection
     try:
@@ -530,6 +584,7 @@ def passage(tous, dsel, now, c, vus, marches):
         point_2112(c)
         point_2112b(c)
         point_2112c(c)
+        lot_2112d(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
@@ -557,7 +612,11 @@ def passage(tous, dsel, now, c, vus, marches):
                         and (t.get("mc") or 0) >= (R.get("mc_min") or 0) and (not R.get("mc_max") or (t.get("mc") or 0) <= R["mc_max"])
                         and (t.get("liq") or 0) >= (R.get("liq_min") or 0) and (not R.get("liq_max") or (t.get("liq") or 0) <= R["liq_max"])
                         and (not R.get("vol_max") or (t.get("vol") or 0) <= R["vol_max"])
-                        and (not R.get("vol_mc_max") or (t.get("vol") or 0) <= R["vol_mc_max"] * (t.get("mc") or 0))),
+                        and (not R.get("vol_mc_max") or (t.get("vol") or 0) <= R["vol_mc_max"] * (t.get("mc") or 0))
+                        and (not R.get("m5p_min") or (t.get("m5p") or 0) >= R["m5p_min"])
+                        and (not R.get("m5p_max") or (t.get("m5p") or 0) <= -R["m5p_max"])
+                        and (not R.get("achats_min") or 100 * (t.get("h1b") or 0) >= R["achats_min"] * max((t.get("h1b") or 0) + (t.get("h1s") or 0), 1))
+                        and (not R.get("reseaux") or bool(t.get("socials") or t.get("site")))),
                        key=lambda t: -t["note"])
         if R.get("src_escalier"):   # 🪜 escaliers repérés à l'instant par le guetteur
             import escaliers
@@ -629,6 +688,14 @@ def textes(s, c):
         achete += f" Caisse entre {k(R.get('liq_min') or 0)} et {k(R['liq_max']) if R.get('liq_max') else '∞'}."
     if R.get("vol_max"):
         achete += f" Volume échangé au plus {k(R['vol_max'])}."
+    if R.get("m5p_min"):
+        achete += f" En hausse d'au moins {R['m5p_min']:g} % sur 5 min."
+    if R.get("m5p_max"):
+        achete += f" En baisse d'au moins {R['m5p_max']:g} % sur 5 min (rebond)."
+    if R.get("achats_min"):
+        achete += f" Au moins {R['achats_min']:g} % d'acheteurs sur 1 h."
+    if R.get("reseaux"):
+        achete += " Avec réseaux sociaux ou site."
     if R.get("vol_mc_max"):
         achete += f" Volume au plus {R['vol_mc_max']:g} fois la valeur du token.".replace(".", ",", 1) if R['vol_mc_max'] % 1 else f" Volume au plus {R['vol_mc_max']:g} fois la valeur du token."
     if R.get("age_min") or R.get("age_max"):

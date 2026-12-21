@@ -56,6 +56,7 @@ Créées le 20/12 d'après l'analyse de ~1 300 courbes (voir « Ce qu'on a appri
 - Faux gains géants (UGOS, PUMPTRACK, INSTAR) = caisses vidées avec un prix absurde : corrigés (confirmation du rug + plafond liquidité) et garde-fou « lancé sur pump.fun ».
 
 ## À faire
+- [ ] « Comment se comporte le marché » (demande de Laurent 21/12) : une page qui montre l'engouement en direct (nombre de nouveaux tokens, combien montent, acheteurs/vendeurs, noms copiés…), pour savoir quand le marché est chaud ou froid.
 - [ ] Filtre « élan » : lire les 5 dernières bougies 1 min (GeckoTerminal) au moment d'acheter, n'acheter que si ≥ 4-5 vertes (piste du 21/12 14h).
 - [ ] Point automatique toutes les 6 h (≈ 20h50, 2h50, 8h50, 14h50) : analyse A (6 dernières heures, chaque token des stratégies) + B (grosse base), nouvelles stratégies de test, récap. Laurent a donné son accord durable pour créer / retirer des stratégies de TEST ; pas pour changer la stratégie du robot, le vrai argent, les alertes ou Telegram.
 - [ ] Affiner la détection des rugs dans fiche_token.py (52 % : trop large).
@@ -66,6 +67,7 @@ Créées le 20/12 d'après l'analyse de ~1 300 courbes (voir « Ce qu'on a appri
 - [ ] En attente de Laurent : clé SMTP Brevo (il l'installe lui-même), icône sur l'écran d'accueil.
 
 ## Historique (le plus récent en haut)
+2026-12-21 16:00 · demande de Laurent (« plein de stratégies d'un coup ») · MAX_STRATS 50 ; 4 nouveaux filtres labo : élan 5 min (m5p_min), rebond (m5p_max), part d'acheteurs 1 h (achats_min), réseaux sociaux (reseaux) ; scanner : ajoute m5p/m5b/m5s ; 24 stratégies (lot_2112d) : élan, acheteurs, réseaux, note, valeur, caisse, âge, sources alertes/entrées plus tôt/escaliers, combo, Rugcheck, rebond, sans stop.
 2026-12-21 14:10 · point automatique des 6 h · marché calme (≈ 50 achats en 6 h, tous légèrement négatifs). Grille de reventes sur 61 tokens réellement achetés (bougies 1 min, frais 6 %, chutes et rugs comptés) : AUCUNE revente ne dépasse ±1 % → le problème est le choix des tokens, pas la revente. Retirée : ⚡ 3-10 min · 3 min (108 achats, 0,77). Ajoutées : 🧮 Tous âges / 3-10 min · volume sain · ×3 1 h (×3 / −10 % / 60 min).
 2026-12-21 12:00 · demande de Laurent · graphiques en bougies (1 min/5 min/15 min/1 h/4 h) : solde de chaque wallet (page du wallet) et graphique de chaque token acheté (toucher un achat, wallets et robot) avec ▲ acheté / ▼ vendu. Serveur : /api/bougies (DexScreener pour la vraie adresse, GeckoTerminal pour les bougies, cache 30 s).
 2026-12-21 08:00 · point automatique des 6 h · toutes les 🌐 hors pump.fun perdaient (15-25k : 0,07 SOL) → retirées avec ⚡ 3-10 · petits gains. Nouveau filtre « volume / valeur au plus » ; 4 stratégies 🧮 « volume sain » (≤ 1). 💎 Zone : 0 achat depuis la remise à zéro.

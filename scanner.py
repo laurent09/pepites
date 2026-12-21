@@ -253,6 +253,7 @@ def scan(cfg=None):
             "h1b": (tx.get("h1") or {}).get("buys", 0), "h1s": (tx.get("h1") or {}).get("sells", 0),
             "h1p": (p.get("priceChange") or {}).get("h1"), "h24p": (p.get("priceChange") or {}).get("h24"),
             "vh1": (p.get("volume") or {}).get("h1") or 0,
+            "m5p": (p.get("priceChange") or {}).get("m5"), "m5b": (tx.get("m5") or {}).get("buys", 0), "m5s": (tx.get("m5") or {}).get("sells", 0),
             "socials": [x.get("type") for x in info.get("socials", [])], "site": bool(info.get("websites")),
         }
         les_mots = mots(t["name"] + " " + t["symbol"])
