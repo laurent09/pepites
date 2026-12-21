@@ -64,6 +64,7 @@ Créées le 20/12 d'après l'analyse de ~1 300 courbes (voir « Ce qu'on a appri
 - [ ] En attente de Laurent : clé SMTP Brevo (il l'installe lui-même), icône sur l'écran d'accueil.
 
 ## Historique (le plus récent en haut)
+2026-12-21 12:00 · demande de Laurent · graphiques en bougies (1 min/5 min/15 min/1 h/4 h) : solde de chaque wallet (page du wallet) et graphique de chaque token acheté (toucher un achat, wallets et robot) avec ▲ acheté / ▼ vendu. Serveur : /api/bougies (DexScreener pour la vraie adresse, GeckoTerminal pour les bougies, cache 30 s).
 2026-12-21 08:00 · point automatique des 6 h · toutes les 🌐 hors pump.fun perdaient (15-25k : 0,07 SOL) → retirées avec ⚡ 3-10 · petits gains. Nouveau filtre « volume / valeur au plus » ; 4 stratégies 🧮 « volume sain » (≤ 1). 💎 Zone : 0 achat depuis la remise à zéro.
 2026-12-21 02:00 · point automatique des 6 h · ERREUR du 20/12 soir corrigée : ouvertes aux autres plateformes, les 💎 Zone se sont fait vider (0,01-0,08 SOL, rugs) → remises « pump.fun seulement » et à zéro. Retirées : 🌐 · ×2 15 min, · stop serré, · sans garde-fou. Nouveau filtre « volume échangé au plus » ; 2 stratégies 🌐 petit volume (< 50 k$).
 2026-12-20 21:30 · point automatique des 6 h · découverte pump.fun / autres plateformes ; réglage « seulement pump.fun » ; 4 stratégies 🌐 Hors pump.fun 15-25k ; zones ouvertes ; 5 perdantes retirées ; plancher testé et rejeté.
