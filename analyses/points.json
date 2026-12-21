@@ -1,0 +1,444 @@
+[
+ {
+  "id": "2112-2047",
+  "date": "21/12/2026 · 20h47",
+  "titre": "La fausse activité : des tokens gonflés par des robots",
+  "en_bref": "Ce soir, presque toutes les pertes viennent de 5 tokens qui se sont effondrés d'un coup (−96 %). Ils avaient tous le même défaut : des milliers de toutes petites transactions de 1 $, faites par des robots pour faire croire que le token est populaire. Nouveau filtre testé : refuser les tokens dont les transactions font moins de 5 $ en moyenne.",
+  "meteo": "Entre « normal » et « chaud » toute la soirée (46 à 69 sur 100). Ce n'est pas le marché qui a fait perdre.",
+  "sections": [
+   {
+    "t": "🔍 Ce qui s'est passé",
+    "p": [
+     "5 tokens ont été achetés par 10 à 16 stratégies chacun, puis se sont effondrés à 4 % de leur prix (un « rug » : le créateur retire l'argent de la caisse) : **Anthropic** (deux fois), **NISEAI**, **Santa Claus**, **SANTAMUS** et **CATCORE**.",
+     "Ils se ressemblaient tous : valeur ≈ 30 000 $, caisse ≈ 10 000 $, et surtout 2 000 à 3 500 transactions pour seulement 2 000 $ échangés. Donc ≈ 1 $ par transaction : aucune vraie personne n'achète pour 1 $, ce sont des robots qui gonflent le compteur."
+    ]
+   },
+   {
+    "t": "📊 La preuve sur tous les tokens vus",
+    "p": [
+     "Sur les 2 915 tokens vus par le robot, selon la taille moyenne d'une transaction :"
+    ],
+    "tableau": {
+     "tete": [
+      "Taille moyenne d'une transaction",
+      "Tokens",
+      "Finissent effondrés"
+     ],
+     "lignes": [
+      [
+       "moins de 2 $",
+       "224",
+       "98 %"
+      ],
+      [
+       "2 à 5 $",
+       "71",
+       "99 %"
+      ],
+      [
+       "5 à 10 $",
+       "16",
+       "69 %"
+      ],
+      [
+       "10 à 30 $",
+       "654",
+       "50 %"
+      ],
+      [
+       "30 à 100 $",
+       "941",
+       "29 %"
+      ],
+      [
+       "plus de 100 $",
+       "1 009",
+       "13 %"
+      ]
+     ]
+    }
+   },
+   {
+    "t": "💸 Et sur nos vrais achats (argent fictif du labo)",
+    "tableau": {
+     "tete": [
+      "Taille moyenne",
+      "Achats",
+      "Résultat moyen par achat"
+     ],
+     "lignes": [
+      [
+       "moins de 5 $",
+       "235 (dont 75 effondrés)",
+       "−29 %"
+      ],
+      [
+       "5 à 30 $",
+       "155",
+       "+10 %"
+      ],
+      [
+       "30 à 100 $",
+       "137",
+       "−12 %"
+      ],
+      [
+       "plus de 100 $",
+       "84",
+       "+1 %"
+      ]
+     ]
+    },
+    "p": [
+     "Sans ces tokens à moins de 5 $, **15 stratégies seraient en positif** au lieu de 7."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "Nouveau réglage dans le labo : **🧾 vraies transactions** (taille moyenne au moins 5 $).",
+     "**13 copies 🧾** des meilleures stratégies avec ce réglage. L'original reste à côté : on compare les deux.",
+     "**4 retirées car elles n'achetaient rien** depuis plus d'un jour : les 3 💎 Zone 15-35k et 🪜 Escaliers propres. Leurs conditions (caisse 20-36 k$ + lancé sur pump.fun) ne laissaient passer aucun token.",
+     "**7 retirées car elles perdaient beaucoup** après plus de 20 achats : 🧮 Tous âges volume sain (0,38), 🧮 3-10 min volume sain (0,51), 🧮 3-10 min volume sain 5 min (0,56), 💰 Valeur 30-60 k$ (0,54), 🆕 Nouvelle source laisse courir (0,63), 🐢 ×1,3 sans stop (0,62), ⭐ Note ≥ 50 (0,66)."
+    ]
+   },
+   {
+    "t": "📋 Chaque stratégie : où elle en est et pourquoi",
+    "p": [
+     "Le solde part de 1,000 (en SOL fictifs). Au-dessus de 1 = elle gagne, en dessous = elle perd. Résultats depuis 16h, sauf indication."
+    ],
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Solde (achats)",
+      "Pourquoi"
+     ],
+     "lignes": [
+      [
+       "⏳ Âge 10-30 min",
+       "1,145 (10)",
+       "Les tokens de plus de 10 min ont passé le moment où ils s'effondrent le plus : 8 gagnants sur 10."
+      ],
+      [
+       "🎯 Combo acheteurs + élan",
+       "1,118 (9)",
+       "Était à 1,19 à 17h49, puis 2 effondrements."
+      ],
+      [
+       "🛡 Rugcheck · volume sain",
+       "1,083 (8)",
+       "Peu d'achats mais propres."
+      ],
+      [
+       "🛒 Acheteurs ≥ 70 %",
+       "1,065 (10)",
+       "Était à 1,12 à 19h40, puis un effondrement."
+      ],
+      [
+       "🛒 Acheteurs ≥ 60 % · élan",
+       "1,043 (11)",
+       "Plus haut à 19h17, puis l'effondrement de 19h43."
+      ],
+      [
+       "🌐 Avec réseaux sociaux",
+       "1,034 (6)",
+       "Achète peu : peu de tokens ont des réseaux."
+      ],
+      [
+       "🌐 Réseaux · acheteurs",
+       "1,011 (3)",
+       "Trop stricte : 3 achats en 5 h."
+      ],
+      [
+       "⏩ Entrées plus tôt",
+       "0,986 (1)",
+       "Sa source donne très peu de tokens."
+      ],
+      [
+       "🛒 Acheteurs ≥ 60 %",
+       "0,975 (15)",
+       "Gains et pertes s'annulent."
+      ],
+      [
+       "🔔 Vraies alertes",
+       "0,971 (4)",
+       "4 alertes seulement, 3 perdantes."
+      ],
+      [
+       "🧮 Hors pump.fun",
+       "0,963 (28)",
+       "Depuis ce matin. Était à 1,10 à 10h53, baisse lente depuis."
+      ],
+      [
+       "💰 Valeur > 60 k$",
+       "0,961 (11)",
+       "Plus haut à 17h44, puis des stops."
+      ],
+      [
+       "🆕 Nouvelle source 3-10 min",
+       "0,919 (20)",
+       "Depuis le 20/12. Baisse depuis 22h hier soir."
+      ],
+      [
+       "⏳ Âge 30 min - 2 h",
+       "0,890 (14)",
+       "Effondrement d'INSTAR à 18h25. Serait à +25 % sans les fausses transactions."
+      ],
+      [
+       "⚡ Élan +25 %",
+       "0,877 (22)",
+       "Était à 1,24 à 19h40, puis 3 effondrements en 1 h."
+      ],
+      [
+       "💧 Caisse ≥ 30 k$",
+       "0,869 (5)",
+       "Peu de tokens avec une grosse caisse, et des stops."
+      ],
+      [
+       "🪜 Escaliers ×1,3",
+       "0,828 (10)",
+       "Les montées en escalier de ce soir se sont cassées : 7 stops."
+      ],
+      [
+       "⚡ Élan +10 %",
+       "0,808 (26)",
+       "Était à 1,18 à 18h13, puis les 5 effondrements."
+      ],
+      [
+       "📉 Rebond −30 %",
+       "0,806 (6)",
+       "Un token qui chute continue de chuter : mauvaise piste."
+      ],
+      [
+       "📉 Rebond −15 %",
+       "0,781 (8)",
+       "Pareil."
+      ],
+      [
+       "⚡ Élan +10 % · volume sain",
+       "0,780 (19)",
+       "Plus haut 1,17 à 18h13, puis les effondrements."
+      ],
+      [
+       "⭐ Note ≥ 70",
+       "0,682 (27)",
+       "La note ne voit pas les fausses transactions : elle a acheté les tokens effondrés."
+      ],
+      [
+       "🧮 Tous âges ×3 1 h",
+       "0,665 (30)",
+       "Était à 1,16 à 17h49, puis 6 effondrements."
+      ],
+      [
+       "⚡ Élan +10 % · ×3 1 h",
+       "0,502 (26)",
+       "Garde le token 1 h : subit chaque effondrement en entier."
+      ],
+      [
+       "🧮 3-10 min ×3 1 h",
+       "0,359 (19)",
+       "Les tokens de 3 à 10 min sont ceux qui s'effondrent le plus. À retirer au prochain point si elle ne remonte pas."
+      ],
+      [
+       "⚡ 3-10 min · petits gains",
+       "0,061 (131)",
+       "Depuis le 20/12. Effondrée hier soir. C'est celle que suit le robot (en pause) : on n'y touche pas sans ton accord."
+      ]
+     ]
+    }
+   },
+   {
+    "t": "⏭ La suite",
+    "liste": [
+     "Au point de 2h47 : comparer chaque copie 🧾 à son original.",
+     "Si le filtre se confirme : proposer de l'ajouter au 🎯 TOP et à la stratégie du robot.",
+     "Le robot reste en pause en attendant."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "2112-1410",
+  "date": "21/12/2026 · 14h10",
+  "titre": "Le problème, c'est le choix des tokens, pas la revente",
+  "en_bref": "Marché calme : une cinquantaine d'achats en 6 h, presque tous légèrement perdants. On a testé des centaines de façons de revendre sur les vrais tokens achetés : aucune ne gagne vraiment. Il faut mieux choisir ce qu'on achète.",
+  "meteo": null,
+  "sections": [
+   {
+    "t": "🔍 Ce qu'on a fait",
+    "p": [
+     "On a pris les 61 tokens vraiment achetés par les stratégies et récupéré leur prix minute par minute (bougies 1 min), en comptant les frais réels (≈ 6 % aller-retour) et les effondrements.",
+     "Puis on a essayé toutes les combinaisons de revente : objectif (×1,3, ×1,5, ×2, ×3…), stop (−10 %, −20 %…), durée (3 min à 1 h)."
+    ]
+   },
+   {
+    "t": "📊 Ce qu'on a appris",
+    "liste": [
+     "**Aucune revente ne dépasse ±1 % par achat.** La meilleure (×3, sans stop, 3 min) fait +1,2 %, mais elle perd sur une moitié des données : pas fiable.",
+     "Le prix réel obtenu à la revente est presque celui de la bougie (écart médian 1 %).",
+     "**Piste prometteuse : l'élan.** Les tokens qui avaient 5 bougies vertes de suite juste avant l'achat sont le seul groupe gagnant (petit échantillon, à confirmer)."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "Retirée : ⚡ 3-10 min · 3 min (108 achats, solde 0,77).",
+     "Ajoutées : 🧮 Tous âges · volume sain · ×3 1 h et 🧮 3-10 min · volume sain · ×3 1 h (revendent à ×3, stop −10 %, au bout d'1 h)."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "2112-0800",
+  "date": "21/12/2026 · 08h00",
+  "titre": "Le volume trop gros = danger",
+  "en_bref": "Sur 381 vrais achats, ceux dont le volume échangé dépasse 2 fois la valeur du token perdent 22 % par achat (un tiers s'effondrent). En dessous, on est à l'équilibre. Nouveau filtre « volume sain ».",
+  "meteo": null,
+  "sections": [
+   {
+    "t": "📊 Ce qu'on a appris (381 achats, frais compris)",
+    "tableau": {
+     "tete": [
+      "Groupe",
+      "Résultat moyen par achat"
+     ],
+     "lignes": [
+      [
+       "Tous les achats",
+       "−5,6 %"
+      ],
+      [
+       "Volume ≥ 2 × la valeur",
+       "−21,8 % (102 achats)"
+      ],
+      [
+       "Volume < 2 × la valeur",
+       "+0,3 %"
+      ],
+      [
+       "Volume < 1 × la valeur",
+       "+1,2 % (215 achats)"
+      ]
+     ]
+    },
+    "p": [
+     "Le volume, c'est l'argent échangé sur le token. Quand il est énorme par rapport à sa valeur, c'est souvent une copie gonflée qui va s'effondrer (30 à 38 % des cas, contre 7 à 9 % sinon)."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "Toutes les 🌐 « hors pump.fun » perdaient (la meilleure à 0,07) : retirées.",
+     "Nouveau réglage dans le labo : **volume / valeur au plus**.",
+     "4 nouvelles stratégies 🧮 « volume sain » (volume au plus 1 fois la valeur).",
+     "Constat : les 💎 Zone n'ont rien acheté depuis leur remise à zéro."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "2112-0200",
+  "date": "21/12/2026 · 02h00",
+  "titre": "Erreur corrigée : les autres plateformes se font vider",
+  "en_bref": "La veille, on avait ouvert les 💎 Zone aux tokens créés ailleurs que sur pump.fun. Résultat : presque tout perdu (soldes de 0,01 à 0,08). Les graphiques ne montraient pas ces effondrements. On revient à « pump.fun seulement ».",
+  "meteo": null,
+  "sections": [
+   {
+    "t": "🔍 Ce qui s'est passé",
+    "p": [
+     "Les tokens hors pump.fun ont une caisse jamais verrouillée : leur créateur peut retirer tout l'argent d'un coup. Sur les graphiques en bougies, ça ne se voit pas : la simulation disait +11 % par achat, la réalité a été l'effondrement.",
+     "Leçon : pour ces tokens, seuls les vrais achats comptent, pas les simulations sur graphiques."
+    ]
+   },
+   {
+    "t": "📊 Ce qu'on a appris",
+    "liste": [
+     "Hors pump.fun, sur 65 vrais achats : volume < 50 000 $ → +11 % ; volume ≥ 50 000 $ → −24 % (petit échantillon)."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "💎 Zone remises « pump.fun seulement » et repartent de zéro.",
+     "Retirées : 🌐 · ×2 15 min, 🌐 · stop serré, 🌐 · sans garde-fou.",
+     "Nouveau réglage : **volume échangé au plus** ; 2 stratégies 🌐 petit volume (< 50 000 $)."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "2012-2130",
+  "date": "20/12/2026 · 21h30",
+  "titre": "pump.fun ou autres plateformes",
+  "en_bref": "On a séparé les tokens nés sur pump.fun des autres. Sur graphiques, les autres semblaient bien meilleurs (+11 % par achat entre 15 et 25 k$). On a créé 4 stratégies pour le vérifier en vrai (la suite a montré que c'était un piège, voir le point de 2h).",
+  "meteo": null,
+  "sections": [
+   {
+    "t": "📊 Ce qu'on a vu sur les graphiques",
+    "tableau": {
+     "tete": [
+      "Groupe",
+      "Résultat par achat"
+     ],
+     "lignes": [
+      [
+       "Nés sur pump.fun",
+       "−6,6 %"
+      ],
+      [
+       "Autres plateformes",
+       "+4,5 %"
+      ],
+      [
+       "Autres plateformes, valeur 15-25 k$",
+       "+11,1 % (707 tokens)"
+      ]
+     ]
+    }
+   },
+   {
+    "t": "🔍 Sur 314 vrais achats",
+    "liste": [
+     "13 % se sont effondrés (−96 %).",
+     "Un stop revend en moyenne à ×0,74 (pas ×0,80 : le prix tombe plus vite que prévu).",
+     "Un objectif atteint revend en moyenne à ×1,57."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "Nouveau réglage « seulement pump.fun ».",
+     "4 stratégies 🌐 Hors pump.fun 15-25k ; les 💎 Zone ouvertes aux autres plateformes (erreur, corrigée à 2h).",
+     "5 stratégies perdantes retirées.",
+     "Idée « plancher » (revendre si le prix retombe) testée et rejetée : gagnante sur graphique, perdante avec le vrai prix payé."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "2012-soir",
+  "date": "20/12/2026 · soir",
+  "titre": "La grande analyse : 1 640 tokens",
+  "en_bref": "Première fiche complète de 1 640 tokens. Une zone ressortait : valeur entre 15 et 35 k$ avec une caisse entre 20 et 36 k$. 3 stratégies 💎 Zone créées. Début des points automatiques toutes les 6 h.",
+  "meteo": null,
+  "sections": [
+   {
+    "t": "📊 Ce qu'on a appris",
+    "liste": [
+     "Achat de tout ce que voient le radar et la nouvelle source, revente ×1,5 / −20 % / 5 min : +2,3 % par achat, 66 % gagnants.",
+     "**Valeur 15-35 k$ et caisse 20-36 k$ : +14 % par achat, 85 % gagnants** (546 tokens).",
+     "Valeur > 60 k$ : −8 %. Caisse < 21 k$ : −4 à −7 %.",
+     "Âge du token quand on le voit : 6 à 18 min = le mieux ; plus vieux = perte.",
+     "Limite : les graphiques ne montrent pas tous les effondrements (on l'a compris après)."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "3 stratégies 💎 Zone 15-35k installées ; réglages valeur et caisse ajoutés au labo.",
+     "Point automatique toutes les 6 h programmé."
+    ]
+   }
+  ]
+ }
+]

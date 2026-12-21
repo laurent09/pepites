@@ -106,6 +106,7 @@ html,body{overscroll-behavior-y:contain}
 @keyframes luire{0%,100%{box-shadow:0 0 0 0 #e0a63b00}50%{box-shadow:0 0 0 5px #e0a63b40}}
 @keyframes secouer{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-14deg)}82%{transform:rotate(12deg)}88%{transform:rotate(-8deg)}94%{transform:rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.pill.att,.pill.att i{animation:none}}
+.tabp{border-collapse:collapse;width:100%;font-size:13.5px}.tabp th{text-align:left;color:#8f96a3;font-weight:700;padding:6px 6px;border-bottom:1px solid #2a3140;white-space:nowrap}.tabp td{padding:7px 6px;border-bottom:1px solid #232935;vertical-align:top;line-height:1.4}.tabp td:first-child{font-weight:700}
 </style></head><body>
 
 <div id="login" class="cache"><div class="card"><h1>💎 Pépites</h1>
@@ -133,12 +134,14 @@ html,body{overscroll-behavior-y:contain}
 <div id="tirer">↓ Tire pour actualiser</div><header id="haut"><button id="retour" class="cache" aria-label="Retour">‹</button><h1 id="titre">Accueil</h1><button class="q" id="qPage" aria-label="Aide">?</button><div id="maj"></div></header>
 <main>
 <section id="p-accueil"><div id="aEtat"></div><div id="aMeteo"></div><div id="aHero"></div><div id="aPerso"></div><div class="tuiles" id="aTuiles"></div><div class="card" id="aGraphe"></div><div id="aListes"></div></section>
+<section id="p-points"><div id="pointsVue"><div class="vide">Chargement…</div></div></section>
 <section id="p-meteo"><div id="meteoVue"></div></section>
 <section id="p-robot"><div id="robotVue"></div></section>
 <section id="p-wallets"><div class="seg" id="segW"><button data-segw="classement" class="on">🧭 Stratégies</button><button data-segw="fil">💬 En direct</button></div><div id="wVue"></div></section>
 <section id="p-wallet"><div id="w1Vue"></div></section>
 <section id="p-alertes"><div class="seg" id="segJ"><button data-f="pub" class="on">Publiées</button><button data-f="suivi">Suivies</button><button data-f="blo">Bloquées 🛡</button><button data-f="tous">Tout</button></div><div id="listeJ"></div></section>
 <section id="p-plus"><div class="menu">
+ <a href="#points"><i>📝</i><b>Les points</b><span>Chaque analyse des 6 h, expliquée</span></a>
  <a href="#tests"><i>🔬</i><b>Tests</b><span>Les guetteurs en essai</span></a>
  <a href="#analyse"><i>🔎</i><b>Analyser</b><span>Un token précis</span></a>
  <a href="#scanner"><i>📡</i><b>Scanner</b><span>Ce que voit le robot</span></a>
@@ -241,10 +244,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-aide]');if
 
 /* ---------- navigation ---------- */
 const PAGES={accueil:['Accueil','accueil'],robot:['Robot','robot'],wallets:['Stratégies','wallets'],wallet:['Stratégie','wallets'],alertes:['Alertes','alertes'],plus:['Plus','plus'],
- tests:['Tests','plus'],analyse:['Analyser un token','plus'],scanner:['Scanner','plus'],reglages:['Réglages','plus'],regles:['Les règles','plus'],bilan:['Bilan des alertes','plus'],serveur:['Serveur','plus'],lexique:['Les mots','plus'],meteo:['Météo du marché','accueil'],compte:['Mon compte','plus']};
+ tests:['Tests','plus'],analyse:['Analyser un token','plus'],scanner:['Scanner','plus'],reglages:['Réglages','plus'],regles:['Les règles','plus'],bilan:['Bilan des alertes','plus'],serveur:['Serveur','plus'],lexique:['Les mots','plus'],meteo:['Météo du marché','accueil'],points:['Les points des 6 h','plus'],compte:['Mon compte','plus']};
 const ONGLETS=['accueil','robot','wallets','alertes','plus'];
 function route(){let h=(location.hash||'#accueil').slice(1);let p=h.split('/')[0];if(!PAGES[p])p='accueil';
  if(p==='wallet'){wSel=decodeURIComponent(h.slice(7));rWallet1()}
+ if(p==='points')rPoints();
  $$('main section').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));
  $$('#onglets button').forEach(b=>b.classList.toggle('on',b.dataset.t===PAGES[p][1]));
  $('#titre').textContent=p==='wallet'?(NOM(wSel)||'Wallet'):PAGES[p][0];$('#retour').classList.toggle('cache',ONGLETS.includes(p));$('#qPage').dataset.aide=p==='wallet'?'wallet':p;
@@ -321,7 +325,7 @@ function rAccueil(){const p=D.passages[0],r=D.reglages,R=D.robots||{},A=D.achat|
  $('#aEtat').innerHTML=`<div class="etat ${etat[0]}"><div class="ic">${etat[1]}</div><div style="flex:1"><b>${etat[2]}</b><span>${etat[3]}</span></div>${q('accueil')}</div>
   <div class="pills"><span class="pill">${r.achat_reel?'🟢 Vrai argent':'🧪 Simulation'}</span><span class="pill">📡 Radar ${R.radar_vivants||0} tokens</span><span class="pill">${R.pp_connecte?'⚡ PumpPortal ✓':'⚡ PumpPortal <span class="neg">✗</span>'}</span><a class="pill" href="#" data-aide="debutant">👋 C'est quoi ?</a>${installee()?'':'<a class="pill att" href="#" data-aide="installer"><i>📲</i> Installer l\'appli sur ton téléphone</a>'}<a class="pill" href="#" data-aide="depart">🏁 Compté depuis le ${dateDep()}</a></div>`;
  const tot=(W.ferme||0)+(W.ouvert||0);
- $('#aMeteo').innerHTML=tuileMeteo();
+ $('#aMeteo').innerHTML=tuileMeteo()+tuilePoint();
  $('#aHero').innerHTML=`<div class="card" style="cursor:pointer" onclick="location.hash='robot'"><h2>🤖 ${r.achat_reel?'Bot · vrai wallet':'Bot · wallet simulation'} ${q('hero')}</h2>
   <div class="big ${cls(tot)}">${eurTaux()?EUR(tot,1):SOLf(tot,1)}</div><div class="sous">${SOLf(tot,1)} · ${r.achat_reel?'vrai argent':'simulation'} · ${W.n||0} achats · ${departRobot()}</div>
   <div class="chips"><span class="chip">Aujourd'hui <b class="${cls(W.jour||0)}">${eurTaux()?EUR(W.jour||0,1):SOLf(W.jour||0,1)}</b></span><span class="chip">✅ ${W.gagnants||0} gagnés</span><span class="chip">❌ ${W.perdants||0} perdus</span>${W.ouvertes?`<span class="chip">⏳ ${W.ouvertes} en cours</span>`:''}</div></div>`;
@@ -673,6 +677,23 @@ document.addEventListener('click',e=>{const a=e.target.closest('#fC [data-gtf]')
  const gr=e.target.closest('[data-gr]');if(gr&&!e.target.closest('a,button')){const [k,i]=gr.dataset.gr.split(':'),l=(GRL[k]||[])[+i];if(l)ouvrirGraphe(l,k==='s'?stratNom:'');return}
  const li=e.target.closest('[data-gi]');if(li&&!e.target.closest('a')){const w=(D.classement||[]).find(x=>x.nom===wSel),l=w&&(w.lignes||[])[+li.dataset.gi];if(l)ouvrirGraphe(l)}});
 
+/* ---------- 📝 Les points des 6 h ---------- */
+let PTS=null,ptsT=0;
+async function chargerPoints(){if(PTS&&Date.now()-ptsT<300000)return;try{const r=await fetch('/api/points',{credentials:'same-origin'});const j=await r.json();PTS=j.points||[];ptsT=Date.now()}catch(e){PTS=PTS||[]}}
+const md=t=>E(t||'').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+function tuilePoint(){const p=(PTS||[])[0];if(!p){chargerPoints().then(()=>{if((PTS||[]).length){const z=$('#aMeteo');if(z)z.innerHTML=tuileMeteo()+tuilePoint()}});return ''}
+ return `<div class="card" style="cursor:pointer;padding:12px 14px" onclick="location.hash='points'"><div class="barre" style="justify-content:space-between;flex-wrap:nowrap"><div><div class="mut" style="font-size:12.5px;font-weight:700">📝 DERNIER POINT · ${E(p.date)}</div><div style="font-size:16px;font-weight:800;margin-top:2px">${E(p.titre)}</div></div><span class="chev">›</span></div></div>`}
+function sectionPoint(x){let h=`<h3 style="margin:14px 0 6px;font-size:16px">${E(x.t)}</h3>`;
+ (x.p||[]).forEach(t=>h+=`<p style="margin:6px 0;line-height:1.5">${md(t)}</p>`);
+ if(x.tableau)h+=`<div style="overflow-x:auto;margin:8px 0"><table class="tabp"><tr>${x.tableau.tete.map(c=>`<th>${E(c)}</th>`).join('')}</tr>${x.tableau.lignes.map(l=>`<tr>${l.map(c=>`<td>${md(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+ if(x.liste)h+=`<ul style="margin:6px 0;padding-left:20px;line-height:1.5">${x.liste.map(t=>`<li style="margin:4px 0">${md(t)}</li>`).join('')}</ul>`;
+ return h}
+async function rPoints(){const el=$('#pointsVue');if(!el)return;await chargerPoints();const L=PTS||[];
+ if(!L.length){el.innerHTML='<div class="vide">Pas encore de point.</div>';return}
+ el.innerHTML=`<details class="card pli"><summary>📖 Comment lire ces points</summary><p style="line-height:1.5">Toutes les 6 heures (vers 2h47, 8h47, 14h47 et 20h47), Claude analyse les stratégies du <b>labo</b> : ce sont des façons d'acheter et de revendre testées avec de l'<b>argent fictif</b>, pour trouver celle qui gagne avant d'y mettre du vrai argent.</p><ul style="padding-left:20px;line-height:1.5"><li><b>Solde</b> : chaque stratégie part de 1,000. Au-dessus = elle gagne, en dessous = elle perd.</li><li><b>Effondrement (rug)</b> : le créateur du token retire l'argent de la caisse, le prix tombe presque à zéro.</li><li><b>Valeur</b> : ce que vaut le token en tout. <b>Caisse</b> : l'argent disponible pour l'acheter et le vendre.</li><li><b>Stop</b> : revente automatique si le prix baisse trop.</li></ul></details>`
+ +L.map((p,i)=>`<details class="card pli"${i===0?' open':''}><summary><div><div class="mut" style="font-size:12.5px;font-weight:700">📝 ${E(p.date)}</div><div style="font-size:16px;font-weight:800;margin-top:2px">${E(p.titre)}</div></div></summary>
+  <div style="background:rgba(94,162,255,.08);border-radius:10px;padding:10px 12px;margin:10px 0;line-height:1.5"><b>En bref :</b> ${md(p.en_bref)}</div>
+  ${p.meteo?`<p style="margin:6px 0;line-height:1.5">🌡️ <b>Météo du marché :</b> ${md(p.meteo)}</p>`:''}${(p.sections||[]).map(sectionPoint).join('')}</details>`).join('')}
 /* ---------- 🌡️ Météo du marché ---------- */
 const METEO=n=>n>=70?['🌋','Très chaud','Le marché s\'emballe : beaucoup d\'acheteurs, beaucoup de tokens qui montent. Gros gains possibles… et gros rugs.','#ff6b6b']:n>=58?['🔥','Chaud','Plus d\'acheteurs et de tokens qui montent que d\'habitude.','#f5b84a']:n>=42?['🌤','Normal','Un marché comme d\'habitude.','#5ea2ff']:n>=30?['🌥','Frais','Moins d\'acheteurs que d\'habitude : les tokens montent moins.','#8f96a3']:['🥶','Froid','Peu d\'acheteurs, beaucoup de vendeurs : peu de bonnes occasions.','#8f96a3'];
 const meteoNow=()=>{const M=D.meteo||[];return M.length?M[M.length-1]:null};
