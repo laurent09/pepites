@@ -23,3 +23,7 @@
 - Hors pump.fun, Rugcheck montre la caisse jamais verrouillée (pool pump_fun_amm ou meteora ouvert par quelqu'un d'autre) → le garde-fou les refusait tous.
 - 314 achats réels des stratégies comparés aux bougies : rugs 13 % (−96 %), stop réel ×0,74, « pas d'objectif » (durée) ×1,13 en moyenne, objectif ×1,57.
 - Plancher ×1,2 → ×1,1 : +5,4 %/achat sur bougies, mais négatif avec −7 % de glissement → rejeté.
+
+### 21/12 2h — point des 6 h
+- Les bougies ne montrent pas les retraits de caisse : la simulation « hors pump.fun 15-25 k$ » (+11 %) était fausse en vrai (💎 Zone à ~0). Sur la base, gros volume = mieux (+21 %) ; en vrai, gros volume = rug (−24 %). → pour ces tokens, seules les mesures sur achats réels comptent.
+- Hors pump.fun en vrai (65 achats) : volume < 50 k$ +11 % (n = 38), ≥ 50 k$ −24 % (n = 27). Petit échantillon : à confirmer.

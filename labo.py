@@ -43,6 +43,8 @@ CHAMPS = [
      "n", "$", 1000, 0, 100000000, "🔎 Quels tokens", None, "Seulement des caisses plus grosses.", "Accepte les petites caisses."),
     ("liq_max", "Caisse : au plus", "0 = pas de limite. Étude du 20/12 : entre 20 000 et 36 000 $ = la meilleure zone.",
      "n", "$", 1000, 0, 100000000, "🔎 Quels tokens", None, "Accepte des caisses plus grosses.", "Seulement des caisses moyennes."),
+    ("vol_max", "Volume échangé : au plus", "0 = pas de limite. Point du 21/12 : hors pump.fun, les tokens qui ont déjà un très gros volume dès qu'on les voit (> 50 000 $) étaient presque tous des rugs (copies gonflées).",
+     "n", "$", 5000, 0, 100000000, "🔎 Quels tokens", None, "Accepte les tokens déjà très échangés.", "Évite les tokens au volume gonflé (souvent des rugs)."),
     ("securite", "Sécurité Rugcheck", "Rugcheck vérifie le token : le créateur peut-il fabriquer des tokens ou bloquer les portefeuilles ? Un seul portefeuille détient-il trop ?",
      "b", "", 0, 0, 0, "🛡 Protection", None, "Évite les pièges grossiers (conseillé).", "Achète même les tokens refusés : utile pour voir si la sécurité fait rater des gains."),
     ("garde_fou", "Garde-fou si la sécurité est coupée", "Quand la sécurité Rugcheck est sur Non : refuse quand même un token dont la caisse (LP) n'est pas verrouillée — le créateur pourrait la vider d'un coup — ou dont un seul portefeuille (ou le créateur) détient plus de la moitié, ou qui n'a pas été lancé sur pump.fun (copies d'un vrai token, créées ailleurs puis vidées).",
@@ -78,10 +80,10 @@ def defauts(c):
     return {"src_alerte": True, "src_radar": True, "src_nouv": True, "src_precoce": True, "note_min": c["sel_note_min"], "frais_min": 15,
             "securite": True, "antirug_actif": bool(c["antirug_actif"]), "antirug_age_min": c["antirug_age_min"], "antirug_liq": c["antirug_liq"],
             "antirug_seuil": c["antirug_seuil"], "esc_actif": bool(c["esc_actif"]), "tout_x": c["top_x"], "moitie_x": 0,
-            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0, "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True}
+            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0, "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0}
 
 NOUVEAUX = {"src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0,
-            "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True}   # champs ajoutés après la création de certaines stratégies
+            "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0}   # champs ajoutés après la création de certaines stratégies
 
 def _lire(f, defaut):
     try:
@@ -426,6 +428,36 @@ def point_2012b(c):
     conf["_point2012b"] = True
     _ecrire(CONF, conf)
 
+LOT_2112 = [   # point du 21/12 1h47 : hors pump.fun, volume < 50 k$ au moment où on le voit = +11 %/achat en vrai (38 achats), > 50 k$ = −24 % (rugs)
+    ("🌐 Hors pump.fun · petit volume", {"tout_x": 1.5, "stop": 20, "duree_max": 5}),
+    ("🌐 Hors pump.fun · petit volume ×1,3", {"tout_x": 1.3, "stop": 20, "duree_max": 5}),
+]
+RETIRES_2112 = ("🌐 Hors pump.fun 15-25k · ×2 15 min", "🌐 Hors pump.fun 15-25k · stop serré", "🌐 Hors pump.fun 15-25k · sans garde-fou")
+
+def point_2112(c):
+    """Une seule fois (point du 21/12 1h47) : 💎 Zone remises comme avant (pump.fun seulement) et à zéro — ouvertes aux autres
+    plateformes, elles se sont fait vider (rugs) ; 3 🌐 perdantes retirées ; 2 stratégies « petit volume »."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2112"):
+        return
+    for s in list(conf.get("strats") or []):
+        if s["nom"] in RETIRES_2112 and conf.get("robot") != s["id"]:
+            action("supprimer", {"id": s["id"]}, c)
+        elif s["nom"].startswith("💎 Zone"):
+            action("modifier", {"id": s["id"], "regl": {"pumpfun_seul": True}}, c)
+            action("zero", {"id": s["id"]}, c)
+    base = {"src_alerte": False, "src_radar": True, "src_nouv": True, "src_precoce": False, "src_escalier": False, "note_min": 0,
+            "frais_min": 3, "mc_min": 15000, "mc_max": 25000, "vol_max": 50000, "securite": False, "garde_fou": True, "pumpfun_seul": False,
+            "antirug_actif": False, "esc_actif": False, "moitie_x": 0, "mise": 0.1, "max": 5}
+    for nom, rev in LOT_2112:
+        _, err = action("creer", {"nom": nom, "regl": dict(base, **rev)}, c)
+        if err and "existe déjà" not in err:
+            print(f"labo point : {nom} : {err}")
+            return
+    conf = _lire(CONF, {})
+    conf["_point2112"] = True
+    _ecrire(CONF, conf)
+
 def passage(tous, dsel, now, c, vus, marches):
     import selection
     try:
@@ -440,6 +472,7 @@ def passage(tous, dsel, now, c, vus, marches):
         graine_lot_2012(c)
         graine_zone_2012(c)
         point_2012b(c)
+        point_2112(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
@@ -465,7 +498,8 @@ def passage(tous, dsel, now, c, vus, marches):
                         and (t.get("age_h") or 0) * 60 >= (R.get("age_min") or 0)
                         and (not R.get("age_max") or (t.get("age_h") or 0) * 60 <= R["age_max"])
                         and (t.get("mc") or 0) >= (R.get("mc_min") or 0) and (not R.get("mc_max") or (t.get("mc") or 0) <= R["mc_max"])
-                        and (t.get("liq") or 0) >= (R.get("liq_min") or 0) and (not R.get("liq_max") or (t.get("liq") or 0) <= R["liq_max"])),
+                        and (t.get("liq") or 0) >= (R.get("liq_min") or 0) and (not R.get("liq_max") or (t.get("liq") or 0) <= R["liq_max"])
+                        and (not R.get("vol_max") or (t.get("vol") or 0) <= R["vol_max"])),
                        key=lambda t: -t["note"])
         if R.get("src_escalier"):   # 🪜 escaliers repérés à l'instant par le guetteur
             import escaliers
@@ -535,6 +569,8 @@ def textes(s, c):
         achete += f" Valeur entre {k(R.get('mc_min') or 0)} et {k(R['mc_max']) if R.get('mc_max') else '∞'}."
     if R.get("liq_min") or R.get("liq_max"):
         achete += f" Caisse entre {k(R.get('liq_min') or 0)} et {k(R['liq_max']) if R.get('liq_max') else '∞'}."
+    if R.get("vol_max"):
+        achete += f" Volume échangé au plus {k(R['vol_max'])}."
     if R.get("age_min") or R.get("age_max"):
         achete += f" Seulement les tokens âgés de {R.get('age_min') or 0:g}" + (f" à {R['age_max']:g} min." if R.get("age_max") else " min ou plus.")
     return achete, rev
