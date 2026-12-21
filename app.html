@@ -141,7 +141,6 @@ html,body{overscroll-behavior-y:contain}
 <section id="p-wallet"><div id="w1Vue"></div></section>
 <section id="p-alertes"><div class="seg" id="segJ"><button data-f="pub" class="on">Publiées</button><button data-f="suivi">Suivies</button><button data-f="blo">Bloquées 🛡</button><button data-f="tous">Tout</button></div><div id="listeJ"></div></section>
 <section id="p-plus"><div class="menu">
- <a href="#points"><i>📝</i><b>Les points</b><span>Chaque analyse des 6 h, expliquée</span></a>
  <a href="#tests"><i>🔬</i><b>Tests</b><span>Les guetteurs en essai</span></a>
  <a href="#analyse"><i>🔎</i><b>Analyser</b><span>Un token précis</span></a>
  <a href="#scanner"><i>📡</i><b>Scanner</b><span>Ce que voit le robot</span></a>
@@ -174,7 +173,7 @@ html,body{overscroll-behavior-y:contain}
   <label class="champ"><span>Le nouveau, encore</span><input id="mN2" type="password" autocomplete="new-password"></label>
   <button class="btn plein" id="mBtn" style="margin-top:12px">Changer</button></details></section>
 </main>
-<nav id="onglets"><button data-t="accueil" class="on"><i>🏠</i>Accueil</button><button data-t="robot"><i>🤖</i>Robot</button><button data-t="wallets"><i>🧭</i>Stratégies</button><button data-t="alertes"><i>🔔</i>Alertes</button><button data-t="plus"><i>☰</i>Plus</button></nav>
+<nav id="onglets"><button data-t="accueil" class="on"><i>🏠</i>Accueil</button><button data-t="robot"><i>🤖</i>Robot</button><button data-t="wallets"><i>🧭</i>Stratégies</button><button data-t="alertes"><i>🔔</i>Alertes</button><button data-t="points"><i>🧠</i>Analyses</button><button data-t="plus"><i>☰</i>Plus</button></nav>
 </div>
 <div id="voile"></div><div id="feuille"><div class="poignee"></div><h3 id="fT"></h3><div class="corps" id="fC"></div><button class="btn plein sec" id="fOk" style="margin-top:14px">J'ai compris</button></div>
 
@@ -244,8 +243,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-aide]');if
 
 /* ---------- navigation ---------- */
 const PAGES={accueil:['Accueil','accueil'],robot:['Robot','robot'],wallets:['Stratégies','wallets'],wallet:['Stratégie','wallets'],alertes:['Alertes','alertes'],plus:['Plus','plus'],
- tests:['Tests','plus'],analyse:['Analyser un token','plus'],scanner:['Scanner','plus'],reglages:['Réglages','plus'],regles:['Les règles','plus'],bilan:['Bilan des alertes','plus'],serveur:['Serveur','plus'],lexique:['Les mots','plus'],meteo:['Météo du marché','accueil'],points:['Les points des 6 h','plus'],compte:['Mon compte','plus']};
-const ONGLETS=['accueil','robot','wallets','alertes','plus'];
+ tests:['Tests','plus'],analyse:['Analyser un token','plus'],scanner:['Scanner','plus'],reglages:['Réglages','plus'],regles:['Les règles','plus'],bilan:['Bilan des alertes','plus'],serveur:['Serveur','plus'],lexique:['Les mots','plus'],meteo:['Météo du marché','accueil'],points:['Les analyses','points'],compte:['Mon compte','plus']};
+const ONGLETS=['accueil','robot','wallets','alertes','points','plus'];
 function route(){let h=(location.hash||'#accueil').slice(1);let p=h.split('/')[0];if(!PAGES[p])p='accueil';
  if(p==='wallet'){wSel=decodeURIComponent(h.slice(7));rWallet1()}
  if(p==='points')rPoints();
@@ -682,16 +681,16 @@ let PTS=null,ptsT=0;
 async function chargerPoints(){if(PTS&&Date.now()-ptsT<300000)return;try{const r=await fetch('/api/points',{credentials:'same-origin'});const j=await r.json();PTS=j.points||[];ptsT=Date.now()}catch(e){PTS=PTS||[]}}
 const md=t=>E(t||'').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 function tuilePoint(){const p=(PTS||[])[0];if(!p){chargerPoints().then(()=>{if((PTS||[]).length){const z=$('#aMeteo');if(z)z.innerHTML=tuileMeteo()+tuilePoint()}});return ''}
- return `<div class="card" style="cursor:pointer;padding:12px 14px" onclick="location.hash='points'"><div class="barre" style="justify-content:space-between;flex-wrap:nowrap"><div><div class="mut" style="font-size:12.5px;font-weight:700">📝 DERNIER POINT · ${E(p.date)}</div><div style="font-size:16px;font-weight:800;margin-top:2px">${E(p.titre)}</div></div><span class="chev">›</span></div></div>`}
+ return `<div class="card" style="cursor:pointer;padding:12px 14px" onclick="location.hash='points'"><div class="barre" style="justify-content:space-between;flex-wrap:nowrap"><div><div class="mut" style="font-size:12.5px;font-weight:700">🧠 DERNIÈRE ANALYSE · ${E(p.date)}</div><div style="font-size:16px;font-weight:800;margin-top:2px">${E(p.titre)}</div></div><span class="chev">›</span></div></div>`}
 function sectionPoint(x){let h=`<h3 style="margin:14px 0 6px;font-size:16px">${E(x.t)}</h3>`;
  (x.p||[]).forEach(t=>h+=`<p style="margin:6px 0;line-height:1.5">${md(t)}</p>`);
  if(x.tableau)h+=`<div style="overflow-x:auto;margin:8px 0"><table class="tabp"><tr>${x.tableau.tete.map(c=>`<th>${E(c)}</th>`).join('')}</tr>${x.tableau.lignes.map(l=>`<tr>${l.map(c=>`<td>${md(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
  if(x.liste)h+=`<ul style="margin:6px 0;padding-left:20px;line-height:1.5">${x.liste.map(t=>`<li style="margin:4px 0">${md(t)}</li>`).join('')}</ul>`;
  return h}
 async function rPoints(){const el=$('#pointsVue');if(!el)return;await chargerPoints();const L=PTS||[];
- if(!L.length){el.innerHTML='<div class="vide">Pas encore de point.</div>';return}
- el.innerHTML=`<details class="card pli"><summary>📖 Comment lire ces points</summary><p style="line-height:1.5">Toutes les 6 heures (vers 2h47, 8h47, 14h47 et 20h47), Claude analyse les stratégies du <b>labo</b> : ce sont des façons d'acheter et de revendre testées avec de l'<b>argent fictif</b>, pour trouver celle qui gagne avant d'y mettre du vrai argent.</p><ul style="padding-left:20px;line-height:1.5"><li><b>Solde</b> : chaque stratégie part de 1,000. Au-dessus = elle gagne, en dessous = elle perd.</li><li><b>Effondrement (rug)</b> : le créateur du token retire l'argent de la caisse, le prix tombe presque à zéro.</li><li><b>Valeur</b> : ce que vaut le token en tout. <b>Caisse</b> : l'argent disponible pour l'acheter et le vendre.</li><li><b>Stop</b> : revente automatique si le prix baisse trop.</li></ul></details>`
- +L.map((p,i)=>`<details class="card pli"${i===0?' open':''}><summary><div><div class="mut" style="font-size:12.5px;font-weight:700">📝 ${E(p.date)}</div><div style="font-size:16px;font-weight:800;margin-top:2px">${E(p.titre)}</div></div></summary>
+ if(!L.length){el.innerHTML='<div class="vide">Pas encore d\'analyse.</div>';return}
+ el.innerHTML=`<details class="card pli"><summary>📖 Comment lire ces analyses</summary><p style="line-height:1.5">Toutes les 6 heures (vers 2h47, 8h47, 14h47 et 20h47), Claude analyse les stratégies du <b>labo</b> : ce sont des façons d'acheter et de revendre testées avec de l'<b>argent fictif</b>, pour trouver celle qui gagne avant d'y mettre du vrai argent.</p><ul style="padding-left:20px;line-height:1.5"><li><b>Solde</b> : chaque stratégie part de 1,000. Au-dessus = elle gagne, en dessous = elle perd.</li><li><b>Effondrement (rug)</b> : le créateur du token retire l'argent de la caisse, le prix tombe presque à zéro.</li><li><b>Valeur</b> : ce que vaut le token en tout. <b>Caisse</b> : l'argent disponible pour l'acheter et le vendre.</li><li><b>Stop</b> : revente automatique si le prix baisse trop.</li></ul></details>`
+ +L.map((p,i)=>`<details class="card pli"${i===0?' open':''}><summary><div><div class="mut" style="font-size:12.5px;font-weight:700">🧠 ${E(p.date)}</div><div style="font-size:16px;font-weight:800;margin-top:2px">${E(p.titre)}</div></div></summary>
   <div style="background:rgba(94,162,255,.08);border-radius:10px;padding:10px 12px;margin:10px 0;line-height:1.5"><b>En bref :</b> ${md(p.en_bref)}</div>
   ${p.meteo?`<p style="margin:6px 0;line-height:1.5">🌡️ <b>Météo du marché :</b> ${md(p.meteo)}</p>`:''}${(p.sections||[]).map(sectionPoint).join('')}</details>`).join('')}
 /* ---------- 🌡️ Météo du marché ---------- */
