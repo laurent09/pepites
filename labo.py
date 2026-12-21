@@ -488,6 +488,31 @@ def point_2112b(c):
     conf["_point2112b"] = True
     _ecrire(CONF, conf)
 
+LOT_2112C = [   # point du 21/12 14h : la revente ne sauve pas un mauvais choix ; seule règle proche de 0 sur les vrais achats : ×3 / −10 % / 1 h
+    ("🧮 Tous âges · volume sain · ×3 1 h", {}, {"tout_x": 3, "stop": 10, "duree_max": 60}),
+    ("🧮 3-10 min · volume sain · ×3 1 h", {"age_min": 3, "age_max": 10}, {"tout_x": 3, "stop": 10, "duree_max": 60}),
+]
+
+def point_2112c(c):
+    """Une seule fois (point du 21/12 14h) : ⚡ 3-10 min · 3 min retirée (108 achats, −20 %), 2 stratégies « ×3 / −10 % / 1 h »."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2112c"):
+        return
+    for s in list(conf.get("strats") or []):
+        if s["nom"] == "⚡ 3-10 min · 3 min" and conf.get("robot") != s["id"]:
+            action("supprimer", {"id": s["id"]}, c)
+    base = {"src_alerte": False, "src_radar": True, "src_nouv": True, "src_precoce": False, "src_escalier": False, "note_min": 0,
+            "frais_min": 3, "vol_mc_max": 1, "securite": False, "garde_fou": True, "antirug_actif": False, "esc_actif": False,
+            "moitie_x": 0, "mise": 0.1, "max": 5}
+    for nom, filtre, rev in LOT_2112C:
+        _, err = action("creer", {"nom": nom, "regl": dict(base, **filtre, **rev)}, c)
+        if err and "existe déjà" not in err:
+            print(f"labo point : {nom} : {err}")
+            return
+    conf = _lire(CONF, {})
+    conf["_point2112c"] = True
+    _ecrire(CONF, conf)
+
 def passage(tous, dsel, now, c, vus, marches):
     import selection
     try:
@@ -504,6 +529,7 @@ def passage(tous, dsel, now, c, vus, marches):
         point_2012b(c)
         point_2112(c)
         point_2112b(c)
+        point_2112c(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()

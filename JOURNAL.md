@@ -40,6 +40,7 @@ Créées le 20/12 d'après l'analyse de ~1 300 courbes (voir « Ce qu'on a appri
 - Chaque stratégie : boutons « 🤖 Le robot suit cette stratégie », « 📌 Mettre en haut et sur l'accueil », « 🔄 Remettre cette stratégie à zéro » (labo).
 
 ## Ce qu'on a appris (analyses du 20/12)
+- **21/12 14h : les frais coûtent ≈ 6 % par achat (aller-retour)** → un objectif à ×1,2 ne laisse presque rien. Sur 61 vrais achats récents, aucune règle de revente n'est positive de façon sûre : il faut mieux CHOISIR. Piste à creuser : **élan avant l'achat** (5 bougies 1 min vertes sur 5 juste avant = les meilleurs, sur les vrais achats comme sur la grosse base) — demande de lire les bougies au moment d'acheter (nouveau filtre à construire).
 - **21/12 matin, 381 achats réels du labo** : tout confondu −5,6 %/achat (frais compris). **Volume / valeur du token ≥ 2 au moment où on le voit = −22 %/achat, 1 rug sur 3 (n = 102, les 2 moitiés)** ; < 2 = +0,3 % ; < 1 = +1,2 %. Le prix moyen d'un échange ≥ 100 $ = 45 % de rugs. Hors pump.fun : 19 % de rugs, pump.fun 9 %.
 - **21/12 : les courbes (bougies) ne voient PAS les rugs « caisse vidée »** : sur la grosse base, hors pump.fun 15-25 k$ donnait +11 %, en vrai les 💎 Zone ont perdu presque tout. Toujours croire les achats réels avant la simulation, surtout pour les tokens à caisse non bloquée.
 - 21/12 (65 achats réels hors pump.fun) : volume < 50 k$ quand on le voit = +11 %/achat (4 rugs sur 38) ; volume ≥ 50 k$ = −24 % (11 rugs sur 27). Beaucoup de copies (même nom, plusieurs adresses : ETHCH ×5, Christmas, INSTAR…).
@@ -55,6 +56,7 @@ Créées le 20/12 d'après l'analyse de ~1 300 courbes (voir « Ce qu'on a appri
 - Faux gains géants (UGOS, PUMPTRACK, INSTAR) = caisses vidées avec un prix absurde : corrigés (confirmation du rug + plafond liquidité) et garde-fou « lancé sur pump.fun ».
 
 ## À faire
+- [ ] Filtre « élan » : lire les 5 dernières bougies 1 min (GeckoTerminal) au moment d'acheter, n'acheter que si ≥ 4-5 vertes (piste du 21/12 14h).
 - [ ] Point automatique toutes les 6 h (≈ 20h50, 2h50, 8h50, 14h50) : analyse A (6 dernières heures, chaque token des stratégies) + B (grosse base), nouvelles stratégies de test, récap. Laurent a donné son accord durable pour créer / retirer des stratégies de TEST ; pas pour changer la stratégie du robot, le vrai argent, les alertes ou Telegram.
 - [ ] Affiner la détection des rugs dans fiche_token.py (52 % : trop large).
 - [ ] Ce soir (20/12, ~20h45) : classement des stratégies du labo, aider Laurent à choisir celle que suit le robot.
@@ -64,6 +66,7 @@ Créées le 20/12 d'après l'analyse de ~1 300 courbes (voir « Ce qu'on a appri
 - [ ] En attente de Laurent : clé SMTP Brevo (il l'installe lui-même), icône sur l'écran d'accueil.
 
 ## Historique (le plus récent en haut)
+2026-12-21 14:10 · point automatique des 6 h · marché calme (≈ 50 achats en 6 h, tous légèrement négatifs). Grille de reventes sur 61 tokens réellement achetés (bougies 1 min, frais 6 %, chutes et rugs comptés) : AUCUNE revente ne dépasse ±1 % → le problème est le choix des tokens, pas la revente. Retirée : ⚡ 3-10 min · 3 min (108 achats, 0,77). Ajoutées : 🧮 Tous âges / 3-10 min · volume sain · ×3 1 h (×3 / −10 % / 60 min).
 2026-12-21 12:00 · demande de Laurent · graphiques en bougies (1 min/5 min/15 min/1 h/4 h) : solde de chaque wallet (page du wallet) et graphique de chaque token acheté (toucher un achat, wallets et robot) avec ▲ acheté / ▼ vendu. Serveur : /api/bougies (DexScreener pour la vraie adresse, GeckoTerminal pour les bougies, cache 30 s).
 2026-12-21 08:00 · point automatique des 6 h · toutes les 🌐 hors pump.fun perdaient (15-25k : 0,07 SOL) → retirées avec ⚡ 3-10 · petits gains. Nouveau filtre « volume / valeur au plus » ; 4 stratégies 🧮 « volume sain » (≤ 1). 💎 Zone : 0 achat depuis la remise à zéro.
 2026-12-21 02:00 · point automatique des 6 h · ERREUR du 20/12 soir corrigée : ouvertes aux autres plateformes, les 💎 Zone se sont fait vider (0,01-0,08 SOL, rugs) → remises « pump.fun seulement » et à zéro. Retirées : 🌐 · ×2 15 min, · stop serré, · sans garde-fou. Nouveau filtre « volume échangé au plus » ; 2 stratégies 🌐 petit volume (< 50 k$).

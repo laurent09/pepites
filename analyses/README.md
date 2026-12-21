@@ -32,3 +32,8 @@
 - Tout : −5,6 %/achat. Volume/valeur ≥ 2 : −21,8 % (A −25,8 / B −17,7, n = 102). < 2 : +0,3 %. < 1 : +1,2 % (n = 215).
 - Rugs : volume/valeur ≥ 2 → 30-38 % ; < 2 → 7-9 %. Échange moyen 100-200 $ → 45 %. Hors pump.fun 19 % vs pump.fun 9 %.
 - Hors pump.fun + volume/valeur < 2 : +3,4 % (A +5,9 / B +0,8, n = 137).
+
+### 21/12 14h — point des 6 h (61 tokens réellement achetés, bougies 1 min)
+- Frais réels ≈ 6 % aller-retour. Prix réel à la revente ≈ bougie (médiane 0,99).
+- Grille objectif × stop × durée (crash d'un coup = sortie au fond, rugs réels comptés) : meilleure +1,2 % (×3, sans stop, 3 min ; A +3,6 / B −1,1) → rien de solide. Le choix des tokens compte plus que la revente.
+- Élan avant achat (bougies vertes sur les 5 min d'avant) : 5/5 = le seul groupe positif sur les 2 règles testées (petit échantillon). Grosse base (971 tokens, achat 1 min après) : 5/5 vertes ×1,5/−20/5 +1,3 % (A et B +1,3) ; ×3/−10/60 très positif mais gonflé par les tokens hors pump.fun (rugs invisibles sur les bougies) → pump.fun 5/5 : −8,8 % / +2,3 %.
