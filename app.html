@@ -490,16 +490,17 @@ function boutonsSuivi(w){if(!patron())return '';let h='<div class="card" style="
  h+=`<button class="btn sec" type="button" data-epingle="${E(w.nom)}" style="width:100%;margin-top:${peutRobot(w)?10:0}px">${epingle(w.nom)?'📌 Retirer de l\'accueil':'📌 Mettre en haut et sur l\'accueil'}</button></div>`;
  return h}
 function ouvrirStrat(n){stratNom=n;const w=(D.classement||[]).find(x=>x.nom===n);if(!w)return;if(w.labo)return ouvrirLabo(w);const inf=stratInfo(n)||{},r=D.reglages,pat=patron(),g=w.solde-w.capital;
- let h=`<div class="sous" style="margin-top:-4px">${SUIVI(n)?SUIVI(n).replace('<br>',' · '):''}Résultat : <b class="${cls(g)}">${eurTaux()?EUR(g,1):SOLf(g,1)}</b> (${pctW(w)}) depuis le ${dateDep()}</div>`;
+ let h=`<div class="sous" style="margin-top:-4px">${SUIVI(n)?SUIVI(n).replace('<br>',' · '):''}Résultat : <b class="${cls(g)}">${eurTaux()?EUR(g,1):SOLf(g,1)}</b> (${pctW(w)}) depuis le ${dateDep()}</div>${apercuStrat(w)}`;
  if(inf.ach)h+=`<div class="card" style="margin:10px 0;padding:10px 12px"><div>🛒 <b>Achète :</b> ${E(inf.ach)}</div><div style="margin-top:4px">💰 <b>Revend :</b> ${E(inf.rev)}</div></div>`;
- if(inf.regl){const LR=inf.regl===2?RS2:RS;h+=(inf.regl===2?`<div class="mut" style="margin-top:8px">🧪 C'est un <b>test</b> : le robot ne la suit pas. Elle achète en même temps que la Stratégie ×1,6.</div>`:'')+`<div style="font-weight:700;margin:12px 0 4px">⚙️ Ses réglages</div>`+LR.map(([k,t,ex,u,pas])=>{const v=r[k],b=typeof v==='boolean';
+ if(inf.regl){h+='<details class="card pli" style="margin-top:12px"><summary>⚙️ Ses réglages</summary>';const LR=inf.regl===2?RS2:RS;h+=(inf.regl===2?`<div class="mut" style="margin-top:8px">🧪 C'est un <b>test</b> : le robot ne la suit pas. Elle achète en même temps que la Stratégie ×1,6.</div>`:'')+`<div style="font-weight:700;margin:12px 0 4px">⚙️ Ses réglages</div>`+LR.map(([k,t,ex,u,pas])=>{const v=r[k],b=typeof v==='boolean';
    return `<div class="rs" data-k="${k}" style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="barre" style="justify-content:space-between;gap:10px;flex-wrap:nowrap"><div style="flex:1"><b style="font-size:15px">${E(t)}</b><div class="mut" style="font-size:13px">${E(ex)}</div></div>
    ${b?`<button type="button" class="btn ${v?'':'sec'} pt" data-tog="${v?1:0}" ${pat?'':'disabled'} style="min-width:64px">${v?'Oui':'Non'}</button>`:`<div class="barre" style="gap:6px;flex-wrap:nowrap">${pat?`<button class="btn sec pt" data-pas="-${pas}" type="button">−</button>`:''}<b class="val" style="min-width:56px;text-align:center;font-size:17px" data-v="${v}">${fmtS(v,u,pas)}</b>${pat?`<button class="btn sec pt" data-pas="${pas}" type="button">+</button>`:''}</div>`}</div></div>`}).join('')
    +(pat?`<div id="msgS"></div><button class="btn plein" id="saveS" type="button" style="margin-top:12px;width:100%">Enregistrer</button><div class="mut" style="font-size:13px;margin-top:6px">Le robot suit ces réglages dès son prochain passage (moins d'une minute). Tous les autres réglages : ☰ Plus › Réglages.</div>`:'<div class="mut">👀 Lecture seule : seul le patron peut changer les réglages.</div>');}
+ if(inf.regl)h+='</details>';
  else if(inf.copie)h+=`<div class="mut" style="margin-top:8px">🧪 C'est un <b>test de comparaison</b> : il achète en même temps que la Stratégie ×1,6, avec les mêmes réglages d'achat. Il n'a pas de réglage à lui.</div>`;
  h=h.replace('</div>',`</div>${boutonsSuivi(w)}`);
  h+=`<button class="btn sec" type="button" id="voirS" style="margin-top:12px;width:100%">📜 Voir tous ses achats ›</button>`;
- $('#fT').innerHTML=E(NOM(n));$('#fC').innerHTML=h;$('#fOk').textContent='Fermer';$('#voile').classList.add('on');$('#feuille').classList.add('on')}
+ $('#fT').innerHTML=E(NOM(n));$('#fC').innerHTML=h;$('#fOk').textContent='Fermer';$('#voile').classList.add('on');$('#feuille').classList.add('on');apresFiche()}
 document.addEventListener('click',async e=>{const c=e.target.closest('[data-strat]');if(c&&!e.target.closest('[data-aide]')){ouvrirStrat(c.dataset.strat);return}
  const t=e.target.closest('#fC [data-tog]');if(t){const v=t.dataset.tog!=='1';t.dataset.tog=v?1:0;t.textContent=v?'Oui':'Non';t.classList.toggle('sec',!v);t.style.outline='2px solid var(--warn)';return}
  const b=e.target.closest('#fC [data-pas]');if(b){const rs=b.closest('.rs'),k=rs.dataset.k,s=D.schema[k]||{},el=rs.querySelector('.val'),def=RS.concat(RS2).find(x=>x[0]===k);
@@ -513,8 +514,9 @@ document.addEventListener('click',async e=>{const c=e.target.closest('[data-stra
 let laboId='';
 const fmtL=(v,ch)=>ch.typ==='b'?(v?'Oui':'Non'):ch.k==='duree_max'&&!v?'Non':(ch.k==='moitie_x'||ch.k==='tout_x')&&!v?(ch.k==='tout_x'?'0 (ancienne)':'Non'):ch.u==='×'?'×'+fmtS(v,'',ch.pas<1?ch.pas:1):fmtS(v,ch.u,ch.pas<1?ch.pas:1).replace(/^(\d+)(\d{3}) \$/,'$1 $2 $');
 function ouvrirLabo(w){const LB=D.labo||{},s=(LB.strats||[]).find(x=>x.id===w.labo);if(!s)return;laboId=s.id;stratNom=w.nom;const pat=patron(),g=w.solde-w.capital,dft=LB.defauts||{};
- let h=`<div class="sous" style="margin-top:-4px">🧪 Labo · créée le ${new Date(s.cree*1000).toLocaleDateString('fr-FR',{day:'numeric',month:'numeric'})}${s.zero?' · 🔄 remise à zéro le '+dateT(s.zero):''} · Résultat : <b class="${cls(g)}">${eurTaux()?EUR(g,1):SOLf(g,1)}</b> (${pctW(w)})</div>
+ let h=`<div class="sous" style="margin-top:-4px">🧪 Labo · créée le ${new Date(s.cree*1000).toLocaleDateString('fr-FR',{day:'numeric',month:'numeric'})}${s.zero?' · 🔄 remise à zéro le '+dateT(s.zero):''} · Résultat : <b class="${cls(g)}">${eurTaux()?EUR(g,1):SOLf(g,1)}</b> (${pctW(w)})</div>${apercuStrat(w)}
   <div class="card" style="margin:10px 0;padding:10px 12px"><div>🛒 <b>Achète :</b> ${E(w.achete)}</div><div style="margin-top:4px">💰 <b>Revend :</b> ${E(w.revend)}</div></div>`+boutonsSuivi(w);
+ h+='<details class="card pli" style="margin-top:12px"><summary>⚙️ Ses réglages</summary>';
  if(pat)h+=`<label class="champ"><span>Nom</span><input id="labNom" value="${E(s.nom)}" maxlength="40"></label>
   <div class="lr" data-k="actif" style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="barre" style="justify-content:space-between;flex-wrap:nowrap"><div style="flex:1"><b style="font-size:15px">Stratégie allumée</b><div class="mut" style="font-size:13px">Non = elle n'achète plus (elle revend quand même ce qu'elle a).</div></div><button type="button" class="btn ${s.actif?'':'sec'} pt" data-ltog="${s.actif?1:0}" style="min-width:64px">${s.actif?'Oui':'Non'}</button></div></div>`;
  const GI={'🔎 Quels tokens':'Ici tu choisis QUELS tokens elle a le droit d\'acheter.','🛡 Protection':'Les filtres qui refusent les tokens dangereux avant l\'achat.','💰 Revente':'QUAND elle revend : pour encaisser le gain ou couper la perte.','🎒 Mise':'COMBIEN elle mise (argent fictif) et combien de tokens à la fois.'};
@@ -527,8 +529,9 @@ function ouvrirLabo(w){const LB=D.labo||{},s=(LB.strats||[]).find(x=>x.id===w.la
  h+=pat?`<div id="msgS"></div><button class="btn plein" id="labSave" type="button" style="margin-top:12px;width:100%">Enregistrer</button>
   <div class="mut" style="font-size:13px;margin-top:6px">Les changements comptent pour ses <b>prochains</b> achats (moins d'une minute). Ce qu'elle a déjà acheté garde sa revente.</div>
   <div class="barre" style="margin-top:12px"><button class="btn sec" id="labCopie" type="button" style="flex:1">📋 Dupliquer</button><button class="btn sec" id="labSup" type="button" style="flex:1">🗑 Supprimer</button></div>`:'<div class="mut">👀 Lecture seule : seul le patron peut changer les réglages.</div>';
+ h+='</details>';
  h+=`<button class="btn sec" type="button" id="voirS" style="margin-top:12px;width:100%">📜 Voir tous ses achats ›</button>`;
- $('#fT').innerHTML=E(NOM(w.nom));$('#fC').innerHTML=h;$('#fOk').textContent='Fermer';$('#voile').classList.add('on');$('#feuille').classList.add('on')}
+ $('#fT').innerHTML=E(NOM(w.nom));$('#fC').innerHTML=h;$('#fOk').textContent='Fermer';$('#voile').classList.add('on');$('#feuille').classList.add('on');apresFiche()}
 function nouvLabo(copie){const LB=D.labo||{},src=copie?(LB.strats||[]).find(x=>x.id===copie):null;
  $('#fT').textContent=src?'📋 Dupliquer « '+src.nom+' »':'➕ Nouvelle stratégie';
  $('#fC').innerHTML=`<div class="sous">${src?'Elle reprend tous les réglages de « '+E(src.nom)+' ».':'Elle démarre avec les réglages de la <b>Stratégie ×1,6</b>. Ensuite, tu changes ce que tu veux.'} Elle part de zéro, avec son propre argent fictif.</div>
@@ -641,11 +644,16 @@ function bougiesWallet(w,tf){const sec=TFS.find(x=>x[0]===tf)[2],f=(w.lignes||[]
  let t0=Math.floor(Math.min(f[0][0],now)/sec)*sec-sec;if((now-t0)/sec>1500)t0=(Math.floor(now/sec)-1499)*sec;
  const B=[];let j=0;while(j<f.length&&f[j][0]<t0){v+=f[j][1];j++}
  for(let t=t0;t<=now;t+=sec){const o=v;let h=v,l=v;while(j<f.length&&f[j][0]<t+sec){v+=f[j][1];h=Math.max(h,v);l=Math.min(l,v);j++}B.push([t,o,h,l,v])}return B}
-let wTf='15m';
+let wTf='15m',grW=null;
+function apercuStrat(w){grW=w;GRL.s=w.lignes||[];const L=(w.lignes||[]).slice().sort((a,b)=>b.t-a.t).slice(0,8);
+ return `<div class="card" style="margin:10px 0;padding:10px 12px"><b>📈 Son solde</b>${tfBoutons('wtf',wTf)}<div id="grS" style="min-height:200px"></div></div>
+ <div class="card" style="margin:10px 0;padding:6px 12px"><b style="display:block;margin:6px 0">🪙 Ses derniers tokens <span class="mut" style="font-weight:400;font-size:13px">· touche pour voir le graphique</span></b>${L.length?L.map(l=>`<div class="li click" data-gr="s:${GRL.s.indexOf(l)}"><div class="em">${l.ouvert?'⏳':l.resultat>0?'🟩':'🟥'}</div><div class="c"><div class="n">${E(l.symbol)}</div><div class="d">${quand(l.t)}${l.pourquoi?' · '+E(l.pourquoi):''}</div></div><div class="r"><b class="${cls(l.resultat)}">${l.ouvert?X(l.x):sg(l.resultat)}</b><div class="d">📈</div></div></div>`).join(''):'<div class="vide">Pas encore d\'achat.</div>'}</div>`}
+function apresFiche(){const z=$('#grS');if(z&&grW)dessinBougies(z,bougiesWallet(grW,wTf),{h:200,fy:v=>(v<0?'−':'')+num(v,2),lignes:[{v:grW.capital,txt:'départ '+num(grW.capital,2),col:'#5ea2ff'}],jour:wTf==='4h'||wTf==='1h',vide:'Pas encore d\'achat terminé : le graphique se remplit à chaque vente.'})}
 function rGrW(w){const z=$('#grW');if(!z)return;dessinBougies(z,bougiesWallet(w,wTf),{fy:v=>(v<0?'−':'')+num(v,2),lignes:[{v:w.capital,txt:'départ '+num(w.capital,2),col:'#5ea2ff'}],jour:wTf==='4h'||wTf==='1h',vide:'Pas encore d\'achat terminé depuis le '+dateDep()+' : le graphique se remplit à chaque vente.'})}
 /* le graphique d'un token acheté, avec « acheté » et « vendu » */
 let grL=null,grTf='1m';const GRL={};
-function ouvrirGraphe(l){grL=l;$('#fT').innerHTML='📈 '+E(l.symbol);$('#fC').innerHTML=`<div class="sous" style="margin-top:-4px">Acheté le ${quand(l.t)}${l.ouvert||l.ouverte?' · en cours':l.ventes?' · '+l.ventes.map(v=>E(v.raison)+' '+X(v.x)).join(', '):' · '+(l.pourquoi?E(l.pourquoi):'vendu '+X(l.x))}</div>${tfBoutons('gtf',grTf)}<div id="grT" style="min-height:230px"><div class="vide">Chargement…</div></div><div class="mut" style="font-size:12.5px;margin-top:6px">▲ vert = acheté · ▼ = vendu. L'échelle de droite compare au prix d'achat (×1 = prix payé). Glisse le graphique vers la droite pour voir avant.</div>${l.url?`<a class="btn sec" href="${E(l.url)}" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:10px">Ouvrir sur DexScreener ›</a>`:''}`;
+let grRetour='';
+function ouvrirGraphe(l,retour){grL=l;grRetour=retour||'';$('#fT').innerHTML='📈 '+E(l.symbol);$('#fC').innerHTML=`${grRetour?'<button type="button" class="btn sec pt" id="grRet" style="margin:-6px 0 8px">‹ Retour à la stratégie</button>':''}<div class="sous" style="margin-top:-4px">Acheté le ${quand(l.t)}${l.ouvert||l.ouverte?' · en cours':l.ventes?' · '+l.ventes.map(v=>E(v.raison)+' '+X(v.x)).join(', '):' · '+(l.pourquoi?E(l.pourquoi):'vendu '+X(l.x))}</div>${tfBoutons('gtf',grTf)}<div id="grT" style="min-height:230px"><div class="vide">Chargement…</div></div><div class="mut" style="font-size:12.5px;margin-top:6px">▲ vert = acheté · ▼ = vendu. L'échelle de droite compare au prix d'achat (×1 = prix payé). Glisse le graphique vers la droite pour voir avant.</div>${l.url?`<a class="btn sec" href="${E(l.url)}" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:10px">Ouvrir sur DexScreener ›</a>`:''}`;
  $('#fOk').textContent='Fermer';$('#voile').classList.add('on');$('#feuille').classList.add('on');chargerGraphe()}
 async function chargerGraphe(){const l=grL,z=$('#grT');if(!l||!z)return;const sec=TFS.find(x=>x[0]===grTf)[2],pair=(l.url||'').split('/').pop();
  if(!pair){z.innerHTML='<div class="vide">Pas de lien pour ce token.</div>';return}z.innerHTML='<div class="vide">Chargement…</div>';
@@ -656,8 +664,9 @@ async function chargerGraphe(){const l=grL,z=$('#grT');if(!l||!z)return;const se
  catch(e){z.innerHTML=`<div class="vide">${E(e.erreur||'Graphique indisponible')}</div>`}}
 window.addEventListener('hashchange',()=>{if(grL&&$('#grT')){grL=null;$('#voile').classList.remove('on');$('#feuille').classList.remove('on')}});
 document.addEventListener('click',e=>{const a=e.target.closest('#fC [data-gtf]');if(a){grTf=a.dataset.gtf;$$('#fC [data-gtf]').forEach(b=>b.classList.toggle('sec',b!==a));chargerGraphe();return}
- const b=e.target.closest('[data-wtf]');if(b){wTf=b.dataset.wtf;$$('[data-wtf]').forEach(x=>x.classList.toggle('sec',x!==b));const w=(D.classement||[]).find(x=>x.nom===wSel);if(w)rGrW(w);return}
- const gr=e.target.closest('[data-gr]');if(gr&&!e.target.closest('a,button')){const [k,i]=gr.dataset.gr.split(':'),l=(GRL[k]||[])[+i];if(l)ouvrirGraphe(l);return}
+ const b=e.target.closest('[data-wtf]');if(b){wTf=b.dataset.wtf;$$('[data-wtf]').forEach(x=>x.classList.toggle('sec',x.dataset.wtf!==wTf));if($('#grS'))apresFiche();const w=(D.classement||[]).find(x=>x.nom===wSel);if(w)rGrW(w);return}
+ if(e.target.closest('#grRet')){const n=grRetour;grL=null;ouvrirStrat(n);return}
+ const gr=e.target.closest('[data-gr]');if(gr&&!e.target.closest('a,button')){const [k,i]=gr.dataset.gr.split(':'),l=(GRL[k]||[])[+i];if(l)ouvrirGraphe(l,k==='s'?stratNom:'');return}
  const li=e.target.closest('[data-gi]');if(li&&!e.target.closest('a')){const w=(D.classement||[]).find(x=>x.nom===wSel),l=w&&(w.lignes||[])[+li.dataset.gi];if(l)ouvrirGraphe(l)}});
 /* ---------- ALERTES ---------- */
 function rAlertes(){const l=D.journal.filter(j=>fJ==='tous'||(fJ==='pub'&&j.publie)||(fJ==='blo'&&!j.publie)||(fJ==='suivi'&&j.publie&&D.maintenant-j.t0<=D.reglages.sortie_jours*86400));
