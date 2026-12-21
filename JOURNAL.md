@@ -40,6 +40,7 @@ Créées le 20/12 d'après l'analyse de ~1 300 courbes (voir « Ce qu'on a appri
 - Chaque stratégie : boutons « 🤖 Le robot suit cette stratégie », « 📌 Mettre en haut et sur l'accueil », « 🔄 Remettre cette stratégie à zéro » (labo).
 
 ## Ce qu'on a appris (analyses du 20/12)
+- **21/12 matin, 381 achats réels du labo** : tout confondu −5,6 %/achat (frais compris). **Volume / valeur du token ≥ 2 au moment où on le voit = −22 %/achat, 1 rug sur 3 (n = 102, les 2 moitiés)** ; < 2 = +0,3 % ; < 1 = +1,2 %. Le prix moyen d'un échange ≥ 100 $ = 45 % de rugs. Hors pump.fun : 19 % de rugs, pump.fun 9 %.
 - **21/12 : les courbes (bougies) ne voient PAS les rugs « caisse vidée »** : sur la grosse base, hors pump.fun 15-25 k$ donnait +11 %, en vrai les 💎 Zone ont perdu presque tout. Toujours croire les achats réels avant la simulation, surtout pour les tokens à caisse non bloquée.
 - 21/12 (65 achats réels hors pump.fun) : volume < 50 k$ quand on le voit = +11 %/achat (4 rugs sur 38) ; volume ≥ 50 k$ = −24 % (11 rugs sur 27). Beaucoup de copies (même nom, plusieurs adresses : ETHCH ×5, Christmas, INSTAR…).
 - **20/12 soir, 2 familles de tokens** (radar + nouvelle source) : ceux de **pump.fun** (adresse finit par « pump ») perdent (−6,6 %/achat) ; ceux des **autres plateformes** gagnent (+4,5 %), surtout **valeur 15-25 k$ : +11 %/achat, 83 % gagnants, positif sur les 2 moitiés (707 tokens)**. Au-dessus de 25 k$ ils perdent.
@@ -63,6 +64,7 @@ Créées le 20/12 d'après l'analyse de ~1 300 courbes (voir « Ce qu'on a appri
 - [ ] En attente de Laurent : clé SMTP Brevo (il l'installe lui-même), icône sur l'écran d'accueil.
 
 ## Historique (le plus récent en haut)
+2026-12-21 08:00 · point automatique des 6 h · toutes les 🌐 hors pump.fun perdaient (15-25k : 0,07 SOL) → retirées avec ⚡ 3-10 · petits gains. Nouveau filtre « volume / valeur au plus » ; 4 stratégies 🧮 « volume sain » (≤ 1). 💎 Zone : 0 achat depuis la remise à zéro.
 2026-12-21 02:00 · point automatique des 6 h · ERREUR du 20/12 soir corrigée : ouvertes aux autres plateformes, les 💎 Zone se sont fait vider (0,01-0,08 SOL, rugs) → remises « pump.fun seulement » et à zéro. Retirées : 🌐 · ×2 15 min, · stop serré, · sans garde-fou. Nouveau filtre « volume échangé au plus » ; 2 stratégies 🌐 petit volume (< 50 k$).
 2026-12-20 21:30 · point automatique des 6 h · découverte pump.fun / autres plateformes ; réglage « seulement pump.fun » ; 4 stratégies 🌐 Hors pump.fun 15-25k ; zones ouvertes ; 5 perdantes retirées ; plancher testé et rejeté.
 - 2026-12-20 soir · conversation « Pépites » · Fiche complète par token (analyses/fiche_token.py) sur 1 640 tokens : la zone valeur 15-35 k$ + caisse 20-36 k$ ressort (+14 à +19 %/achat, 85 % gagnants, sur les 2 moitiés). 3 stratégies « 💎 Zone 15-35k » installées, filtres valeur/caisse ajoutés au labo, limite 20. Point automatique toutes les 6 h programmé (autonomie pour créer/retirer des stratégies de TEST).

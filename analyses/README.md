@@ -27,3 +27,8 @@
 ### 21/12 2h — point des 6 h
 - Les bougies ne montrent pas les retraits de caisse : la simulation « hors pump.fun 15-25 k$ » (+11 %) était fausse en vrai (💎 Zone à ~0). Sur la base, gros volume = mieux (+21 %) ; en vrai, gros volume = rug (−24 %). → pour ces tokens, seules les mesures sur achats réels comptent.
 - Hors pump.fun en vrai (65 achats) : volume < 50 k$ +11 % (n = 38), ≥ 50 k$ −24 % (n = 27). Petit échantillon : à confirmer.
+
+### 21/12 8h — point des 6 h (381 achats réels, frais compris)
+- Tout : −5,6 %/achat. Volume/valeur ≥ 2 : −21,8 % (A −25,8 / B −17,7, n = 102). < 2 : +0,3 %. < 1 : +1,2 % (n = 215).
+- Rugs : volume/valeur ≥ 2 → 30-38 % ; < 2 → 7-9 %. Échange moyen 100-200 $ → 45 %. Hors pump.fun 19 % vs pump.fun 9 %.
+- Hors pump.fun + volume/valeur < 2 : +3,4 % (A +5,9 / B +0,8, n = 137).
