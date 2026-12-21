@@ -270,6 +270,13 @@ def analyse_adresse(texte):
     m = re.findall(r"[1-9A-HJ-NP-Za-km-z]{32,44}", texte)
     return m[-1] if m else None
 
+def meteo_resume():
+    try:
+        import meteo
+        return meteo.resume()
+    except Exception:
+        return []
+
 # ---------- 📈 Graphique d'un token (bougies 1 min à 4 h, GeckoTerminal) ----------
 _PAIRES, _BOUGIES = {}, {}
 _TF = {"1m": ("minute", 1, 60), "5m": ("minute", 5, 300), "15m": ("minute", 15, 900), "1h": ("hour", 1, 3600), "4h": ("hour", 4, 14400)}
@@ -391,6 +398,7 @@ class H(BaseHTTPRequestHandler):
                                       "variantes": entrainement.variantes(journal),
                                       "soldes": entrainement.soldes(journal), "wtest": wallet_test(), "soldes_radar": soldes_radar(), "selection": selection_resume(), "classement": classement(journal),
                                       "antirug": antirug_resume(),
+                                      "meteo": meteo_resume(),
                                       "radar": {k: v for k, v in lire("radar.json", {}).items() if k in ("dernier", "vivants")},
                                       "pumpportal": (lambda p: {"connecte": p.get("connecte"), "erreur": p.get("erreur"), "t": p.get("t"),
                                                                 "migrations_3h": len(p.get("migrations") or {}), "nouveaux_1h": len(p.get("nouveaux") or [])})(lire("pumpportal.json", {})),
@@ -431,6 +439,7 @@ class H(BaseHTTPRequestHandler):
                 "precoce": lire("precoce.json", {}).get("vus", [])[-30:][::-1],
                 "serveur": serveur(),
                 "labo": labo_etat(),
+                "meteo": meteo_resume(),
             })
         if self.path == "/api/utilisateurs":
             if role != "patron":

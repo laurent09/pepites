@@ -132,7 +132,8 @@ html,body{overscroll-behavior-y:contain}
 <div id="appli" class="cache">
 <div id="tirer">↓ Tire pour actualiser</div><header id="haut"><button id="retour" class="cache" aria-label="Retour">‹</button><h1 id="titre">Accueil</h1><button class="q" id="qPage" aria-label="Aide">?</button><div id="maj"></div></header>
 <main>
-<section id="p-accueil"><div id="aEtat"></div><div id="aHero"></div><div id="aPerso"></div><div class="tuiles" id="aTuiles"></div><div class="card" id="aGraphe"></div><div id="aListes"></div></section>
+<section id="p-accueil"><div id="aEtat"></div><div id="aMeteo"></div><div id="aHero"></div><div id="aPerso"></div><div class="tuiles" id="aTuiles"></div><div class="card" id="aGraphe"></div><div id="aListes"></div></section>
+<section id="p-meteo"><div id="meteoVue"></div></section>
 <section id="p-robot"><div id="robotVue"></div></section>
 <section id="p-wallets"><div class="seg" id="segW"><button data-segw="classement" class="on">🧭 Stratégies</button><button data-segw="fil">💬 En direct</button></div><div id="wVue"></div></section>
 <section id="p-wallet"><div id="w1Vue"></div></section>
@@ -240,7 +241,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-aide]');if
 
 /* ---------- navigation ---------- */
 const PAGES={accueil:['Accueil','accueil'],robot:['Robot','robot'],wallets:['Stratégies','wallets'],wallet:['Stratégie','wallets'],alertes:['Alertes','alertes'],plus:['Plus','plus'],
- tests:['Tests','plus'],analyse:['Analyser un token','plus'],scanner:['Scanner','plus'],reglages:['Réglages','plus'],regles:['Les règles','plus'],bilan:['Bilan des alertes','plus'],serveur:['Serveur','plus'],lexique:['Les mots','plus'],compte:['Mon compte','plus']};
+ tests:['Tests','plus'],analyse:['Analyser un token','plus'],scanner:['Scanner','plus'],reglages:['Réglages','plus'],regles:['Les règles','plus'],bilan:['Bilan des alertes','plus'],serveur:['Serveur','plus'],lexique:['Les mots','plus'],meteo:['Météo du marché','accueil'],compte:['Mon compte','plus']};
 const ONGLETS=['accueil','robot','wallets','alertes','plus'];
 function route(){let h=(location.hash||'#accueil').slice(1);let p=h.split('/')[0];if(!PAGES[p])p='accueil';
  if(p==='wallet'){wSel=decodeURIComponent(h.slice(7));rWallet1()}
@@ -294,7 +295,7 @@ async function charger(){const premier=!D;D=await api('/api/etat');try{depuisDep
  $('#blocUsers').classList.toggle('cache',!patron());$('#depTxt')&&($('#depTxt').textContent=dateDep());['#saveR','#resetR','#depBtn'].forEach(i=>$(i).classList.toggle('cache',!patron()));
  if(!patron())$('#msgR').innerHTML='<div class="msg ko">👀 Lecture seule : tu vois les réglages mais tu ne peux pas les changer.</div>';
  $('#maj').textContent='🔄 '+heure(Date.now()/1000);
- const f=[rAccueil,rRobot,rWallets,rWallet1,rAlertes,rTests,rScanner,rRegles,rServeur,rLexique];for(const x of f){try{x()}catch(e){console.error(x.name,e)}}
+ const f=[rAccueil,rMeteo,rRobot,rWallets,rWallet1,rAlertes,rTests,rScanner,rRegles,rServeur,rLexique];for(const x of f){try{x()}catch(e){console.error(x.name,e)}}
  $('#bilan').textContent=D.bilan||'';if(!formPret){rR();formPret=true}if(premier){chargerU();chargerMail()}}
 /* Tirer vers le bas pour actualiser (comme sur une appli) */
 (()=>{const T=$('#tirer');let y0=null,dy=0,occupe=false;const SEUIL=80;
@@ -320,6 +321,7 @@ function rAccueil(){const p=D.passages[0],r=D.reglages,R=D.robots||{},A=D.achat|
  $('#aEtat').innerHTML=`<div class="etat ${etat[0]}"><div class="ic">${etat[1]}</div><div style="flex:1"><b>${etat[2]}</b><span>${etat[3]}</span></div>${q('accueil')}</div>
   <div class="pills"><span class="pill">${r.achat_reel?'🟢 Vrai argent':'🧪 Simulation'}</span><span class="pill">📡 Radar ${R.radar_vivants||0} tokens</span><span class="pill">${R.pp_connecte?'⚡ PumpPortal ✓':'⚡ PumpPortal <span class="neg">✗</span>'}</span><a class="pill" href="#" data-aide="debutant">👋 C'est quoi ?</a>${installee()?'':'<a class="pill att" href="#" data-aide="installer"><i>📲</i> Installer l\'appli sur ton téléphone</a>'}<a class="pill" href="#" data-aide="depart">🏁 Compté depuis le ${dateDep()}</a></div>`;
  const tot=(W.ferme||0)+(W.ouvert||0);
+ $('#aMeteo').innerHTML=tuileMeteo();
  $('#aHero').innerHTML=`<div class="card" style="cursor:pointer" onclick="location.hash='robot'"><h2>🤖 ${r.achat_reel?'Bot · vrai wallet':'Bot · wallet simulation'} ${q('hero')}</h2>
   <div class="big ${cls(tot)}">${eurTaux()?EUR(tot,1):SOLf(tot,1)}</div><div class="sous">${SOLf(tot,1)} · ${r.achat_reel?'vrai argent':'simulation'} · ${W.n||0} achats · ${departRobot()}</div>
   <div class="chips"><span class="chip">Aujourd'hui <b class="${cls(W.jour||0)}">${eurTaux()?EUR(W.jour||0,1):SOLf(W.jour||0,1)}</b></span><span class="chip">✅ ${W.gagnants||0} gagnés</span><span class="chip">❌ ${W.perdants||0} perdus</span>${W.ouvertes?`<span class="chip">⏳ ${W.ouvertes} en cours</span>`:''}</div></div>`;
@@ -327,9 +329,9 @@ function rAccueil(){const p=D.passages[0],r=D.reglages,R=D.robots||{},A=D.achat|
  const best=auj.filter(j=>j.p0).sort((a,b)=>b.pmax/b.p0-a.pmax/a.p0)[0];
  const CL=D.classement||[],top=CL.find(w=>w.nom===robotNom());
  const tuileS=(w,ic,l)=>`<div class="tuile" data-strat="${E(w.nom)}" style="cursor:pointer"><div class="ic">${ic}</div><div class="l">${l}</div><div class="v ${cls(w.pct)}">${(w.pct>0?'+':w.pct<0?'−':'')+num(w.pct,1)+' %'}</div>${w.capital!=null?`<div class="s" style="font-size:16px"><b class="${cls(w.solde-w.capital)}">${eurTaux()?EUR(w.solde-w.capital,1):SOLf(w.solde-w.capital,1)}</b></div>`:''}<div class="s">${w.n} achats · ✅ ${w.gagnants||0} · ❌ ${w.perdants||0}</div><div class="s">${depuisW(w)}</div></div>`;
- const EPA=(LBX().accueil||[]).map(n=>CL.find(w=>w.nom===n)).filter(w=>w&&w!==top);
- $('#aPerso').innerHTML=patron()?`<button class="btn sec" type="button" id="aChoix" style="width:100%;margin:0 0 10px">✏️ Choisir les stratégies affichées ici</button>`:'';
- $('#aTuiles').innerHTML=(top?tuileS(top,'🤖','Le robot suit : '+E(NOM(top.nom))):'')+EPA.map(w=>tuileS(w,'📌',E(NOM(w.nom)))).join('')+`
+ const EPA=gagnantes().filter(w=>w!==top);
+ $('#aPerso').innerHTML=`<div class="sous" style="margin:0 0 8px">🏆 Les stratégies qui gagnent en ce moment (mis à jour tout seul)</div>`;
+ $('#aTuiles').innerHTML=(top?tuileS(top,'🤖','Le robot suit : '+E(NOM(top.nom))):'')+EPA.map((w,i)=>tuileS(w,['🥇','🥈','🥉','🏅'][i]||'🏅',E(NOM(w.nom)))).join('')+`
   <div class="tuile" onclick="location.hash='alertes'"><div class="ic">🔔</div><div class="l">Alertes aujourd'hui</div><div class="v">${auj.length}</div><div class="s">${best?'meilleure '+X(best.pmax/best.p0):'pas encore'}</div></div>
   <div class="tuile" onclick="location.hash='alertes'"><div class="ic">🔥</div><div class="l">Encore en vie</div><div class="v">${V.length}</div><div class="s">alertes suivies</div></div>
   <div class="tuile" onclick="location.hash='robot'"><div class="ic">⏳</div><div class="l">Robot : en cours</div><div class="v">${W.ouvertes||0}</div><div class="s">tokens achetés</div></div>`;
@@ -342,7 +344,7 @@ function rAccueil(){const p=D.passages[0],r=D.reglages,R=D.robots||{},A=D.achat|
 /* graphique */
 const GSER=[['🎯 TOP','🎯 Stratégie ×1,6','#338ced'],['🧪 TOP ancienne','🧪 Stratégie ×2','#e76624'],['🧪 TOP sans radar','🧪 Stratégie sans radar','#00a888'],['💼 PRINCIPAL','🤖 Bot','#d28e05']];const T16=1797647940;
 function serieG(){const L=D.classement||[],now=D.maintenant||Date.now()/1000,t0=gPer==='x16'?DEP():gPer==='24h'?now-86400:gPer==='7j'?now-7*86400:0;
- const COLS=['#338ced','#e76624','#00a888','#a463f2','#e5484d','#3fb950','#db61a2'];const noms=[...new Set([robotNom(),...(LBX().accueil||[])])].filter(Boolean);
+ const COLS=['#338ced','#e76624','#00a888','#a463f2','#e5484d','#3fb950','#db61a2'];const noms=[...new Set([robotNom(),...gagnantes().map(w=>w.nom)])].filter(Boolean);
  const SER=noms.length?[...noms.map((n,i)=>[n,NOM(n),COLS[i%COLS.length]]),['💼 PRINCIPAL','🤖 Bot','#d28e05']]:GSER;
  return {t0,now,S:SER.map(([d,nom,col])=>{const w=L.find(x=>x.nom.startsWith(d));if(!w)return null;const f=(w.lignes||[]).filter(l=>!l.ouvert&&l.tf&&l.tf>=t0&&l.t>=t0).sort((a,b)=>a.tf-b.tf);let c=0;
   const pts=f.map(l=>{c+=(l.resultat||0)/(l.mise||0.1)*10;return {t:l.tf,v:c}});const g=f.filter(l=>l.resultat>0).length;
@@ -481,6 +483,8 @@ let stratNom='';
 const LBX=()=>D.labo||{};
 const robotNom=()=>{const LB=LBX();return LB.robot_nom||((D.classement||[]).find(w=>w.nom.startsWith('🎯'))||{}).nom||''};
 const suitRobot=w=>w&&w.nom===robotNom();
+/* 🏆 accueil : les 4 meilleures stratégies gagnantes (≥3 achats), choisies toutes seules */
+const gagnantes=()=>(D.classement||[]).filter(w=>(w.n||0)>=3&&w.capital!=null&&w.solde>w.capital).sort((a,b)=>(b.solde/b.capital)-(a.solde/a.capital)).slice(0,4);
 const epingle=n=>(LBX().accueil||[]).includes(n);
 const peutRobot=w=>w&&(w.labo||w.nom.startsWith('🎯'));
 function boutonsSuivi(w){if(!patron())return '';let h='<div class="card" style="margin:12px 0;padding:10px 12px">';
@@ -668,6 +672,34 @@ document.addEventListener('click',e=>{const a=e.target.closest('#fC [data-gtf]')
  if(e.target.closest('#grRet')){const n=grRetour;grL=null;ouvrirStrat(n);return}
  const gr=e.target.closest('[data-gr]');if(gr&&!e.target.closest('a,button')){const [k,i]=gr.dataset.gr.split(':'),l=(GRL[k]||[])[+i];if(l)ouvrirGraphe(l,k==='s'?stratNom:'');return}
  const li=e.target.closest('[data-gi]');if(li&&!e.target.closest('a')){const w=(D.classement||[]).find(x=>x.nom===wSel),l=w&&(w.lignes||[])[+li.dataset.gi];if(l)ouvrirGraphe(l)}});
+
+/* ---------- 🌡️ Météo du marché ---------- */
+const METEO=n=>n>=70?['🌋','Très chaud','Le marché s\'emballe : beaucoup d\'acheteurs, beaucoup de tokens qui montent. Gros gains possibles… et gros rugs.','#ff6b6b']:n>=58?['🔥','Chaud','Plus d\'acheteurs et de tokens qui montent que d\'habitude.','#f5b84a']:n>=42?['🌤','Normal','Un marché comme d\'habitude.','#5ea2ff']:n>=30?['🌥','Frais','Moins d\'acheteurs que d\'habitude : les tokens montent moins.','#8f96a3']:['🥶','Froid','Peu d\'acheteurs, beaucoup de vendeurs : peu de bonnes occasions.','#8f96a3'];
+const meteoNow=()=>{const M=D.meteo||[];return M.length?M[M.length-1]:null};
+function tuileMeteo(){const p=meteoNow();if(!p)return '';const m=METEO(p.note);
+ return `<div class="card" style="cursor:pointer;padding:12px 14px" onclick="location.hash='meteo'"><div class="barre" style="justify-content:space-between;flex-wrap:nowrap"><div><div class="mut" style="font-size:12.5px;font-weight:700">🌡️ MÉTÉO DU MARCHÉ</div><div style="font-size:19px;font-weight:800;margin-top:2px">${m[0]} ${m[1]} <span style="color:${m[3]}">${p.note}/100</span></div><div class="sous" style="margin:2px 0 0">${num(p.hausse_pct,0)} % des tokens montent · ${num(p.achat_pct,0)} % d'achats</div></div><span class="chev">›</span></div></div>`}
+function rMeteo(){const el=$('#meteoVue');if(!el)return;const M=D.meteo||[],p=meteoNow();
+ if(!p){el.innerHTML='<div class="vide">La météo démarre : premier relevé dans moins de 5 minutes.</div>';return}
+ const m=METEO(p.note),ch=(e,t,v,c)=>`<div class="card" style="margin:0;padding:10px 12px"><div class="mut" style="font-size:12px">${e} ${t}</div><div style="font-size:19px;font-weight:800" class="${c||''}">${v}</div></div>`;
+ // nos stratégies du labo selon la météo au moment de l'achat
+ const T=M.map(x=>x.t),notA=t=>{let i=-1,lo=0,hi=T.length-1;while(lo<=hi){const k=(lo+hi)>>1;if(T[k]<=t){i=k;lo=k+1}else hi=k-1}return i>=0&&t-T[i]<900?M[i].note:null};
+ const G={};(D.classement||[]).filter(w=>w.labo).forEach(w=>(w.lignes||[]).filter(l=>!l.ouvert).forEach(l=>{const n=notA(l.t);if(n==null)return;const k=METEO(n)[1];(G[k]=G[k]||[]).push((l.resultat||0)/(l.mise||0.1)*100)}));
+ const ordre=['Très chaud','Chaud','Normal','Frais','Froid'];
+ el.innerHTML=`<div class="card" style="text-align:center;border-color:${m[3]}"><div style="font-size:54px;line-height:1.1">${m[0]}</div><div style="font-size:26px;font-weight:800">${m[1]}</div><div style="font-size:15px;font-weight:700;color:${m[3]}">${p.note}/100</div><div class="sous">${m[2]}</div><div class="mut" style="font-size:12px;margin-top:6px">Relevé ${ilya(p.t)} · comparé aux dernières 24 h</div></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">${ch('📈','Tokens qui montent (1 h)',num(p.hausse_pct,0)+' %')}${ch('🛒','Part des achats',num(p.achat_pct,0)+' %')}${ch('⚡','En forte hausse (5 min)',num(p.elan_pct,0)+' %','pos')}${ch('📉','En chute (5 min)',num(p.chute_pct,0)+' %','neg')}${ch('🆕','Lancés sur pump.fun (1 h)',p.lancements_1h||'—')}${ch('🎓','Sortis de pump.fun (3 h)',p.migrations_3h||'—')}</div>
+ <div class="card"><h2>📊 La température, heure par heure</h2>${tfBoutons('mtf',mTf)}<div id="grM" style="min-height:200px"></div><div class="mut" style="font-size:12.5px;margin-top:6px">Chaque bougie = la note du marché (0 = froid, 100 = très chaud). Ligne grise = normal (50).</div></div>
+ <div class="card"><h2>👥 Où les gens se jettent</h2><div class="mut" style="font-size:13px">Les mêmes noms lancés plusieurs fois (copies) et les mots qui reviennent dans la dernière heure.</div>
+  <div style="margin-top:8px"><b>🧬 Noms copiés</b></div><div class="chips">${(p.copies||[]).length?p.copies.map(([n,k])=>`<span class="chip">${E(n)} ×${k}</span>`).join(''):'<span class="mut">aucun en ce moment</span>'}</div>
+  <div style="margin-top:8px"><b>🔥 Mots à la mode</b></div><div class="chips">${(p.mots||[]).length?p.mots.map(([n,k])=>`<span class="chip">${E(n)} · ${k}</span>`).join(''):'<span class="mut">rien de marquant</span>'}</div>
+  <div style="margin-top:8px"><b>🚀 Plus fortes hausses (1 h)</b></div><div class="chips">${(p.meilleurs||[]).map(([n,h])=>`<span class="chip">${E(n)} <b class="pos">+${h} %</b></span>`).join('')||'<span class="mut">—</span>'}</div></div>
+ <div class="card"><h2>🧪 Nos stratégies selon la météo</h2><div class="mut" style="font-size:13px">Résultat moyen d'un achat du labo selon la météo au moment de l'achat. Si un temps gagne nettement, le robot pourra n'acheter que par ce temps-là.</div>
+  ${ordre.filter(k=>G[k]).map(k=>{const v=G[k],moy=v.reduce((a,b)=>a+b,0)/v.length,g=v.filter(x=>x>0).length;return `<div class="li"><div class="em">${METEO(k==='Très chaud'?80:k==='Chaud'?60:k==='Normal'?50:k==='Frais'?35:10)[0]}</div><div class="c"><div class="n">${k}</div><div class="d">${v.length} achats · ✅ ${g} gagnants</div></div><div class="r"><b class="${cls(moy)}">${moy>0?'+':moy<0?'−':''}${num(moy,1)} %</b><div class="d">par achat</div></div></div>`}).join('')||'<div class="vide">Pas encore assez d\'achats depuis le début de la météo : ça se remplit au fil des heures.</div>'}</div>`;
+ rGrM()}
+let mTf='1h';
+function rGrM(){const z=$('#grM');if(!z)return;const M=D.meteo||[],sec=TFS.find(x=>x[0]===mTf)[2],B=[];
+ M.forEach(p=>{const t=Math.floor(p.t/sec)*sec,b=B[B.length-1];if(b&&b[0]===t){b[2]=Math.max(b[2],p.note);b[3]=Math.min(b[3],p.note);b[4]=p.note}else B.push([t,b?b[4]:p.note,Math.max(p.note,b?b[4]:p.note),Math.min(p.note,b?b[4]:p.note),p.note])});
+ dessinBougies(z,B,{h:200,fy:v=>Math.round(v)+'',lignes:[{v:50,col:'#8f96a3'}],jour:mTf!=='1m'&&mTf!=='5m'&&mTf!=='15m'})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mtf]');if(b){mTf=b.dataset.mtf;$$('[data-mtf]').forEach(x=>x.classList.toggle('sec',x.dataset.mtf!==mTf));rGrM()}});
 /* ---------- ALERTES ---------- */
 function rAlertes(){const l=D.journal.filter(j=>fJ==='tous'||(fJ==='pub'&&j.publie)||(fJ==='blo'&&!j.publie)||(fJ==='suivi'&&j.publie&&D.maintenant-j.t0<=D.reglages.sortie_jours*86400));
  const xf=(j,k)=>{const v=j[k]!=null&&j.p0?j[k]/j.p0:null;return v==null?'<span class="mut">…</span>':`<b class="${cx(v)}">${X(v)}</b>`};

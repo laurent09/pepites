@@ -8,7 +8,9 @@ Comment le mettre à jour (à la fin, avant de publier) :
 1. Ajouter une ligne EN HAUT de « Historique » : `AAAA-MM-JJ HH:MM · conversation « titre » · ce qui a été fait (et pourquoi)`.
 2. Corriger « État actuel » si quelque chose a changé (stratégie du robot, réglages, messages…).
 3. Mettre « À faire » à jour : cocher ce qui est fini, ajouter ce qui reste.
-4. Le publier avec le reste (pousser sur `main` = mise en ligne : toujours avec le « oui » de Laurent).
+4. Le publier avec le reste (pousser sur `main` = mise en ligne ; depuis le 21/12 Laurent dit « ne me demande pas à chaque fois, tu le mets en ligne » pour les améliorations de l'app et du labo — le robot, le vrai argent, le 🎯 TOP, les alertes et Telegram demandent toujours son « oui »).
+
+**Règle du 21/12 (pour toutes les prochaines fois)** : à chaque point, pour CHAQUE stratégie, répondre à : pourquoi elle est dans cet état ? pourquoi zéro achat (quel filtre bloque) ? pourquoi elle baisse et depuis quand ? qu'a-t-elle acheté et que sont devenus ces tokens ? quelle correction ?
 
 ---
 
@@ -67,6 +69,7 @@ Créées le 20/12 d'après l'analyse de ~1 300 courbes (voir « Ce qu'on a appri
 - [ ] En attente de Laurent : clé SMTP Brevo (il l'installe lui-même), icône sur l'écran d'accueil.
 
 ## Historique (le plus récent en haut)
+2026-12-21 16:45 · demande de Laurent · 🌡️ Météo du marché (meteo.py, relevé toutes les 5 min, note 0-100, page Météo + tuile d'accueil) ; accueil : affiche tout seul les 4 meilleures stratégies gagnantes (≥3 achats) à la place des stratégies épinglées ; règle « pourquoi » par stratégie à chaque point.
 2026-12-21 16:00 · demande de Laurent (« plein de stratégies d'un coup ») · MAX_STRATS 50 ; 4 nouveaux filtres labo : élan 5 min (m5p_min), rebond (m5p_max), part d'acheteurs 1 h (achats_min), réseaux sociaux (reseaux) ; scanner : ajoute m5p/m5b/m5s ; 24 stratégies (lot_2112d) : élan, acheteurs, réseaux, note, valeur, caisse, âge, sources alertes/entrées plus tôt/escaliers, combo, Rugcheck, rebond, sans stop.
 2026-12-21 14:10 · point automatique des 6 h · marché calme (≈ 50 achats en 6 h, tous légèrement négatifs). Grille de reventes sur 61 tokens réellement achetés (bougies 1 min, frais 6 %, chutes et rugs comptés) : AUCUNE revente ne dépasse ±1 % → le problème est le choix des tokens, pas la revente. Retirée : ⚡ 3-10 min · 3 min (108 achats, 0,77). Ajoutées : 🧮 Tous âges / 3-10 min · volume sain · ×3 1 h (×3 / −10 % / 60 min).
 2026-12-21 12:00 · demande de Laurent · graphiques en bougies (1 min/5 min/15 min/1 h/4 h) : solde de chaque wallet (page du wallet) et graphique de chaque token acheté (toucher un achat, wallets et robot) avec ▲ acheté / ▼ vendu. Serveur : /api/bougies (DexScreener pour la vraie adresse, GeckoTerminal pour les bougies, cache 30 s).

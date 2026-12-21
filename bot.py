@@ -524,6 +524,11 @@ def main():
             selection.passage(tous, journal, now, cfg, marches)
         except Exception as e:
             print(f"selection : {type(e).__name__} {e}")
+        try:   # 🌡️ météo du marché (toutes les 5 min, ne touche à rien d'autre)
+            import meteo
+            meteo.passage(tous, now)
+        except Exception as e:
+            print(f"meteo : {type(e).__name__} {e}")
         # Derniere analyse complete, pour le tableau de bord
         ecrire(ANALYSE, {"t": now, "tokens": tous})
     journal = [j for j in journal if j["p0"]]   # sans prix de depart, pas de mesure possible
