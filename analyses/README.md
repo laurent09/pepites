@@ -33,6 +33,14 @@
 - Rugs : volume/valeur ≥ 2 → 30-38 % ; < 2 → 7-9 %. Échange moyen 100-200 $ → 45 %. Hors pump.fun 19 % vs pump.fun 9 %.
 - Hors pump.fun + volume/valeur < 2 : +3,4 % (A +5,9 / B +0,8, n = 137).
 
+### 21/12 20h47 — point des 6 h : la fausse activité
+- Pertes du soir = surtout 5 rugs à ×0,04 achetés par 10-16 stratégies chacun (Anthropic ×2, NISEAI, Santa Claus, SANTAMUS, CATCORE).
+- Signature : valeur ≈ 30 k$, caisse ≈ 10 k$, milliers de transactions de ≈ 1 $ (volume 24 h / nb de transactions).
+- 2 915 tokens vus : taille moyenne < 2 $ → 98 % rug ; 2-5 $ → 99 % ; 5-10 $ → 69 % ; 10-30 $ → 50 % ; 30-100 $ → 29 % ; > 100 $ → 13 %.
+- 611 achats du labo : < 5 $ = −28,8 %/achat (235 achats, 75 rugs) ; 5-30 $ = +9,9 % ; 30-100 $ = −11,6 % ; > 100 $ = +1,1 %.
+- Sans les < 5 $, 15 stratégies passent en positif (Rugcheck·volume sain +31 %, Âge 30 min-2 h +25 %, Tous âges ×3 1 h +22 %…). → filtre tx_usd_min = 5 testé en copie 🧾.
+- Météo : 46 à 69/100 entre 16h et 20h30 ; pas encore assez d'achats pour lier météo et résultat.
+
 ### 21/12 14h — point des 6 h (61 tokens réellement achetés, bougies 1 min)
 - Frais réels ≈ 6 % aller-retour. Prix réel à la revente ≈ bougie (médiane 0,99).
 - Grille objectif × stop × durée (crash d'un coup = sortie au fond, rugs réels comptés) : meilleure +1,2 % (×3, sans stop, 3 min ; A +3,6 / B −1,1) → rien de solide. Le choix des tokens compte plus que la revente.

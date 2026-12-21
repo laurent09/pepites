@@ -58,7 +58,8 @@ Créées le 20/12 d'après l'analyse de ~1 300 courbes (voir « Ce qu'on a appri
 - Faux gains géants (UGOS, PUMPTRACK, INSTAR) = caisses vidées avec un prix absurde : corrigés (confirmation du rug + plafond liquidité) et garde-fou « lancé sur pump.fun ».
 
 ## À faire
-- [ ] « Comment se comporte le marché » (demande de Laurent 21/12) : une page qui montre l'engouement en direct (nombre de nouveaux tokens, combien montent, acheteurs/vendeurs, noms copiés…), pour savoir quand le marché est chaud ou froid.
+- [x] Météo du marché (en ligne 21/12).
+- [ ] Point du 22/12 2h47 : comparer chaque 🧾 « vraies transactions » à son original ; si ça confirme, proposer à Laurent le filtre ≥ 5 $/transaction pour le 🎯 TOP et pour la stratégie du robot.
 - [ ] Filtre « élan » : lire les 5 dernières bougies 1 min (GeckoTerminal) au moment d'acheter, n'acheter que si ≥ 4-5 vertes (piste du 21/12 14h).
 - [ ] Point automatique toutes les 6 h (≈ 20h50, 2h50, 8h50, 14h50) : analyse A (6 dernières heures, chaque token des stratégies) + B (grosse base), nouvelles stratégies de test, récap. Laurent a donné son accord durable pour créer / retirer des stratégies de TEST ; pas pour changer la stratégie du robot, le vrai argent, les alertes ou Telegram.
 - [ ] Affiner la détection des rugs dans fiche_token.py (52 % : trop large).
@@ -66,9 +67,11 @@ Créées le 20/12 d'après l'analyse de ~1 300 courbes (voir « Ce qu'on a appri
 - [ ] Finir l'analyse complète des courbes (tokens morts compris), l'enregistrer dans un dossier `analyses/` du dépôt.
 - [ ] Gardien IA : lui trouver un nouvel usage (proposition : conseil du soir sur la meilleure stratégie).
 - [ ] Proposition sans réponse : « 🪜 Escaliers propres souple » (âge ≤ 4 h, volume ≥ 1 500 $).
+- [ ] 🧮 3-10 min · volume sain · ×3 1 h (19 achats, 0,36) : à retirer au prochain point si elle passe 20 achats sans remonter.
 - [ ] En attente de Laurent : clé SMTP Brevo (il l'installe lui-même), icône sur l'écran d'accueil.
 
 ## Historique (le plus récent en haut)
+2026-12-21 21:15 · point automatique des 6 h · soir rugs : 5 tokens (Anthropic, NISEAI, Santa Claus, SANTAMUS, CATCORE) achetés par 10 à 16 stratégies chacun, tous à ×0,04. Signe commun : valeur ≈ 30 k$, caisse ≈ 10 k$, 2 000-3 500 transactions pour ≈ 2 000 $ de volume (< 1 $ par transaction = activité fabriquée). Sur 2 915 tokens vus : < 5 $/transaction → 98 % finissent en rug ; sur 611 achats du labo : < 5 $/tx = −29 %/achat (75 rugs sur 235), le reste ≈ +2 %/achat. Nouveau filtre labo tx_usd_min. Retirées : 3 💎 Zones + 🪜 Escaliers propres (0 achat depuis > 1 jour : la caisse 20-36 k$ + garde-fou pump.fun ne laisse rien passer) et 7 perdantes ≥ 20 achats (🧮 Tous âges volume sain, 🧮 3-10 volume sain, 🧮 3-10 volume sain 5 min, 💰 30-60 k$, 🆕 laisse courir, 🐢 sans stop, ⭐ Note ≥ 50). Créées : 13 copies 🧾 « vraies transactions » (≥ 5 $) des meilleures pistes.
 2026-12-21 16:45 · demande de Laurent · 🌡️ Météo du marché (meteo.py, relevé toutes les 5 min, note 0-100, page Météo + tuile d'accueil) ; accueil : affiche tout seul les 4 meilleures stratégies gagnantes (≥3 achats) à la place des stratégies épinglées ; règle « pourquoi » par stratégie à chaque point.
 2026-12-21 16:00 · demande de Laurent (« plein de stratégies d'un coup ») · MAX_STRATS 50 ; 4 nouveaux filtres labo : élan 5 min (m5p_min), rebond (m5p_max), part d'acheteurs 1 h (achats_min), réseaux sociaux (reseaux) ; scanner : ajoute m5p/m5b/m5s ; 24 stratégies (lot_2112d) : élan, acheteurs, réseaux, note, valeur, caisse, âge, sources alertes/entrées plus tôt/escaliers, combo, Rugcheck, rebond, sans stop.
 2026-12-21 14:10 · point automatique des 6 h · marché calme (≈ 50 achats en 6 h, tous légèrement négatifs). Grille de reventes sur 61 tokens réellement achetés (bougies 1 min, frais 6 %, chutes et rugs comptés) : AUCUNE revente ne dépasse ±1 % → le problème est le choix des tokens, pas la revente. Retirée : ⚡ 3-10 min · 3 min (108 achats, 0,77). Ajoutées : 🧮 Tous âges / 3-10 min · volume sain · ×3 1 h (×3 / −10 % / 60 min).
