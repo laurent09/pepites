@@ -735,6 +735,40 @@ def point_2212c(c):
     conf["_point2212c"] = True
     _ecrire(CONF, conf)
 
+RETIRES_2212D = ("🧾 Élan +25 % 5 min", "🧾 Élan +10 % · volume sain", "🛡 Rugcheck · volume sain", "🧾 Rugcheck · volume sain",
+                 "🛒 Acheteurs ≥ 60 % · élan +10 %", "🛒 Acheteurs ≥ 60 % · élan · vraies tx", "🌙 Élan +10 % · vraies tx · journée",
+                 "🌙 Rugcheck · volume sain · journée", "🧾 Âge 10-30 min", "🧾 Âge 30 min - 2 h", "🔔 Vraies alertes · ×1,5 5 min",
+                 "💧 Caisse ≥ 30 k$", "🧾 Valeur > 60 k$")
+LOT_2212D = [   # point du 22/12 20h47 : 1 904 achats — repéré ≥ 9 min + vraies tx = +8,1 %/achat, 0 rug ; on construit autour
+    ("🕰 Vraies tx · repéré ≥ 15 min", {"age_vu_min": 15}),
+    ("🕰 Vraies tx · acheteurs ≥ 70 %", {"achats_min": 70}),
+    ("🕰 Vraies tx · ×1,3 15 min", {"tout_x": 1.3, "duree_max": 15}),
+    ("🕰 Vraies tx · stop −10 %", {"stop": 10}),
+    ("🕰 Vraies tx · ×1,5 10 min", {"duree_max": 10}),
+    ("🕰 Vraies tx · 10 à la fois", {"max": 10}),
+    ("🕰 Vraies tx · transactions ≥ 15 $", {"tx_usd_min": 15}),
+]
+
+def point_2212d(c):
+    """Une seule fois (point du 22/12 20h47) : 13 perdantes retirées (≥ 20 achats, solde < 1), 7 variantes de 🕰 Repéré âgé · vraies tx."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2212d"):
+        return
+    for s in list(conf.get("strats") or []):
+        if s["nom"] in RETIRES_2212D and conf.get("robot") != s["id"]:
+            action("supprimer", {"id": s["id"]}, c)
+    conf = _lire(CONF, {})
+    ref = next((s for s in conf.get("strats") or [] if s["nom"] == "🕰 Repéré âgé · vraies tx"), None)
+    if ref:
+        for nom, regl in LOT_2212D:
+            _, err = action("creer", {"nom": nom, "regl": dict(ref["regl"], **regl)}, c)
+            if err and "existe déjà" not in err:
+                print(f"labo point : {nom} : {err}")
+                return
+    conf = _lire(CONF, {})
+    conf["_point2212d"] = True
+    _ecrire(CONF, conf)
+
 def passage(tous, dsel, now, c, vus, marches):
     import selection
     try:
@@ -758,6 +792,7 @@ def passage(tous, dsel, now, c, vus, marches):
         point_2212a(c)
         point_2212b(c)
         point_2212c(c)
+        point_2212d(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()

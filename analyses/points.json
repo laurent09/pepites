@@ -1,5 +1,253 @@
 [
  {
+  "id": "2212-2047",
+  "date": "22/12/2026 · 20h47",
+  "titre": "Confirmé : n'acheter que les tokens qui ont déjà survécu 9 minutes",
+  "en_bref": "Ce soir, les pièges sont revenus dès 16h37 : 391 achats, −14 % par achat en moyenne, des dizaines de tokens effondrés. Mais les stratégies 🕰 « repéré déjà âgé » n'ont eu AUCUN effondrement et sont toutes en tête. Sur 1 904 achats depuis le 20/12, la règle est nette : tokens repérés à 9 min ou plus avec de vraies transactions = +8,1 % par achat, 0 effondrement ; repérés plus jeunes = −17 %. 13 perdantes retirées, 7 variantes de la meilleure créées. Je propose de mettre le robot sur 🕰 Repéré âgé · vraies tx.",
+  "meteo": "Chaude l'après-midi (58 à 68 sur 100), puis normale le soir (47 à 52). Les pièges sont arrivés en pleine chaleur, vers 16h30.",
+  "sections": [
+   {
+    "t": "📈 Est-ce qu'on progresse ?",
+    "tableau": {
+     "tete": [
+      "",
+      "Hier 20h47",
+      "Aujourd'hui 20h47"
+     ],
+     "lignes": [
+      [
+       "Meilleure stratégie",
+       "1,145",
+       "**1,173**"
+      ],
+      [
+       "Stratégies au-dessus de 1",
+       "7",
+       "**10**"
+      ],
+      [
+       "Résultat par achat (6 dernières heures)",
+       "≈ −15 %",
+       "−14 % (tout le labo)"
+      ],
+      [
+       "Résultat des 🕰 (6 dernières heures)",
+       "—",
+       "**+4 %, 0 effondrement**"
+      ]
+     ]
+    },
+    "p": [
+     "**Oui, on progresse** : la meilleure stratégie est plus haute qu'hier, et surtout on a enfin une règle qui tient le soir, le moment où tout le reste s'effondre. Le reste du labo perd encore beaucoup parce qu'il achète des tokens qui viennent de naître."
+    ]
+   },
+   {
+    "t": "🔍 Ce qui s'est passé (15h à 21h)",
+    "p": [
+     "Les pièges ont commencé à **16h37** et ne se sont plus arrêtés : **concious** (16h37), **SI** et **SI6900** (16h55), **shiboboi** (17h10, acheté par 10 stratégies), **shit** (17h25), **QI** (18h58), **Claude** (19h53), **RI** (20h27). Tous effondrés à 3 ou 4 % de leur prix.",
+     "Leur point commun : **repérés à moins de 6 minutes de vie**, valeur ≈ 30 à 40 000 $, caisse ≈ 10 000 $.",
+     "Les bons coups : **Melvin** (+57 %), **XMASTORT** (+50 %), **FARTCAKE** (+47 %), **Trilly** (+45 %), **FreeMoney** (+44 %)."
+    ]
+   },
+   {
+    "t": "🌙 Le test « journée » ne suffit pas",
+    "p": [
+     "Les copies 🌙 n'achètent que de 3h à 18h. Mais ce soir les pièges ont commencé à 16h37, donc elles en ont pris aussi (🌙 Acheteurs ≥ 60 % · élan : 0,839 ; 🌙 Élan +10 % : 0,489). L'heure aide un peu, mais ce n'est pas la vraie cause."
+    ]
+   },
+   {
+    "t": "📊 La vraie cause : l'âge du token quand on le repère (1 904 achats)",
+    "tableau": {
+     "tete": [
+      "Groupe",
+      "Achats",
+      "Résultat moyen",
+      "1er tiers / 2e / 3e",
+      "Effondrements"
+     ],
+     "lignes": [
+      [
+       "Tous",
+       "1 904",
+       "−11,5 %",
+       "−12 / −14 / −9",
+       "15 %"
+      ],
+      [
+       "Repérés à moins de 9 min",
+       "1 355",
+       "**−17,4 %**",
+       "−19 / −16 / −18",
+       "20 %"
+      ],
+      [
+       "Repérés à 9 min ou plus",
+       "549",
+       "+3,3 %",
+       "+7 / +4 / 0",
+       "1 %"
+      ],
+      [
+       "Repérés à 9 min ou plus **et vraies transactions**",
+       "346",
+       "**+8,1 %**",
+       "+16 / +8 / +1",
+       "**0 %**"
+      ],
+      [
+       "Les stratégies 🕰 (achats réels)",
+       "124",
+       "+4,1 %",
+       "+2 / +4 / +6",
+       "**0 %**"
+      ]
+     ]
+    },
+    "p": [
+     "Le « 1er tiers / 2e / 3e » coupe la période en 3 morceaux dans le temps : si c'est positif sur chacun, ce n'est pas un coup de chance.",
+     "Le soir (16h-24h), les tokens repérés jeunes font −21 % par achat, ceux repérés âgés +7 %."
+    ]
+   },
+   {
+    "t": "💡 Pourquoi ça marche",
+    "p": [
+     "Un arnaqueur crée son token, le fait sortir de pump.fun, et retire l'argent dans les toutes premières minutes. Si un token est encore là après 9 minutes, avec de vraies personnes qui achètent (pas des robots à 1 $), il a passé le moment le plus dangereux. On gagne moins de gros coups, mais on ne perd presque plus jamais toute la mise."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "**13 retirées** (plus de 20 achats, toutes sous leur départ) : 🧾 Élan +25 % (0,09), 🧾 Élan +10 % · volume sain (0,08), 🛡 Rugcheck · volume sain (0,02), 🧾 Rugcheck (0,02), 🛒 Acheteurs ≥ 60 % · élan (0,63 : était en tête ce matin, détruite ce soir par 8 effondrements), 🛒 Acheteurs ≥ 60 % · élan · vraies tx (0,46), 🌙 Élan +10 % (0,49), 🌙 Rugcheck (0,63), 🧾 Âge 10-30 min (0,81), 🧾 Âge 30 min - 2 h (0,78), 🔔 Vraies alertes (0,73), 💧 Caisse ≥ 30 k$ (0,85), 🧾 Valeur > 60 k$ (0,93).",
+     "**7 nouvelles**, toutes des variantes de la meilleure (🕰 Repéré âgé · vraies tx) : repéré ≥ 15 min ; + acheteurs ≥ 70 % ; revente ×1,3 en 15 min ; stop −10 % ; revente en 10 min ; 10 achats à la fois au lieu de 5 ; transactions ≥ 15 $.",
+     "Aucune stratégie en positif n'a été touchée."
+    ]
+   },
+   {
+    "t": "📋 Chaque stratégie : où elle en est et pourquoi",
+    "p": [
+     "Solde de départ 1,000. Chiffres à 20h48."
+    ],
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Solde (achats)",
+      "Pourquoi"
+     ],
+     "lignes": [
+      [
+       "🕰 Repéré âgé · vraies tx",
+       "**1,173** (15)",
+       "La meilleure : plus haut à 20h38, 0 effondrement. Évite les nouveau-nés ET la fausse activité."
+      ],
+      [
+       "🕰 Repéré âgé · ×1,5 5 min",
+       "1,159 (27)",
+       "+0,10 ce soir, 0 effondrement."
+      ],
+      [
+       "🕰 Repéré âgé · caisse ≥ 15 k$",
+       "1,105 (11)",
+       "Gagne, achète peu (peu de tokens âgés ont une grosse caisse)."
+      ],
+      [
+       "⏩ Entrées plus tôt",
+       "1,095 (5)",
+       "Aucun achat depuis 4h15 : sa source est presque vide."
+      ],
+      [
+       "🕰 Repéré âgé · ×1,3 15 min",
+       "1,094 (27)",
+       "+0,09 ce soir."
+      ],
+      [
+       "🧾 Acheteurs ≥ 70 %",
+       "1,092 (16)",
+       "Tient : 1 seul effondrement ce soir, 10 gagnants sur 16."
+      ],
+      [
+       "🛒 Acheteurs ≥ 70 %",
+       "1,079 (41)",
+       "Tient depuis 2 jours. Beaucoup d'acheteurs = moins de pièges."
+      ],
+      [
+       "🌐 Réseaux · acheteurs",
+       "1,046 (5)",
+       "Aucun achat depuis ce matin : trop stricte."
+      ],
+      [
+       "🕰 Vraies tx · ×2 15 min",
+       "1,027 (8)",
+       "Petit gain, plus haut à 18h31."
+      ],
+      [
+       "🕰 Repéré âgé · ×2 15 min",
+       "1,021 (27)",
+       "Viser ×2 rate souvent : 20 perdants, mais petits."
+      ],
+      [
+       "🕰 Repéré âgé · acheteurs ≥ 60 %",
+       "0,972 (5)",
+       "Créée à 15h : 5 petits stops, aucun effondrement."
+      ],
+      [
+       "🕰 Vraies tx · journée",
+       "0,971 (4)",
+       "Créée à 15h : 4 petits stops."
+      ],
+      [
+       "🌙 Repéré âgé · ×2 15 min · journée",
+       "0,952 (13)",
+       "Moins bien que la même sans limite d'heure : les bons coups du soir lui échappent."
+      ],
+      [
+       "🌐 Avec réseaux sociaux",
+       "0,939 (20)",
+       "Baisse lente depuis le 21/12 22h48."
+      ],
+      [
+       "🌙 Âge 10-30 min · journée",
+       "0,926 (12)",
+       "1 effondrement avant 18h."
+      ],
+      [
+       "🌙 Acheteurs ≥ 70 % · journée",
+       "0,893 (11)",
+       "Moins bien que l'original : 1 effondrement avant 18h."
+      ],
+      [
+       "🌙 Acheteurs ≥ 60 % · élan · journée",
+       "0,839 (17)",
+       "2 effondrements entre 16h et 18h."
+      ],
+      [
+       "⚡ 3-10 min · petits gains",
+       "0,061 (131)",
+       "Celle du robot (en pause). N'achète plus. On n'y touche pas sans ton accord."
+      ],
+      [
+       "🕰 Vraies tx · … (7 nouvelles)",
+       "1,000 (0)",
+       "Installées à 21h."
+      ]
+     ]
+    }
+   },
+   {
+    "t": "🤖 Proposition pour le robot",
+    "p": [
+     "Le robot est en pause et suit encore « ⚡ 3-10 min · petits gains » (effondrée à 0,061). Je propose de le mettre sur **🕰 Repéré âgé · vraies tx** (1,173, 0 effondrement), toujours en simulation (argent fictif). Ça ne se fait qu'avec ton accord."
+    ]
+   },
+   {
+    "t": "⏭ La suite",
+    "liste": [
+     "Cette nuit (2h47) : voir si les 7 variantes 🕰 font mieux que l'originale.",
+     "Suivre la règle « repéré ≥ 9 min » sur une 2e soirée."
+    ]
+   }
+  ]
+ },
+ {
   "id": "2212-1447",
   "date": "22/12/2026 · 14h47",
   "titre": "Journée calme : les « repérés âgés » se mettent à gagner",

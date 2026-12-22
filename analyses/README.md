@@ -33,6 +33,11 @@
 - Rugs : volume/valeur ≥ 2 → 30-38 % ; < 2 → 7-9 %. Échange moyen 100-200 $ → 45 %. Hors pump.fun 19 % vs pump.fun 9 %.
 - Hors pump.fun + volume/valeur < 2 : +3,4 % (A +5,9 / B +0,8, n = 137).
 
+### 22/12 20h47 — point des 6 h : 🕰 confirmé
+- 15h-21h : 391 achats, 63 tokens, −14,1 %/achat ; rugs à partir de 16h37, tous repérés à < 6 min.
+- 1 904 achats (20/12-22/12), tiers dans le temps : tout −11,5 % ; repéré < 9 min −17,4 % (rugs 20 %) ; ≥ 9 min +3,3 % (+6,6/+3,6/−0,3, rugs 1 %) ; ≥ 9 min & ≥ 5 $/tx +8,1 % (+15,6/+7,7/+1,1, rugs 0 %, n = 346, 45 tokens) ; stratégies 🕰 +4,1 % (0 rug, 124 achats).
+- Soir 16-24h : < 9 min −21,4 %, ≥ 9 min +6,8 %. 🌙 (3h-18h) ne protège pas : rugs dès 16h37.
+
 ### 22/12 14h47 — point des 6 h
 - 9h-15h : 172 achats, 25 tokens, −1,4 %/achat, 5 rugs (2 à 1 $/tx). Gagnants souvent plus vieux (1,5-5 h) ou plus gros (59-347 k$).
 - 🕰 (age_vu_min 9) : 5 versions entre 1,003 et 1,107 ; 🛒 Acheteurs ≥ 60 % · élan 1,183 (30 achats, 19 gagnants).
