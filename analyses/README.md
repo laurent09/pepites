@@ -33,6 +33,11 @@
 - Rugs : volume/valeur ≥ 2 → 30-38 % ; < 2 → 7-9 %. Échange moyen 100-200 $ → 45 %. Hors pump.fun 19 % vs pump.fun 9 %.
 - Hors pump.fun + volume/valeur < 2 : +3,4 % (A +5,9 / B +0,8, n = 137).
 
+### 22/12 8h47 — point des 6 h : l'heure
+- 3h-9h : 146 achats, 23 tokens, 0 rug, +2,7 %/achat.
+- 🕰 hors échantillon (depuis 3h) : repéré < 9 min +9,2 % (71) ; ≥ 9 min −1,2 % (69) ; 0 rug → non confirmée (l'effet d'hier venait des rugs du soir).
+- 1 350 achats par tranche de 3 h (Paris) : rugs 20/12 21h-3h = 60 ; 21/12 15h-18h = 20 ; 18h-21h = 72 ; 21h-24h = 52 ; 3h-15h = 1. Résultat 18h-3h ≈ −13 à −21 %/achat ; 3h-9h ≈ +4 à +14 %.
+
 ### 22/12 2h47 — point des 6 h : l'âge au moment où on repère le token
 - 1 042 achats du labo (208 tokens) : −13,4 %/achat, 17 % de rugs.
 - Âge au premier repérage : < 3 min −19 % ; 3-9 min −18 % ; 9-30 min +9 % ; 30 min-3 h +8 % ; > 3 h +5 %. ≥ 9 min : +7,8 % (A +11,7 / B +3,8, n = 204, 33 tokens, rugs 2 %).

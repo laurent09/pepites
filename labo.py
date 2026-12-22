@@ -4,11 +4,14 @@ Elle part d'une copie des réglages de la 🎯 Stratégie ×1,6, puis le patron 
 Tout est fictif : aucune ne touche à la ×1,6, aux 3 tests existants, ni au bot (qui ne copie que la ×1,6).
 Réglages : labo_conf.json (écrit par le tableau de bord). Achats : labo.json (écrit par le robot, via selection.passage)."""
 import json, os, re, secrets, time
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import reglages, entrainement
 
 CONF = os.path.join(reglages.DIR, "labo_conf.json")
 FICHIER = os.path.join(reglages.DIR, "labo.json")
 MAX_STRATS = 50
+PARIS = ZoneInfo("Europe/Paris")
 PREFIXE = "🧪 Labo · "
 
 # (clé, libellé, explication, type b=oui/non n=nombre, unité, pas, min, max, thème, réglage ×1,6 correspondant)
@@ -55,6 +58,10 @@ CHAMPS = [
      "n", "%", 5, 0, 100, "🔎 Quels tokens", None, "Seulement quand les acheteurs dominent nettement.", "Accepte même quand les vendeurs dominent."),
     ("age_vu_min", "Déjà âgé quand on le repère : au moins", "L'âge du token au moment où le robot l'a vu pour la première fois. Point du 22/12 2h47 (1 042 achats) : repérés à la naissance (moins de 9 min) = −18 % par achat et 1 rug sur 5 ; repérés à 9 min ou plus = +7,8 % par achat, 2 % de rugs. 0 = pas de condition.",
      "n", "min", 1, 0, 100000, "🔎 Quels tokens", None, "Seulement des tokens repérés plus vieux.", "Accepte les tokens repérés dès leur naissance."),
+    ("h_debut", "Heures d'achat : à partir de", "Heure de Paris (0-23) à partir de laquelle elle peut acheter. Avec « jusqu'à », pour éviter le soir. Point du 22/12 8h47 (1 350 achats) : entre 18h et 3h ≈ 190 effondrements ; entre 3h et 15h, 1 seul. 0 et 0 = toute la journée.",
+     "n", "h", 1, 0, 23, "🔎 Quels tokens", None, "Commence à acheter plus tard dans la journée.", "Commence à acheter plus tôt."),
+    ("h_fin", "Heures d'achat : jusqu'à", "Heure de Paris (1-24) à laquelle elle arrête d'acheter (les achats en cours continuent d'être suivis). 0 = pas de limite.",
+     "n", "h", 1, 0, 24, "🔎 Quels tokens", None, "Achète plus tard le soir.", "Arrête d'acheter plus tôt."),
     ("tx_usd_min", "Vraies transactions : taille moyenne au moins", "Volume échangé divisé par le nombre de transactions (24 h). Point du 21/12 soir : sous 5 $ par transaction, l'activité est fabriquée par des robots — 98 % de ces tokens finissent en rug (295 tokens), −29 % par achat sur 235 achats du labo. 0 = pas de condition.",
      "n", "$", 1, 0, 10000, "🔎 Quels tokens", None, "Écarte encore plus de tokens à la fausse activité.", "Accepte les tokens aux mini-transactions (souvent des rugs)."),
     ("reseaux", "Avec réseaux sociaux ou site", "Oui = seulement les tokens qui ont un compte (X, Telegram…) ou un site affiché sur DexScreener.",
@@ -94,10 +101,10 @@ def defauts(c):
     return {"src_alerte": True, "src_radar": True, "src_nouv": True, "src_precoce": True, "note_min": c["sel_note_min"], "frais_min": 15,
             "securite": True, "antirug_actif": bool(c["antirug_actif"]), "antirug_age_min": c["antirug_age_min"], "antirug_liq": c["antirug_liq"],
             "antirug_seuil": c["antirug_seuil"], "esc_actif": bool(c["esc_actif"]), "tout_x": c["top_x"], "moitie_x": 0,
-            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0, "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0}
+            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0, "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0, "h_debut": 0, "h_fin": 0}
 
 NOUVEAUX = {"src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0,
-            "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0}   # champs ajoutés après la création de certaines stratégies
+            "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0, "h_debut": 0, "h_fin": 0}   # champs ajoutés après la création de certaines stratégies
 
 def _lire(f, defaut):
     try:
@@ -664,6 +671,38 @@ def point_2212a(c):
     conf["_point2212a"] = True
     _ecrire(CONF, conf)
 
+COPIES_2212B = (   # (stratégie d'origine, copie « 🌙 pas le soir » : achats seulement de 3h à 18h, heure de Paris)
+    ("🛒 Acheteurs ≥ 60 % · élan +10 %", "🌙 Acheteurs ≥ 60 % · élan · journée"),
+    ("🛒 Acheteurs ≥ 70 %", "🌙 Acheteurs ≥ 70 % · journée"),
+    ("🕰 Repéré âgé · ×2 15 min", "🌙 Repéré âgé · ×2 15 min · journée"),
+    ("🧾 Élan +10 % · volume sain", "🌙 Élan +10 % · vraies tx · journée"),
+    ("🧾 Âge 10-30 min", "🌙 Âge 10-30 min · vraies tx · journée"),
+    ("🛡 Rugcheck · volume sain", "🌙 Rugcheck · volume sain · journée"),
+)
+
+def point_2212b(c):
+    """Une seule fois (point du 22/12 8h47) : les effondrements arrivent entre 18h et 3h (≈ 190 sur 1 350 achats), presque jamais
+    entre 3h et 15h (1). Copies « 🌙 journée » (achats de 3h à 18h) de 6 pistes ; ⏳ Âge 30 min - 2 h retirée (35 achats, 0,72)."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2212b"):
+        return
+    for s in list(conf.get("strats") or []):
+        if s["nom"] == "⏳ Âge 30 min - 2 h" and conf.get("robot") != s["id"]:
+            action("supprimer", {"id": s["id"]}, c)
+    conf = _lire(CONF, {})
+    par_nom = {s["nom"]: s for s in conf.get("strats") or []}
+    for nom, copie in COPIES_2212B:
+        s = par_nom.get(nom)
+        if not s:
+            continue
+        _, err = action("creer", {"nom": copie, "regl": dict(s["regl"], h_debut=3, h_fin=18)}, c)
+        if err and "existe déjà" not in err:
+            print(f"labo point : {nom} : {err}")
+            return
+    conf = _lire(CONF, {})
+    conf["_point2212b"] = True
+    _ecrire(CONF, conf)
+
 def passage(tous, dsel, now, c, vus, marches):
     import selection
     try:
@@ -685,6 +724,7 @@ def passage(tous, dsel, now, c, vus, marches):
         elargir_2112(c)
         point_2112e(c)
         point_2212a(c)
+        point_2212b(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
@@ -703,6 +743,11 @@ def passage(tous, dsel, now, c, vus, marches):
             continue
         R, pos = s["regl"], toutes.setdefault(s["id"], [])
         c2 = dict(c, antirug_age_min=R["antirug_age_min"], antirug_liq=R["antirug_liq"], antirug_seuil=R["antirug_seuil"], esc_actif=R["esc_actif"])
+        if R.get("h_debut") or R.get("h_fin"):   # 🌙 heures d'achat (heure de Paris)
+            h = datetime.fromtimestamp(now, PARIS).hour
+            hd, hf = R.get("h_debut") or 0, R.get("h_fin") or 24
+            if not (hd <= h < hf if hd < hf else (h >= hd or h < hf)):
+                continue
         deja = {p["addr"] for p in pos if now - p["t"] < 3 * 86400}
         cands = sorted((t for t in tous or [] if (t.get("tag") or t.get("precoce")) and not t.get("attente") and R.get("src_" + source(t))
                         and (t.get("note") or 0) >= R["note_min"] and t.get("price") and t["addr"] not in deja and not t.get("deja")
@@ -800,6 +845,8 @@ def textes(s, c):
         achete += " Avec réseaux sociaux ou site."
     if R.get("age_vu_min"):
         achete += f" Seulement les tokens qui avaient déjà {R['age_vu_min']:g} min ou plus quand le robot les a repérés."
+    if R.get("h_debut") or R.get("h_fin"):
+        achete += f" N'achète qu'entre {R.get('h_debut') or 0:g}h et {R.get('h_fin') or 24:g}h (heure de Paris)."
     if R.get("tx_usd_min"):
         achete += f" Transactions d'au moins {R['tx_usd_min']:g} $ en moyenne (pas de fausse activité)."
     if R.get("vol_mc_max"):

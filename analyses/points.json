@@ -1,5 +1,271 @@
 [
  {
+  "id": "2212-0847",
+  "date": "22/12/2026 · 08h47",
+  "titre": "Les effondrements ont un horaire : le soir et la nuit",
+  "en_bref": "Nuit calme : aucun token effondré entre 3h et 9h, et les stratégies sont à peu près à l'équilibre (+2,7 % par achat en moyenne). En regardant tous les achats depuis le 20/12, on voit que les effondrements arrivent presque tous entre 18h et 3h du matin (≈ 190), presque jamais entre 3h et 15h (1 seul). Nouveau réglage « heures d'achat » et 6 copies « 🌙 journée » qui n'achètent que de 3h à 18h. La piste « repéré déjà âgé » d'hier ne se confirme pas encore.",
+  "meteo": "Froide à normale : entre 33 et 65 sur 100, souvent sous 50. Peu d'activité, mais pas de piège cette nuit.",
+  "sections": [
+   {
+    "t": "🔍 Ce qui s'est passé (3h à 9h)",
+    "p": [
+     "146 achats sur 23 tokens, **aucun effondrement**. Les meilleurs : **oli** (7h37, revendu à ×1,6, +78 % en moyenne), **J*B** (3h49, +35 %), **Loom** (5h54, revendu à ×2,09, +31 %), **MIMIC** (4h42, +15 %).",
+     "Les pires : **fun** (2h52, stop à ×0,39, −39 %), **RAYC** (5h01, −33 %), **iiinu** (6h41, −22 %).",
+     "Les 🕰 « repéré âgé » ont acheté **VAR**, **TENEO** et **FOLIO** : des tokens à 1 $ par transaction (fausse activité), qui n'ont pas bougé. La version 🕰 « vraies tx » les a évités."
+    ]
+   },
+   {
+    "t": "🕰 La piste « repéré déjà âgé » ne se confirme pas encore",
+    "p": [
+     "Depuis sa création à 3h : tokens repérés jeunes (moins de 9 min) = **+9,2 %** par achat (71 achats, 13 tokens) ; repérés âgés = **−1,2 %** (69 achats, 10 tokens). Aucun effondrement d'un côté comme de l'autre. Hier, la différence venait surtout des effondrements du soir : il faut attendre une soirée pour juger."
+    ]
+   },
+   {
+    "t": "📊 La découverte : l'heure",
+    "p": [
+     "Tous les achats du labo depuis le 20/12 (1 350), par tranche de 3 heures (heure de Paris) :"
+    ],
+    "tableau": {
+     "tete": [
+      "Moment",
+      "Achats",
+      "Résultat moyen",
+      "Effondrements"
+     ],
+     "lignes": [
+      [
+       "20/12 21h-24h",
+       "33",
+       "−19 %",
+       "9"
+      ],
+      [
+       "21/12 0h-3h",
+       "246",
+       "−20 %",
+       "51"
+      ],
+      [
+       "21/12 3h-6h",
+       "57",
+       "+7 %",
+       "0"
+      ],
+      [
+       "21/12 6h-9h",
+       "7",
+       "+14 %",
+       "0"
+      ],
+      [
+       "21/12 9h-12h",
+       "38",
+       "−11 %",
+       "1"
+      ],
+      [
+       "21/12 12h-15h",
+       "15",
+       "−14 %",
+       "0"
+      ],
+      [
+       "21/12 15h-18h",
+       "167",
+       "+3 %",
+       "20"
+      ],
+      [
+       "21/12 18h-21h",
+       "322",
+       "−21 %",
+       "72"
+      ],
+      [
+       "21/12 21h-24h",
+       "343",
+       "−13 %",
+       "52"
+      ],
+      [
+       "22/12 3h-9h",
+       "81",
+       "+4 %",
+       "0"
+      ]
+     ]
+    }
+   },
+   {
+    "t": "💡 Pourquoi",
+    "p": [
+     "Le soir en France, c'est la journée aux États-Unis : beaucoup plus de tokens sont créés, et beaucoup plus d'arnaqueurs. Le matin et en début d'après-midi, il y a moins de tokens, mais ils sont plus « honnêtes ». Attention : le matin, peu de tokens montent beaucoup non plus ; c'est surtout qu'on évite les grosses pertes."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "Nouveau réglage dans le labo : **heures d'achat** (de … à …, heure de Paris).",
+     "**6 copies 🌙 « journée »** qui n'achètent que de 3h à 18h : 🛒 Acheteurs ≥ 60 % · élan, 🛒 Acheteurs ≥ 70 %, 🕰 Repéré âgé ×2 15 min, 🧾 Élan +10 % · vraies tx, 🧾 Âge 10-30 min · vraies tx, 🛡 Rugcheck · volume sain. L'original reste à côté pour comparer ce soir.",
+     "Retirée : ⏳ Âge 30 min - 2 h (35 achats, 29 perdants, solde 0,72)."
+    ]
+   },
+   {
+    "t": "📋 Chaque stratégie : où elle en est et pourquoi",
+    "p": [
+     "Solde de départ 1,000. Chiffres à 8h48."
+    ],
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Solde (achats)",
+      "Pourquoi"
+     ],
+     "lignes": [
+      [
+       "🛒 Acheteurs ≥ 60 % · élan",
+       "**1,134** (25)",
+       "La meilleure : +0,09 cette nuit, plus haut à 7h02. Ses tokens montent ET ont plus d'acheteurs que de vendeurs."
+      ],
+      [
+       "⏩ Entrées plus tôt",
+       "1,095 (5)",
+       "4 gagnants sur 5, mais achète très rarement."
+      ],
+      [
+       "🛒 Acheteurs ≥ 70 %",
+       "1,043 (25)",
+       "Stable : petite baisse depuis 19h40 hier, pas d'effondrement."
+      ],
+      [
+       "🕰 Repéré âgé · ×2 15 min",
+       "1,032 (9)",
+       "La meilleure des 🕰 : laisser 15 min pour viser ×2 a payé avec Loom (×2,09)."
+      ],
+      [
+       "🧾 Acheteurs ≥ 70 %",
+       "1,027 (6)",
+       "Peu d'achats, 4 gagnants."
+      ],
+      [
+       "🕰 Repéré âgé · vraies tx",
+       "1,020 (4)",
+       "A évité les tokens à fausse activité (VAR, TENEO, FOLIO)."
+      ],
+      [
+       "🧾 Âge 10-30 min",
+       "1,004 (19)",
+       "Petite baisse cette nuit (−0,04) après un plus haut à 22h19."
+      ],
+      [
+       "🌐 Réseaux · acheteurs",
+       "1,000 (4)",
+       "Aucun achat cette nuit : trop stricte."
+      ],
+      [
+       "🕰 Repéré âgé · caisse ≥ 15 k$",
+       "0,998 (1)",
+       "Presque jamais de token âgé avec une grosse caisse : 1 achat."
+      ],
+      [
+       "🕰 Repéré âgé · ×1,5 5 min",
+       "0,988 (9)",
+       "7 perdants : 5 min, c'est trop court pour ces tokens calmes."
+      ],
+      [
+       "🕰 Repéré âgé · ×1,3 15 min",
+       "0,963 (9)",
+       "Achète les tokens à fausse activité qui ne bougent pas."
+      ],
+      [
+       "🛡 Rugcheck · volume sain",
+       "0,951 (37)",
+       "Remonte cette nuit (+0,01) après sa baisse d'hier soir."
+      ],
+      [
+       "🌐 Avec réseaux sociaux",
+       "0,950 (16)",
+       "Stable, petite baisse depuis 22h48."
+      ],
+      [
+       "🧾 Élan +10 % · volume sain",
+       "0,947 (24)",
+       "Remonte cette nuit (+0,06)."
+      ],
+      [
+       "🧾 Rugcheck · volume sain",
+       "0,942 (20)",
+       "Remonte cette nuit (+0,04)."
+      ],
+      [
+       "🧾 3-10 min ×3 1 h",
+       "0,900 (17)",
+       "Gros rebond cette nuit (+0,36) grâce à un token monté haut, mais 13 perdants sur 17."
+      ],
+      [
+       "🧾 Âge 30 min - 2 h",
+       "0,873 (11)",
+       "9 perdants : les vieux tokens montent peu."
+      ],
+      [
+       "🧾 Valeur > 60 k$",
+       "0,863 (30)",
+       "Stable cette nuit, n'a pas récupéré hier soir."
+      ],
+      [
+       "🎯 Combo",
+       "0,841 (17)",
+       "Baisse depuis 17h49 hier ; peu d'achats cette nuit."
+      ],
+      [
+       "💧 Caisse ≥ 30 k$",
+       "0,841 (17)",
+       "Pas d'effondrement mais 13 petits stops."
+      ],
+      [
+       "🛒 Acheteurs ≥ 60 %",
+       "0,838 (44)",
+       "Baisse lente depuis 19h17 hier."
+      ],
+      [
+       "🧾 Élan +25 %",
+       "0,822 (34)",
+       "Remonte cette nuit (+0,07)."
+      ],
+      [
+       "🔔 Vraies alertes",
+       "0,802 (15)",
+       "Presque pas d'alertes la nuit."
+      ],
+      [
+       "🧾 Combo · ×3 1 h",
+       "0,715 (7)",
+       "1 gagnant sur 7 : garder 1 h ne marche pas."
+      ],
+      [
+       "📉 Rebond −30 %",
+       "0,533 (17)",
+       "Acheter ce qui chute ne marche pas. Retirée à 20 achats."
+      ],
+      [
+       "⚡ 3-10 min · petits gains",
+       "0,061 (131)",
+       "Celle que suit le robot (en pause). N'achète plus. On n'y touche pas sans ton accord."
+      ]
+     ]
+    }
+   },
+   {
+    "t": "⏭ La suite",
+    "liste": [
+     "Ce soir (point de 20h47) : comparer chaque 🌙 « journée » à son original, qui continuera d'acheter le soir. Si les originaux s'effondrent et pas les 🌙, la règle est confirmée.",
+     "Si 🛒 Acheteurs ≥ 60 % · élan reste en tête après ce soir, te proposer de mettre le robot dessus, en version 🌙 journée.",
+     "Le robot reste en pause."
+    ]
+   }
+  ]
+ },
+ {
   "id": "2212-0247",
   "date": "22/12/2026 · 02h47",
   "titre": "Une nuit très mauvaise : les tokens « nouveau-nés » sont presque tous des pièges",
