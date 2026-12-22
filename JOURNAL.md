@@ -10,6 +10,8 @@ Comment le mettre à jour (à la fin, avant de publier) :
 3. Mettre « À faire » à jour : cocher ce qui est fini, ajouter ce qui reste.
 4. Le publier avec le reste (pousser sur `main` = mise en ligne ; depuis le 21/12 Laurent dit « ne me demande pas à chaque fois, tu le mets en ligne » pour les améliorations de l'app et du labo — le robot, le vrai argent, le 🎯 TOP, les alertes et Telegram demandent toujours son « oui »).
 
+**Règle du 22/12 (Laurent : « augmenter de jour en jour », « garder les wallets en positif »)** : objectif = que les gains montent CHAQUE JOUR. À chaque point : comparer à la veille (meilleur solde, nombre de stratégies au-dessus de 1, gain moyen par achat des 6 dernières heures) et dire si on progresse ; ne JAMAIS retirer ni remettre à zéro une stratégie en positif (solde > 1) ; toujours relire tout ce que Laurent a demandé (JOURNAL, règles) avant d'agir ; chercher sans arrêt la meilleure stratégie en partant de celles qui gagnent (copies, croisements), pas de zéro.
+
 **Règle du 21/12 (pour toutes les prochaines fois)** : à chaque point, pour CHAQUE stratégie, répondre à : pourquoi elle est dans cet état ? pourquoi zéro achat (quel filtre bloque) ? pourquoi elle baisse et depuis quand ? qu'a-t-elle acheté et que sont devenus ces tokens ? quelle correction ?
 
 ---
@@ -71,6 +73,7 @@ Créées le 20/12 d'après l'analyse de ~1 300 courbes (voir « Ce qu'on a appri
 - [ ] En attente de Laurent : clé SMTP Brevo (il l'installe lui-même), icône sur l'écran d'accueil.
 
 ## Historique (le plus récent en haut)
+2026-12-22 15:20 · demande de Laurent · règle « augmenter de jour en jour, garder les wallets en positif » ajoutée (journal, skill, point des 6 h).
 2026-12-22 15:00 · point automatique des 6 h · matinée calme (172 achats, −1,4 %, 5 rugs dont GTA/Anthropic à 1 $/tx). Les 5 🕰 toutes > 1 (vraies tx 1,107) ; 🛒 Acheteurs ≥ 60 % · élan 1,183 (30). Retirées : 📉 Rebond −30 %, 🧾 3-10 ×3 1 h, 🎯 Combo, 🛒 Acheteurs ≥ 60 %, 🧾 Combo ×3 1 h. Créées : 🕰 vraies tx · journée, 🕰 vraies tx · ×2 15 min, 🕰 acheteurs ≥ 60 %, 🛒 Acheteurs ≥ 60 % · élan · vraies tx. Test décisif ce soir : 🌙 contre originaux.
 2026-12-22 09:05 · point automatique des 6 h · nuit calme (146 achats, 0 rug, +2,7 %/achat). 🕰 non confirmée hors échantillon (jeunes +9,2 %, âgés −1,2 %, 0 rug). Découverte : rugs ≈ 190 entre 18h et 3h contre 1 entre 3h et 15h (1 350 achats). Nouveaux réglages labo h_debut / h_fin (heure de Paris) ; 6 copies 🌙 « journée » (3h-18h) ; ⏳ Âge 30 min - 2 h retirée. Meilleure : 🛒 Acheteurs ≥ 60 % · élan 1,134 (25).
 2026-12-22 03:10 · point automatique des 6 h · nuit −13 %/achat (1 042 achats). Les 🧾 divisent les effondrements par 2 (33 contre 65) mais restent négatives ; les rugs de la nuit (GOGE, Kabochan, RUBY, LOOM) avaient 30-40 $/transaction. Découverte : âge au moment où le token est repéré ≥ 9 min → +7,8 %/achat (A +11,7 / B +3,8, 204 achats, 33 tokens, 2 % rugs) ; < 9 min → −18 %. Nouveau filtre labo age_vu_min ; 5 stratégies 🕰 Repéré âgé ; 17 perdantes retirées (≥ 20 achats, solde < 0,70). Page Analyses : point ajouté.
