@@ -53,6 +53,8 @@ CHAMPS = [
      "n", "%", 5, 0, 95, "🔎 Quels tokens", None, "Attend une chute plus forte avant d'acheter.", "Achète sur une petite baisse."),
     ("achats_min", "Acheteurs : au moins", "Part des achats parmi les échanges de la dernière heure. 60 % = plus d'acheteurs que de vendeurs. 0 = pas de condition.",
      "n", "%", 5, 0, 100, "🔎 Quels tokens", None, "Seulement quand les acheteurs dominent nettement.", "Accepte même quand les vendeurs dominent."),
+    ("age_vu_min", "Déjà âgé quand on le repère : au moins", "L'âge du token au moment où le robot l'a vu pour la première fois. Point du 22/12 2h47 (1 042 achats) : repérés à la naissance (moins de 9 min) = −18 % par achat et 1 rug sur 5 ; repérés à 9 min ou plus = +7,8 % par achat, 2 % de rugs. 0 = pas de condition.",
+     "n", "min", 1, 0, 100000, "🔎 Quels tokens", None, "Seulement des tokens repérés plus vieux.", "Accepte les tokens repérés dès leur naissance."),
     ("tx_usd_min", "Vraies transactions : taille moyenne au moins", "Volume échangé divisé par le nombre de transactions (24 h). Point du 21/12 soir : sous 5 $ par transaction, l'activité est fabriquée par des robots — 98 % de ces tokens finissent en rug (295 tokens), −29 % par achat sur 235 achats du labo. 0 = pas de condition.",
      "n", "$", 1, 0, 10000, "🔎 Quels tokens", None, "Écarte encore plus de tokens à la fausse activité.", "Accepte les tokens aux mini-transactions (souvent des rugs)."),
     ("reseaux", "Avec réseaux sociaux ou site", "Oui = seulement les tokens qui ont un compte (X, Telegram…) ou un site affiché sur DexScreener.",
@@ -92,10 +94,10 @@ def defauts(c):
     return {"src_alerte": True, "src_radar": True, "src_nouv": True, "src_precoce": True, "note_min": c["sel_note_min"], "frais_min": 15,
             "securite": True, "antirug_actif": bool(c["antirug_actif"]), "antirug_age_min": c["antirug_age_min"], "antirug_liq": c["antirug_liq"],
             "antirug_seuil": c["antirug_seuil"], "esc_actif": bool(c["esc_actif"]), "tout_x": c["top_x"], "moitie_x": 0,
-            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0, "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0}
+            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0, "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0}
 
 NOUVEAUX = {"src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0,
-            "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0}   # champs ajoutés après la création de certaines stratégies
+            "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0}   # champs ajoutés après la création de certaines stratégies
 
 def _lire(f, defaut):
     try:
@@ -629,6 +631,39 @@ def point_2112e(c):
     conf["_point2112e"] = True
     _ecrire(CONF, conf)
 
+RETIRES_2212A = ("⚡ Élan +10 % 5 min", "⚡ Élan +10 % · volume sain", "⭐ Note ≥ 70", "🧮 Tous âges · volume sain · ×3 1 h",
+                 "⚡ Élan +10 % · ×3 1 h", "🧮 3-10 min · volume sain · ×3 1 h", "💰 Valeur > 60 k$", "🧾 Tous âges · volume sain · ×3 1 h",
+                 "🧾 Élan +10 % · ×3 1 h", "📉 Rebond après −15 % en 5 min", "🪜 Escaliers · ×1,3 30 min", "⚡ Élan +25 % 5 min",
+                 "⏳ Âge 10-30 min", "🧾 Note ≥ 70", "🧾 Élan +10 % 5 min", "🧮 Hors pump.fun · volume sain", "🆕 Nouvelle source 3-10 min")
+LOT_2212A = [   # point du 22/12 2h47 : seuls les tokens repérés déjà âgés (≥ 9 min) gagnent (+7,8 %/achat, 2 % de rugs)
+    ("🕰 Repéré âgé · ×1,5 5 min", {}, {"tout_x": 1.5, "stop": 20, "duree_max": 5}),
+    ("🕰 Repéré âgé · vraies tx", {"tx_usd_min": 5}, {"tout_x": 1.5, "stop": 20, "duree_max": 5}),
+    ("🕰 Repéré âgé · ×1,3 15 min", {}, {"tout_x": 1.3, "stop": 20, "duree_max": 15}),
+    ("🕰 Repéré âgé · ×2 15 min", {}, {"tout_x": 2, "stop": 20, "duree_max": 15}),
+    ("🕰 Repéré âgé · caisse ≥ 15 k$", {"liq_min": 15000}, {"tout_x": 1.5, "stop": 20, "duree_max": 5}),
+]
+
+def point_2212a(c):
+    """Une seule fois (point du 22/12 2h47) : nuit à −13 %/achat sur 1 042 achats, presque tout vient des tokens repérés à leur naissance
+    (sortie de pump.fun). 17 perdantes retirées (≥ 20 achats, solde < 0,7), 5 stratégies « 🕰 repéré déjà âgé » (≥ 9 min)."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2212a"):
+        return
+    for s in list(conf.get("strats") or []):
+        if s["nom"] in RETIRES_2212A and conf.get("robot") != s["id"]:
+            action("supprimer", {"id": s["id"]}, c)
+    base = {"src_alerte": False, "src_radar": True, "src_nouv": True, "src_precoce": False, "src_escalier": False, "note_min": 0,
+            "frais_min": 3, "securite": False, "garde_fou": True, "antirug_actif": False, "esc_actif": False, "esc_propre": False,
+            "moitie_x": 0, "mise": 0.1, "max": 5, "age_vu_min": 9}
+    for nom, filtre, rev in LOT_2212A:
+        _, err = action("creer", {"nom": nom, "regl": dict(base, **filtre, **rev)}, c)
+        if err and "existe déjà" not in err:
+            print(f"labo point : {nom} : {err}")
+            return
+    conf = _lire(CONF, {})
+    conf["_point2212a"] = True
+    _ecrire(CONF, conf)
+
 def passage(tous, dsel, now, c, vus, marches):
     import selection
     try:
@@ -649,6 +684,7 @@ def passage(tous, dsel, now, c, vus, marches):
         lot_2112d(c)
         elargir_2112(c)
         point_2112e(c)
+        point_2212a(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
@@ -681,7 +717,8 @@ def passage(tous, dsel, now, c, vus, marches):
                         and (not R.get("m5p_max") or (t.get("m5p") or 0) <= -R["m5p_max"])
                         and (not R.get("achats_min") or 100 * (t.get("h1b") or 0) >= R["achats_min"] * max((t.get("h1b") or 0) + (t.get("h1s") or 0), 1))
                         and (not R.get("reseaux") or bool(t.get("socials") or t.get("site")))
-                        and (not R.get("tx_usd_min") or (t.get("vol") or 0) >= R["tx_usd_min"] * max((t.get("b") or 0) + (t.get("s") or 0), 1))),
+                        and (not R.get("tx_usd_min") or (t.get("vol") or 0) >= R["tx_usd_min"] * max((t.get("b") or 0) + (t.get("s") or 0), 1))
+                        and (not R.get("age_vu_min") or (t.get("age_h") or 0) * 60 - (now - vus.get(t["addr"], now)) / 60 >= R["age_vu_min"])),
                        key=lambda t: -t["note"])
         if R.get("src_escalier"):   # 🪜 escaliers repérés à l'instant par le guetteur
             import escaliers
@@ -761,6 +798,8 @@ def textes(s, c):
         achete += f" Au moins {R['achats_min']:g} % d'acheteurs sur 1 h."
     if R.get("reseaux"):
         achete += " Avec réseaux sociaux ou site."
+    if R.get("age_vu_min"):
+        achete += f" Seulement les tokens qui avaient déjà {R['age_vu_min']:g} min ou plus quand le robot les a repérés."
     if R.get("tx_usd_min"):
         achete += f" Transactions d'au moins {R['tx_usd_min']:g} $ en moyenne (pas de fausse activité)."
     if R.get("vol_mc_max"):

@@ -1,5 +1,285 @@
 [
  {
+  "id": "2212-0247",
+  "date": "22/12/2026 · 02h47",
+  "titre": "Une nuit très mauvaise : les tokens « nouveau-nés » sont presque tous des pièges",
+  "en_bref": "Cette nuit, presque toutes les stratégies ont beaucoup perdu : en moyenne −13 % par achat sur 1 042 achats. Le filtre « 🧾 vraies transactions » a divisé les effondrements par deux mais n'a pas suffi. La grosse découverte : les tokens que le robot repère à leur naissance perdent (−18 % par achat), ceux qu'il repère quand ils ont déjà 9 minutes ou plus gagnent (+7,8 % par achat, presque jamais d'effondrement). 17 stratégies perdantes retirées, 5 nouvelles « 🕰 repéré déjà âgé ».",
+  "meteo": "Plutôt fraîche : entre 38 et 66 sur 100, souvent sous 50 après minuit. Peu d'acheteurs, beaucoup de tokens qui meurent vite.",
+  "sections": [
+   {
+    "t": "🔍 Ce qui s'est passé",
+    "p": [
+     "Entre 21h et 2h45, 87 tokens différents ont été achetés par les stratégies du labo. Beaucoup se sont effondrés juste après l'achat : **GOGE** (23h48, acheté par 13 stratégies, −91 %), **Kabochan** (2h31, 12 stratégies, −92 %), **RUBY** (1h59, 11 stratégies, −93 %), **CLANKER** (0h20, −100 %), **Christmas**, **SANTA**, **NVIDIA**, **X**, **NISEAI**, **2INSTAR** (tous à −97 ou −98 %).",
+     "Différence avec hier : GOGE, Kabochan, RUBY ou LOOM avaient des transactions moyennes de 30 à 40 $, donc **le filtre 🧾 ne les arrêtait pas**. Ce sont d'autres pièges que les « robots à 1 $ » d'hier."
+    ]
+   },
+   {
+    "t": "🧾 Les copies « vraies transactions » contre leurs originaux (depuis 21h)",
+    "p": [
+     "Même période, mêmes réglages, seule différence : le filtre 🧾 (transactions d'au moins 5 $)."
+    ],
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Original",
+      "Copie 🧾"
+     ],
+     "lignes": [
+      [
+       "⏳ Âge 10-30 min",
+       "−0,58 SOL · 9 effondrements",
+       "**+0,05 SOL** · 0"
+      ],
+      [
+       "💰 Valeur > 60 k$",
+       "−0,65 · 6",
+       "−0,11 · 1"
+      ],
+      [
+       "⚡ Élan +10 % · volume sain",
+       "−0,60 · 11",
+       "−0,11 · 3"
+      ],
+      [
+       "⚡ Élan +10 %",
+       "−0,64 · 9",
+       "−0,34 · 3"
+      ],
+      [
+       "⚡ Élan +25 %",
+       "−0,47 · 9",
+       "−0,24 · 3"
+      ],
+      [
+       "⭐ Note ≥ 70",
+       "−0,56 · 9",
+       "−0,38 · 4"
+      ],
+      [
+       "🧮 Tous âges ×3 1 h",
+       "−0,37 · 3",
+       "−0,65 · 6"
+      ],
+      [
+       "**Total des 13**",
+       "**−4,67 SOL · 65 effondrements**",
+       "**−3,29 SOL · 33**"
+      ]
+     ]
+    }
+   },
+   {
+    "t": "📊 La découverte : l'âge du token quand le robot le repère",
+    "p": [
+     "Sur les 1 042 achats du labo, selon l'âge qu'avait le token quand le robot l'a vu pour la première fois :"
+    ],
+    "tableau": {
+     "tete": [
+      "Âge au moment où il est repéré",
+      "Achats",
+      "Résultat moyen",
+      "Effondrements"
+     ],
+     "lignes": [
+      [
+       "moins de 3 min (il vient de naître)",
+       "232",
+       "−19 %",
+       "20 %"
+      ],
+      [
+       "3 à 9 min",
+       "606",
+       "−18 %",
+       "21 %"
+      ],
+      [
+       "9 à 30 min",
+       "56",
+       "**+9 %**",
+       "7 %"
+      ],
+      [
+       "30 min à 3 h",
+       "103",
+       "**+8 %**",
+       "0 %"
+      ],
+      [
+       "plus de 3 h",
+       "45",
+       "**+5 %**",
+       "0 %"
+      ]
+     ]
+    }
+   },
+   {
+    "t": "💡 Pourquoi",
+    "p": [
+     "La plupart des tokens que le robot voit viennent de « sortir » de pump.fun (le site où on crée les memecoins) : valeur ≈ 30 000 $, caisse ≈ 10 000 $. Dans les premières minutes, leurs créateurs vendent ou retirent l'argent : 1 sur 5 s'effondre pendant qu'on le tient.",
+     "Un token qui a déjà survécu 9 minutes ou plus quand on le découvre a passé ce moment dangereux.",
+     "Prudence : ce groupe gagnant ne compte que 33 tokens différents. Il faut le vérifier en vrai, d'où les nouvelles stratégies."
+    ]
+   },
+   {
+    "t": "📊 Autres mesures (1 042 achats)",
+    "liste": [
+     "Caisse d'au moins 15 000 $ : −3 % par achat et 5 % d'effondrements, contre −24 % sous 10 500 $.",
+     "Valeur d'au moins 60 000 $ : −2 % par achat, 5 % d'effondrements.",
+     "Garder 1 heure (×3 1 h) : la pire façon de revendre ici, on subit chaque effondrement en entier.",
+     "Heure : de 20h à 6h = −16 à −18 % par achat ; l'après-midi, c'est proche de zéro (peu d'achats)."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "Nouveau réglage dans le labo : **🕰 déjà âgé quand on le repère** (au moins X minutes).",
+     "**5 nouvelles stratégies 🕰 Repéré âgé** (9 min ou plus) : revente ×1,5 en 5 min, avec 🧾 vraies transactions, ×1,3 en 15 min, ×2 en 15 min, caisse ≥ 15 000 $.",
+     "**17 stratégies retirées**, toutes avec plus de 20 achats et un solde sous 0,70 : ⚡ Élan +10 % (0,18), ⚡ Élan +10 % · volume sain (0,19), ⭐ Note ≥ 70 (0,10), 🧮 Tous âges ×3 1 h (0,09), ⚡ Élan +10 % ×3 1 h (0,08), 🧮 3-10 min ×3 1 h (0,07), 💰 Valeur > 60 k$ (0,28), 🧾 Tous âges ×3 1 h (0,31), 🧾 Élan +10 % ×3 1 h (0,36), 📉 Rebond −15 % (0,39), 🪜 Escaliers ×1,3 (0,46), ⚡ Élan +25 % (0,42), ⏳ Âge 10-30 min (0,55), 🧾 Note ≥ 70 (0,60), 🧾 Élan +10 % (0,65), 🧮 Hors pump.fun (0,65), 🆕 Nouvelle source 3-10 min (0,68)."
+    ]
+   },
+   {
+    "t": "📋 Les stratégies qui restent : où elles en sont et pourquoi",
+    "p": [
+     "Solde de départ 1,000. Chiffres à 2h48."
+    ],
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Solde (achats)",
+      "Pourquoi"
+     ],
+     "lignes": [
+      [
+       "⏩ Entrées plus tôt",
+       "1,081 (4)",
+       "Peu d'achats mais 3 gagnants : sa source donne rarement des tokens."
+      ],
+      [
+       "🛒 Acheteurs ≥ 70 %",
+       "1,056 (19)",
+       "Stable cette nuit (−0,01) : ses tokens ont plus d'acheteurs, moins d'effondrements."
+      ],
+      [
+       "🧾 Âge 10-30 min",
+       "1,049 (11)",
+       "La seule copie 🧾 en gain : 0 effondrement là où l'original en a eu 9."
+      ],
+      [
+       "🛒 Acheteurs ≥ 60 % · élan",
+       "1,042 (21)",
+       "Stable cette nuit, gagne depuis hier."
+      ],
+      [
+       "🧾 Acheteurs ≥ 70 %",
+       "1,008 (5)",
+       "Peu d'achats, à l'équilibre."
+      ],
+      [
+       "🌐 Réseaux · acheteurs",
+       "1,000 (4)",
+       "Trop stricte : 4 achats en 10 h."
+      ],
+      [
+       "🌐 Avec réseaux sociaux",
+       "0,956 (12)",
+       "Petite baisse depuis 22h48 : des stops."
+      ],
+      [
+       "🛡 Rugcheck · volume sain",
+       "0,932 (25)",
+       "Baisse depuis 17h44 : 2 effondrements cette nuit."
+      ],
+      [
+       "🧾 Âge 30 min - 2 h",
+       "0,925 (6)",
+       "1 gagnant sur 6 : les vieux tokens montent peu la nuit."
+      ],
+      [
+       "🧾 Rugcheck · volume sain",
+       "0,891 (13)",
+       "Comme l'original : 2 effondrements."
+      ],
+      [
+       "🧾 Élan +10 % · volume sain",
+       "0,886 (15)",
+       "Était à 1,17 à 23h36, puis 3 effondrements."
+      ],
+      [
+       "🎯 Combo",
+       "0,880 (14)",
+       "Baisse depuis 17h49 : 2 effondrements cette nuit."
+      ],
+      [
+       "🧾 Valeur > 60 k$",
+       "0,879 (23)",
+       "Bien mieux que l'original (retiré à 0,28) mais encore négative."
+      ],
+      [
+       "🛒 Acheteurs ≥ 60 %",
+       "0,852 (33)",
+       "Baisse lente depuis 19h17."
+      ],
+      [
+       "💧 Caisse ≥ 30 k$",
+       "0,850 (15)",
+       "Pas d'effondrement, mais beaucoup de petits stops."
+      ],
+      [
+       "🔔 Vraies alertes",
+       "0,822 (14)",
+       "Les alertes de la nuit ont surtout baissé."
+      ],
+      [
+       "⏳ Âge 30 min - 2 h",
+       "0,800 (24)",
+       "Baisse depuis 17h44 : 19 perdants sur 24."
+      ],
+      [
+       "🧾 Élan +25 %",
+       "0,754 (22)",
+       "Était à 1,12 à 23h36, puis 3 effondrements."
+      ],
+      [
+       "🧾 Combo · ×3 1 h",
+       "0,754 (4)",
+       "4 achats, 4 perdants dont 2 effondrements : garder 1 h est trop risqué."
+      ],
+      [
+       "📉 Rebond −30 %",
+       "0,512 (13)",
+       "Acheter un token qui chute ne marche pas. À retirer à 20 achats."
+      ],
+      [
+       "🧾 3-10 min ×3 1 h",
+       "0,498 (9)",
+       "0 gagnant sur 9. À retirer à 20 achats."
+      ],
+      [
+       "⚡ 3-10 min · petits gains",
+       "0,061 (131)",
+       "Celle que suit le robot (en pause). N'achète plus. On n'y touche pas sans ton accord."
+      ],
+      [
+       "🕰 Repéré âgé (5 nouvelles)",
+       "1,000 (0)",
+       "Installées à 3h."
+      ]
+     ]
+    }
+   },
+   {
+    "t": "⏭ La suite",
+    "liste": [
+     "Au point de 8h47 : regarder si les 🕰 achètent assez et si elles gagnent.",
+     "Si les 🕰 tiennent sur plusieurs points : te proposer de mettre le robot sur la meilleure.",
+     "Le robot reste en pause : aucune stratégie n'est assez sûre pour lui aujourd'hui."
+    ]
+   }
+  ]
+ },
+ {
   "id": "2112-2047",
   "date": "21/12/2026 · 20h47",
   "titre": "La fausse activité : des tokens gonflés par des robots",

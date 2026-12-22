@@ -33,6 +33,13 @@
 - Rugs : volume/valeur ≥ 2 → 30-38 % ; < 2 → 7-9 %. Échange moyen 100-200 $ → 45 %. Hors pump.fun 19 % vs pump.fun 9 %.
 - Hors pump.fun + volume/valeur < 2 : +3,4 % (A +5,9 / B +0,8, n = 137).
 
+### 22/12 2h47 — point des 6 h : l'âge au moment où on repère le token
+- 1 042 achats du labo (208 tokens) : −13,4 %/achat, 17 % de rugs.
+- Âge au premier repérage : < 3 min −19 % ; 3-9 min −18 % ; 9-30 min +9 % ; 30 min-3 h +8 % ; > 3 h +5 %. ≥ 9 min : +7,8 % (A +11,7 / B +3,8, n = 204, 33 tokens, rugs 2 %).
+- Caisse ≥ 15 k$ : −2,9 % (rugs 5 %) ; < 10,5 k$ : −24 %. Valeur ≥ 60 k$ : −2 %.
+- 🧾 (≥ 5 $/tx) contre originaux depuis 21h : −3,29 SOL / 33 rugs contre −4,67 / 65. Rugs de la nuit à 30-40 $/tx (GOGE, Kabochan, RUBY, LOOM) : le filtre ne les voit pas.
+- ×3 / 1 h : pire revente sur ces tokens.
+
 ### 21/12 20h47 — point des 6 h : la fausse activité
 - Pertes du soir = surtout 5 rugs à ×0,04 achetés par 10-16 stratégies chacun (Anthropic ×2, NISEAI, Santa Claus, SANTAMUS, CATCORE).
 - Signature : valeur ≈ 30 k$, caisse ≈ 10 k$, milliers de transactions de ≈ 1 $ (volume 24 h / nb de transactions).
