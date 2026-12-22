@@ -33,6 +33,10 @@
 - Rugs : volume/valeur ≥ 2 → 30-38 % ; < 2 → 7-9 %. Échange moyen 100-200 $ → 45 %. Hors pump.fun 19 % vs pump.fun 9 %.
 - Hors pump.fun + volume/valeur < 2 : +3,4 % (A +5,9 / B +0,8, n = 137).
 
+### 22/12 14h47 — point des 6 h
+- 9h-15h : 172 achats, 25 tokens, −1,4 %/achat, 5 rugs (2 à 1 $/tx). Gagnants souvent plus vieux (1,5-5 h) ou plus gros (59-347 k$).
+- 🕰 (age_vu_min 9) : 5 versions entre 1,003 et 1,107 ; 🛒 Acheteurs ≥ 60 % · élan 1,183 (30 achats, 19 gagnants).
+
 ### 22/12 8h47 — point des 6 h : l'heure
 - 3h-9h : 146 achats, 23 tokens, 0 rug, +2,7 %/achat.
 - 🕰 hors échantillon (depuis 3h) : repéré < 9 min +9,2 % (71) ; ≥ 9 min −1,2 % (69) ; 0 rug → non confirmée (l'effet d'hier venait des rugs du soir).

@@ -703,6 +703,38 @@ def point_2212b(c):
     conf["_point2212b"] = True
     _ecrire(CONF, conf)
 
+RETIRES_2212C = ("📉 Rebond après −30 % en 5 min", "🧾 3-10 min · volume sain · ×3 1 h", "🎯 Combo acheteurs + élan + volume sain ·",
+                 "🛒 Acheteurs ≥ 60 %", "🧾 Combo acheteurs + élan · ×3 1 h")
+LOT_2212C = [   # point du 22/12 14h47 : on croise les 2 pistes qui tiennent (🕰 repéré âgé, 🛒 acheteurs + élan) avec 🧾 et 🌙
+    ("🕰 Repéré âgé · vraies tx · journée", "", {"age_vu_min": 9, "tx_usd_min": 5, "h_debut": 3, "h_fin": 18}),
+    ("🕰 Repéré âgé · vraies tx · ×2 15 min", "", {"age_vu_min": 9, "tx_usd_min": 5, "tout_x": 2, "duree_max": 15}),
+    ("🕰 Repéré âgé · acheteurs ≥ 60 %", "", {"age_vu_min": 9, "achats_min": 60}),
+    ("🛒 Acheteurs ≥ 60 % · élan · vraies tx", "🛒 Acheteurs ≥ 60 % · élan +10 %", {"tx_usd_min": 5}),
+]
+
+def point_2212c(c):
+    """Une seule fois (point du 22/12 14h47) : 5 perdantes retirées, 4 croisements des pistes qui tiennent."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2212c"):
+        return
+    for s in list(conf.get("strats") or []):
+        if s["nom"] in RETIRES_2212C and conf.get("robot") != s["id"]:
+            action("supprimer", {"id": s["id"]}, c)
+    conf = _lire(CONF, {})
+    par_nom = {s["nom"]: s for s in conf.get("strats") or []}
+    base = {"src_alerte": False, "src_radar": True, "src_nouv": True, "src_precoce": False, "src_escalier": False, "note_min": 0,
+            "frais_min": 3, "securite": False, "garde_fou": True, "antirug_actif": False, "esc_actif": False, "esc_propre": False,
+            "moitie_x": 0, "mise": 0.1, "max": 5, "tout_x": 1.5, "stop": 20, "duree_max": 5}
+    for nom, origine, regl in LOT_2212C:
+        dep = dict(par_nom[origine]["regl"]) if origine and origine in par_nom else dict(base)
+        _, err = action("creer", {"nom": nom, "regl": dict(dep, **regl)}, c)
+        if err and "existe déjà" not in err:
+            print(f"labo point : {nom} : {err}")
+            return
+    conf = _lire(CONF, {})
+    conf["_point2212c"] = True
+    _ecrire(CONF, conf)
+
 def passage(tous, dsel, now, c, vus, marches):
     import selection
     try:
@@ -725,6 +757,7 @@ def passage(tous, dsel, now, c, vus, marches):
         point_2112e(c)
         point_2212a(c)
         point_2212b(c)
+        point_2212c(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()

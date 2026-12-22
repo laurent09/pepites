@@ -1,5 +1,195 @@
 [
  {
+  "id": "2212-1447",
+  "date": "22/12/2026 · 14h47",
+  "titre": "Journée calme : les « repérés âgés » se mettent à gagner",
+  "en_bref": "Entre 9h et 15h, le marché était normal et presque sans piège : 172 achats, −1,4 % par achat en moyenne, 5 petits effondrements. Les 5 stratégies 🕰 « repéré déjà âgé » sont toutes au-dessus de leur départ, et 🛒 Acheteurs ≥ 60 % · élan reste la meilleure (1,183). On retire 5 perdantes et on crée 4 stratégies qui croisent ce qui marche.",
+  "meteo": "Normale à chaude : entre 54 et 69 sur 100 toute la matinée.",
+  "sections": [
+   {
+    "t": "🔍 Ce qui s'est passé (9h à 15h)",
+    "p": [
+     "25 tokens achetés, 172 achats. Les meilleurs : **SPILLY** (9h07, acheté par 22 stratégies, revendu à ×1,53, +27 % en moyenne ; un token de 5 h, valeur 347 000 $), **Pilly** (+32 %), **GENESIS** (+22 %), **PURRLO** (+14 %), **RYOSHI** (+12 %).",
+     "Les pertes : **CHPSHD** (12h11, effondré, −100 %), **ADAM** (13h30, −98 %), **GTA** et **Anthropic** (−98 %, des tokens à 1 $ par transaction : de la fausse activité), **Grinch** (13h08, stop à ×0,68, acheté par 16 stratégies, −17 %)."
+    ]
+   },
+   {
+    "t": "📊 Ce qu'on apprend",
+    "liste": [
+     "**🕰 Repéré âgé** : les 5 versions sont au-dessus de 1 (de 1,003 à 1,107). La meilleure est celle qui refuse aussi la fausse activité (🧾 vraies tx) : 5 gagnants sur 7.",
+     "**🛒 Acheteurs ≥ 60 % · élan** reste en tête depuis 2 jours (1,183, 30 achats, 19 gagnants) : un token qui monte ET qui a plus d'acheteurs que de vendeurs.",
+     "Les copies 🌙 « journée » font comme leurs originaux le matin (normal : elles n'achètent que la journée). Le vrai test, c'est ce soir : les originaux vont continuer d'acheter, pas elles.",
+     "Les tokens qui ont fait gagner ce matin sont souvent plus vieux (RYOSHI 1,8 h, GENESIS 1,5 h, SPILLY 5 h) ou plus gros (valeur 59 à 347 k$)."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "**5 retirées** : 📉 Rebond −30 % (0,33 : acheter ce qui chute ne marche pas), 🧾 3-10 min ×3 1 h (0,73, 3 gagnants sur 22), 🎯 Combo (0,76, 4 gagnants sur 21), 🛒 Acheteurs ≥ 60 % sans élan (0,78, 55 achats), 🧾 Combo ×3 1 h (0,64, 1 gagnant sur 11).",
+     "**4 nouvelles** qui croisent les pistes qui marchent : 🕰 Repéré âgé · vraies tx · journée ; 🕰 Repéré âgé · vraies tx · ×2 15 min ; 🕰 Repéré âgé · acheteurs ≥ 60 % ; 🛒 Acheteurs ≥ 60 % · élan · vraies tx."
+    ]
+   },
+   {
+    "t": "📋 Chaque stratégie : où elle en est et pourquoi",
+    "p": [
+     "Solde de départ 1,000. Chiffres à 14h48."
+    ],
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Solde (achats)",
+      "Pourquoi"
+     ],
+     "lignes": [
+      [
+       "🛒 Acheteurs ≥ 60 % · élan",
+       "**1,183** (30)",
+       "Toujours en tête, plus haut à 10h43. Tokens qui montent avec plus d'acheteurs que de vendeurs."
+      ],
+      [
+       "🕰 Repéré âgé · vraies tx",
+       "1,107 (7)",
+       "5 gagnants sur 7 : évite à la fois les nouveau-nés et la fausse activité."
+      ],
+      [
+       "⏩ Entrées plus tôt",
+       "1,095 (5)",
+       "Aucun achat ce matin : sa source donne très peu de tokens."
+      ],
+      [
+       "🧾 Acheteurs ≥ 70 %",
+       "1,073 (7)",
+       "Peu d'achats, 5 gagnants."
+      ],
+      [
+       "🛒 Acheteurs ≥ 70 %",
+       "1,065 (31)",
+       "Remonte doucement ce matin (+0,02)."
+      ],
+      [
+       "🕰 Repéré âgé · caisse ≥ 15 k$",
+       "1,059 (4)",
+       "Très peu d'achats (peu de tokens âgés ont une grosse caisse), mais gagnants."
+      ],
+      [
+       "🕰 Repéré âgé · ×1,5 5 min",
+       "1,051 (18)",
+       "Remontée ce matin (+0,06)."
+      ],
+      [
+       "🌙 Acheteurs ≥ 60 % · élan · journée",
+       "1,049 (5)",
+       "Même achats que l'original ce matin : 4 gagnants sur 5."
+      ],
+      [
+       "🕰 Repéré âgé · ×2 15 min",
+       "1,049 (18)",
+       "Stable ce matin, plus haut à 6h05."
+      ],
+      [
+       "🌐 Réseaux · acheteurs",
+       "1,046 (5)",
+       "Un bon achat à 9h12 ; achète très peu."
+      ],
+      [
+       "🌙 Repéré âgé · ×2 15 min · journée",
+       "1,014 (9)",
+       "Petit gain, comme l'original."
+      ],
+      [
+       "🌙 Acheteurs ≥ 70 % · journée",
+       "1,013 (8)",
+       "1 gagnant sur 8 mais un gros gain : à suivre."
+      ],
+      [
+       "🕰 Repéré âgé · ×1,3 15 min",
+       "1,003 (18)",
+       "Remonte ce matin (+0,03)."
+      ],
+      [
+       "🌙 Âge 10-30 min · vraies tx · journée",
+       "0,995 (4)",
+       "4 achats, à l'équilibre."
+      ],
+      [
+       "🧾 Âge 10-30 min",
+       "0,961 (24)",
+       "Baisse lente depuis 22h19 hier : des stops."
+      ],
+      [
+       "🌙 Élan +10 % · vraies tx · journée",
+       "0,959 (5)",
+       "3 perdants sur 5 ce matin."
+      ],
+      [
+       "🧾 Valeur > 60 k$",
+       "0,959 (36)",
+       "Remonte bien ce matin (+0,09) : les gros tokens comme SPILLY ont monté."
+      ],
+      [
+       "🌐 Avec réseaux sociaux",
+       "0,950 (18)",
+       "Stable."
+      ],
+      [
+       "🌙 Rugcheck · volume sain · journée",
+       "0,937 (17)",
+       "Achète beaucoup (17 en 6 h), 11 perdants : Rugcheck ne trie pas assez."
+      ],
+      [
+       "🧾 Élan +10 % · volume sain",
+       "0,907 (29)",
+       "Baisse depuis 23h36 hier."
+      ],
+      [
+       "🛡 Rugcheck · volume sain",
+       "0,896 (52)",
+       "Baisse lente depuis 17h44 avant-hier : 35 perdants sur 52. À retirer si elle passe sous 0,85."
+      ],
+      [
+       "💧 Caisse ≥ 30 k$",
+       "0,887 (18)",
+       "Un bon achat ce matin, mais 13 perdants au total."
+      ],
+      [
+       "🧾 Rugcheck · volume sain",
+       "0,886 (28)",
+       "Comme l'original, baisse lente."
+      ],
+      [
+       "🧾 Âge 30 min - 2 h",
+       "0,843 (16)",
+       "12 perdants : les vieux tokens avec revente en 5 min montent trop peu."
+      ],
+      [
+       "🧾 Élan +25 %",
+       "0,823 (41)",
+       "Stable ce matin, n'a pas récupéré hier soir."
+      ],
+      [
+       "🔔 Vraies alertes",
+       "0,815 (19)",
+       "Peu d'alertes la journée."
+      ],
+      [
+       "⚡ 3-10 min · petits gains",
+       "0,061 (131)",
+       "Celle que suit le robot (en pause). N'achète plus. On n'y touche pas sans ton accord."
+      ]
+     ]
+    }
+   },
+   {
+    "t": "⏭ La suite",
+    "liste": [
+     "Ce soir (20h47) : le grand test. Les originaux achètent le soir, les 🌙 non. Si les originaux s'effondrent et pas les 🌙, la règle « pas le soir » est confirmée.",
+     "Si 🛒 Acheteurs ≥ 60 % · élan et les 🕰 tiennent la soirée : te proposer de mettre le robot sur la meilleure, en version 🌙 journée.",
+     "Le robot reste en pause."
+    ]
+   }
+  ]
+ },
+ {
   "id": "2212-0847",
   "date": "22/12/2026 · 08h47",
   "titre": "Les effondrements ont un horaire : le soir et la nuit",
