@@ -33,6 +33,7 @@ section{display:none}section.on{display:block}
 .etat.ok{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.5)}.etat.sim{background:rgba(94,162,255,.1);border-color:rgba(94,162,255,.5)}.etat.ko{background:rgba(255,107,107,.1);border-color:rgba(255,107,107,.5)}.etat.pause{background:rgba(245,184,74,.1);border-color:rgba(245,184,74,.5)}
 .etat.mini{padding:8px 12px;margin-bottom:8px;gap:8px}.etat.mini .ic{font-size:18px}.etat.mini b{display:inline;font-size:14.5px}.etat.mini span{font-size:12px}
 .pills.mini{margin:0 0 10px;gap:5px}.pills.mini .pill{padding:3px 8px;font-size:11.5px}
+.hero-mini{padding:10px 12px}.hero-mini .k{color:var(--mut);font-size:11px;font-weight:700}.hero-mini .hb{font-size:24px;font-weight:800;margin-top:2px}.hero-mini .s2{color:var(--mut);font-size:12px;margin-top:3px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.duo .card{margin:0;padding:10px 12px;cursor:pointer;min-height:104px;display:flex;flex-direction:column;min-width:0}
 .duo .k{color:var(--mut);font-size:11px;font-weight:700;letter-spacing:.2px}.duo .g{font-size:17px;font-weight:800;margin-top:4px;line-height:1.2}.duo .t{font-size:13px;font-weight:700;margin-top:4px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.duo .s2{color:var(--mut);font-size:11.5px;margin-top:auto;padding-top:4px}
 .pills{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}.pill{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 10px;font-size:12.5px;white-space:nowrap}
@@ -329,9 +330,8 @@ function rAccueil(){const p=D.passages[0],r=D.reglages,R=D.robots||{},A=D.achat|
   <div class="pills mini"><span class="pill">${r.achat_reel?'🟢 Vrai argent':'🧪 Simulation'}</span><span class="pill">📡 Radar ${R.radar_vivants||0} tokens</span><span class="pill">${R.pp_connecte?'⚡ PumpPortal ✓':'⚡ PumpPortal <span class="neg">✗</span>'}</span><a class="pill" href="#" data-aide="debutant">👋 C'est quoi ?</a>${installee()?'':'<a class="pill att" href="#" data-aide="installer"><i>📲</i> Installer l\'appli sur ton téléphone</a>'}<a class="pill" href="#" data-aide="depart">🏁 Compté depuis le ${dateDep()}</a></div>`;
  const tot=(W.ferme||0)+(W.ouvert||0);
  $('#aMeteo').innerHTML=duoAccueil();
- $('#aHero').innerHTML=`<div class="card" style="cursor:pointer" onclick="location.hash='robot'"><h2>🤖 ${r.achat_reel?'Bot · vrai wallet':'Bot · wallet simulation'} ${q('hero')}</h2>
-  <div class="big ${cls(tot)}">${eurTaux()?EUR(tot,1):SOLf(tot,1)}</div><div class="sous">${SOLf(tot,1)} · ${r.achat_reel?'vrai argent':'simulation'} · ${W.n||0} achats · ${departRobot()}</div>
-  <div class="chips"><span class="chip">Aujourd'hui <b class="${cls(W.jour||0)}">${eurTaux()?EUR(W.jour||0,1):SOLf(W.jour||0,1)}</b></span><span class="chip">✅ ${W.gagnants||0} gagnés</span><span class="chip">❌ ${W.perdants||0} perdus</span>${W.ouvertes?`<span class="chip">⏳ ${W.ouvertes} en cours</span>`:''}</div></div>`;
+ $('#aHero').innerHTML=`<div class="card hero-mini" style="cursor:pointer" onclick="location.hash='robot'"><div class="barre" style="justify-content:space-between;flex-wrap:nowrap;align-items:center"><div style="min-width:0"><div class="k">🤖 ${r.achat_reel?'BOT · VRAI WALLET':'BOT · WALLET SIMULATION'}</div><div class="hb ${cls(tot)}">${eurTaux()?EUR(tot,1):SOLf(tot,1)}</div></div><span class="chev">›</span></div>
+  <div class="s2">${W.n||0} achats · ✅ ${W.gagnants||0} · ❌ ${W.perdants||0}${W.ouvertes?` · ⏳ ${W.ouvertes}`:''} · aujourd'hui <b class="${cls(W.jour||0)}">${eurTaux()?EUR(W.jour||0,1):SOLf(W.jour||0,1)}</b></div><div class="s2">${departRobot()}</div></div>`;
  const debut=new Date();debut.setHours(0,0,0,0);const auj=D.journal.filter(j=>j.publie&&j.t0*1000>=debut),V=vivants(),S=(D.selection||{}).bilan;
  const best=auj.filter(j=>j.p0).sort((a,b)=>b.pmax/b.p0-a.pmax/a.p0)[0];
  const CL=D.classement||[],top=CL.find(w=>w.nom===robotNom());
