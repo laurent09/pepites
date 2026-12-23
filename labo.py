@@ -28,6 +28,12 @@ CHAMPS = [
      "b", "", 0, 0, 0, "🔎 Quels tokens", None, "Elle achète avant l'alerte, donc à un prix plus bas, mais sans la confirmation de l'alerte.", "Elle attend que le token soit vraiment alerté."),
     ("src_escalier", "Acheter les 🪜 escaliers repérés", "Le guetteur d'escaliers surveille pendant quelques heures tous les tokens vus par le robot et repère ceux qui commencent à monter régulièrement, marche après marche (souvent poussés par un robot).",
      "b", "", 0, 0, 0, "🔎 Quels tokens", None, "Elle achète au début de l'escalier. La note et « vu il y a moins de » ne comptent pas pour eux.", "Elle ne prend pas ces tokens."),
+    ("src_epingle", "Surveiller les 📌 tokens du message épinglé", "Les vraies alertes encore vivantes du message épinglé « Pépites en cours » (Telegram). Leur prix est relevé chaque minute ; elle achète dès que l'un d'eux REPART fort (voir les 2 réglages « 📌 » juste en dessous). Ajouté le 23/12 : SOLC, SOLG (×21), Cheese (×6,8), Qavvi (×5,4) ont explosé des heures après l'alerte.",
+     "b", "", 0, 0, 0, "🔎 Quels tokens", None, "Elle guette les tokens épinglés qui repartent.", "Elle ne regarde pas le message épinglé."),
+    ("ep_elan", "📌 Épinglés : remontée d'au moins", "De combien le prix doit être remonté depuis son plus bas des dernières minutes (et faire un nouveau plus haut) pour qu'elle achète.",
+     "n", "%", 5, 3, 500, "🔎 Quels tokens", None, "Elle attend une remontée plus forte (plus sûr, mais plus tard).", "Elle achète dès la moindre remontée (plus tôt, mais plus de faux départs)."),
+    ("ep_min", "📌 Épinglés : en moins de", "La fenêtre de temps pour mesurer la remontée.",
+     "n", "min", 1, 2, 60, "🔎 Quels tokens", None, "Accepte des remontées plus lentes.", "Seulement les remontées très rapides."),
     ("esc_propre", "🪜 Seulement les escaliers « propres »", "Un escalier « propre » : déjà +30 % sur 30 min, des marches très régulières (moins de 5 % d'écart), presque pas de mèches (moins de 2 %), au moins 3 000 $ de volume par 5 min, token de moins d'1 h. Sur 218 escaliers étudiés, 87 % de ceux-là ont atteint +50 %.",
      "b", "", 0, 0, 0, "🔎 Quels tokens", None, "Beaucoup moins d'achats, mais bien plus sûrs.", "Elle prend tous les escaliers repérés."),
     ("note_min", "Note minimum", "Chaque token reçoit une note sur 100 (sécurité, âge, activité, réseaux…). Elle n'achète qu'à partir de cette note.",
@@ -103,10 +109,10 @@ def defauts(c):
     return {"src_alerte": True, "src_radar": True, "src_nouv": True, "src_precoce": True, "note_min": c["sel_note_min"], "frais_min": 15,
             "securite": True, "antirug_actif": bool(c["antirug_actif"]), "antirug_age_min": c["antirug_age_min"], "antirug_liq": c["antirug_liq"],
             "antirug_seuil": c["antirug_seuil"], "esc_actif": bool(c["esc_actif"]), "tout_x": c["top_x"], "moitie_x": 0,
-            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0, "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0, "h_debut": 0, "h_fin": 0, "x1": 0}
+            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0, "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0, "h_debut": 0, "h_fin": 0, "x1": 0, "src_epingle": False, "ep_elan": 15, "ep_min": 5}
 
 NOUVEAUX = {"src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0,
-            "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0, "h_debut": 0, "h_fin": 0, "x1": 0}   # champs ajoutés après la création de certaines stratégies
+            "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0, "h_debut": 0, "h_fin": 0, "x1": 0, "src_epingle": False, "ep_elan": 15, "ep_min": 5}   # champs ajoutés après la création de certaines stratégies
 
 def _lire(f, defaut):
     try:
@@ -157,7 +163,7 @@ def valider(regl, base):
             err.append(f"{lib} : entre {mn:g} et {mx:g}")
             continue
         out[k] = round(v, 4)
-    if not any(out.get(s) for s in ("src_alerte", "src_radar", "src_nouv", "src_precoce", "src_escalier")):
+    if not any(out.get(s) for s in ("src_alerte", "src_radar", "src_nouv", "src_precoce", "src_escalier", "src_epingle")):
         err.append("Il faut au moins une source de tokens.")
     if out.get("moitie_x") and out.get("tout_x") and out["moitie_x"] >= out["tout_x"]:
         err.append("La moitié doit partir AVANT la revente du reste (moitié < tout).")
@@ -235,13 +241,15 @@ def action(a, donnees, c):
 
 # ---------- moteur (appelé par selection.passage à chaque passage du robot) ----------
 def source(t):
+    if t.get("src_ep"):
+        return "epingle"
     if t.get("src_esc"):
         return "escalier"
     if t.get("tag"):
         return "alerte"
     return {"radar": "radar", "nouv": "nouv"}.get(t.get("src_test"), "precoce")
 
-NOM_SOURCE = {"escalier": "escalier 🪜", "alerte": "vraie alerte", "radar": "radar 📡", "nouv": "nouvelle source 🆕", "precoce": "entrée plus tôt ⏩"}
+NOM_SOURCE = {"epingle": "message épinglé 📌", "escalier": "escalier 🪜", "alerte": "vraie alerte", "radar": "radar 📡", "nouv": "nouvelle source 🆕", "precoce": "entrée plus tôt ⏩"}
 
 def regle(R, c, esc):
     """La règle de revente d'une stratégie, pour entrainement.avancer."""
@@ -895,7 +903,63 @@ def point_2312c(c):
     conf["_point2312c"] = True
     _ecrire(CONF, conf)
 
-def passage(tous, dsel, now, c, vus, marches):
+def epingles(journal, now, c):
+    """📌 Les tokens du message épinglé « Pépites en cours » : vraies alertes publiées, encore suivies, sans rug ni chute."""
+    return [j for j in journal or [] if j.get("publie") and j.get("p0") and now - j["t0"] <= c["sortie_jours"] * 86400
+            and not any(x.get("genre") in ("rug", "chute") for x in j.get("sorties") or [])]
+
+def guetter_epingles(journal, now, c, d, marches):
+    """📌 Relève le prix de chaque token épinglé (historique de 30 min) et renvoie ceux qui sont encore vivants."""
+    js = epingles(journal, now, c)
+    H = d.setdefault("ep_hist", {})
+    for a in list(H):
+        if a not in {j["addr"] for j in js}:
+            H.pop(a)
+    if not js:
+        return []
+    try:
+        res = marches({j["addr"] for j in js})
+    except Exception:
+        res = None
+    out = []
+    for j in js:
+        px, liq = (res or {}).get(j["addr"]) or (0.0, 0)
+        if not px:
+            continue
+        H[j["addr"]] = [x for x in H.get(j["addr"], []) if now - x[0] <= 1800] + [[round(now), px]]
+        if px / j["p0"] <= 1 - c["sortie_chute"] / 100 or (j.get("liq0") and liq < j["liq0"] * (1 - c["sortie_rug"] / 100)):
+            continue
+        out.append({"addr": j["addr"], "symbol": j["symbol"], "price": px, "liq": liq, "note": j.get("note") or 0, "url": j.get("url"),
+                    "tag": j.get("tag"), "src_ep": True, "mc": (j.get("mc0") or 0) * px / j["p0"], "hist": H[j["addr"]]})
+    return out
+
+LOT_2312D = [   # demande de Laurent du 23/12 : « des stratégies qui surveillent de très près les tokens épinglés qui explosent »
+    ("📌 Épinglés +15 %/5 min · laisse courir", {"ep_elan": 15, "ep_min": 5, "tout_x": 0, "stop": 15, "x1": 1.3}),
+    ("📌 Épinglés +10 %/3 min · laisse courir", {"ep_elan": 10, "ep_min": 3, "tout_x": 0, "stop": 15, "x1": 1.3}),
+    ("📌 Épinglés +25 %/10 min · laisse courir", {"ep_elan": 25, "ep_min": 10, "tout_x": 0, "stop": 15, "x1": 1.3}),
+    ("📌 Épinglés +40 %/15 min · laisse courir", {"ep_elan": 40, "ep_min": 15, "tout_x": 0, "stop": 20, "x1": 1.3}),
+    ("📌 Épinglés +15 %/5 min · ×1,5", {"ep_elan": 15, "ep_min": 5, "tout_x": 1.5, "stop": 15, "duree_max": 30}),
+    ("📌 Épinglés +15 %/5 min · ×2", {"ep_elan": 15, "ep_min": 5, "tout_x": 2, "stop": 15, "duree_max": 60}),
+]
+
+def point_2312d(c):
+    """Une seule fois (23/12 midi) : 6 stratégies 📌 qui guettent chaque minute les tokens du message épinglé."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2312d"):
+        return
+    ref = next((s for s in conf.get("strats") or [] if s["nom"] == "🛒 Acheteurs ≥ 70 %"), None)
+    base = dict(ref["regl"] if ref else defauts(c), src_alerte=False, src_radar=False, src_nouv=False, src_precoce=False, src_escalier=False,
+                src_epingle=True, securite=False, antirug_actif=False, garde_fou=False, achats_min=0, duree_max=0, moitie_x=0, mise=0.1, max=5)
+    for nom, regl in LOT_2312D:
+        _, err = action("creer", {"nom": nom, "regl": dict(base, **regl)}, c)
+        if err and "existe déjà" not in err:
+            print(f"labo point : {nom} : {err}")
+            return
+    conf = _lire(CONF, {})
+    conf["_point2312d"] = True
+    _ecrire(CONF, conf)
+
+def passage(tous, dsel, now, c, vus, marches, journal=None):
     import selection
     try:
         graine_1912(c)
@@ -922,6 +986,7 @@ def passage(tous, dsel, now, c, vus, marches):
         point_2312a(c)
         point_2312b(c)
         point_2312c(c)
+        point_2312d(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
@@ -935,6 +1000,7 @@ def passage(tous, dsel, now, c, vus, marches):
         if s.get("zero") and s["zero"] > faits.get(s["id"], 0):
             toutes[s["id"]] = []
             faits[s["id"]] = s["zero"]
+    EP = guetter_epingles(journal, now, c, d, marches) if any(s.get("actif") and s["regl"].get("src_epingle") for s in ss) else []
     for s in ss:
         if not s.get("actif"):
             continue
@@ -948,7 +1014,7 @@ def passage(tous, dsel, now, c, vus, marches):
         fr = s.get("frein")
         if fr and not en_forme(toutes.get(fr.get("mere")) or [], c):
             continue   # 💾 la stratégie mère perd en ce moment : la sauvegarde n'achète pas (elle garde ses gains)
-        deja = {p["addr"] for p in pos if now - p["t"] < 3 * 86400}
+        deja = {p["addr"] for p in pos if now - p["t"] < 3 * 86400 and not R.get("src_epingle")}
         cands = sorted((t for t in tous or [] if (t.get("tag") or t.get("precoce")) and not t.get("attente") and R.get("src_" + source(t))
                         and (t.get("note") or 0) >= R["note_min"] and t.get("price") and t["addr"] not in deja and not t.get("deja")
                         and now - vus.get(t["addr"], now) < R["frais_min"] * 60
@@ -965,6 +1031,17 @@ def passage(tous, dsel, now, c, vus, marches):
                         and (not R.get("tx_usd_min") or (t.get("vol") or 0) >= R["tx_usd_min"] * max((t.get("b") or 0) + (t.get("s") or 0), 1))
                         and (not R.get("age_vu_min") or (t.get("age_h") or 0) * 60 - (now - vus.get(t["addr"], now)) / 60 >= R["age_vu_min"])),
                        key=lambda t: -t["note"])
+        if R.get("src_epingle"):   # 📌 un token du message épinglé qui repart : +ep_elan % depuis son plus bas des ep_min dernières minutes, et nouveau plus haut
+            fen, seuil = (R.get("ep_min") or 5) * 60, 1 + (R.get("ep_elan") or 15) / 100
+            recents = {p["addr"] for p in pos if selection.ouverte(p) or now - p["t"] < 3600}
+            ep = []
+            for t in EP:
+                h = [x for x in t["hist"] if now - x[0] <= fen + 30]
+                if t["addr"] in recents or len(h) < 2 or h[0][0] > now - fen * 0.6:
+                    continue
+                if t["price"] >= min(x[1] for x in h) * seuil and t["price"] >= max(x[1] for x in h) * 0.999:
+                    ep.append(dict(t, elan=t["price"] / min(x[1] for x in h)))
+            cands = sorted(ep, key=lambda t: -t["elan"]) + cands
         if R.get("src_escalier"):   # 🪜 escaliers repérés à l'instant par le guetteur
             import escaliers
             cands = [{"addr": e["addr"], "symbol": e["symbol"], "price": e["p"], "liq": e["liq"], "note": 0, "url": e.get("url"),
@@ -1033,10 +1110,14 @@ def positions(sid):
 
 def textes(s, c):
     R = s["regl"]
-    src = [n for k, n in (("src_alerte", "vraies alertes"), ("src_radar", "📡 radar"), ("src_nouv", "🆕 nouvelle source"), ("src_precoce", "⏩ entrées plus tôt"), ("src_escalier", "🪜 escaliers")) if R.get(k)]
+    src = [n for k, n in (("src_epingle", "📌 message épinglé"), ("src_alerte", "vraies alertes"), ("src_radar", "📡 radar"), ("src_nouv", "🆕 nouvelle source"), ("src_precoce", "⏩ entrées plus tôt"), ("src_escalier", "🪜 escaliers")) if R.get(k)]
     prot = ", ".join(x for x in ("sécurité Rugcheck" if R["securite"] else "", "anti-rug 🛡" if R["antirug_actif"] else "", ("garde-fou (caisse verrouillée, pas de portefeuille > 50 %, lancé sur pump.fun)" if R.get("pumpfun_seul", True) else "garde-fou léger (pas de portefeuille > 50 %, toutes plateformes)") if R.get("garde_fou") and not R["securite"] else "") if x) or "sans protection"
     achete = (f"Tokens notés ⭐ {R['note_min']:g}/100 ou plus ({', '.join(src)}), {prot}." if src != ["🪜 escaliers"]
               else f"Les tokens qui commencent à monter en escalier 🪜{' « propre »' if R.get('esc_propre') else ''} (repérés par le guetteur), {prot}.")
+    if R.get("src_epingle"):
+        ep = (f"📌 Les tokens du message épinglé « Pépites en cours » (vraies alertes encore vivantes), surveillés chaque minute : elle achète dès que l'un d'eux "
+              f"remonte d'au moins {R.get('ep_elan') or 15:g} % en {R.get('ep_min') or 5:g} min et fait un nouveau plus haut.")
+        achete = ep if src == ["📌 message épinglé"] else ep + " Et aussi : " + achete
     x = lambda v: f"×{v:g}".replace(".", ",")
     rev = (f"Moitié à {x(R['moitie_x'])}, " if R.get("moitie_x") else "") + ("pas d'objectif de gain" if R["tout_x"] >= 100 else f"tout à {x(R['tout_x'])}" if R["tout_x"] else f"moitié à ×2, le reste s'il recule de {c['top_recul']:g} %") + f". Stop −{R['stop']:g} %." + (f" Tout revendu au bout de {R['duree_max']:g} min." if R.get("duree_max") else "") + (f" 🔒 Dès {x(R['x1'])}, revendu s'il retombe au prix d'achat." if R.get("x1") else "")
     k = lambda v: f"{v / 1000:g} k$"

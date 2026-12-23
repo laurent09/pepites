@@ -412,10 +412,17 @@ class H(BaseHTTPRequestHandler):
             return self.envoyer(200, {"nom": nom, "role": role, "mail": comptes.mail_de(nom), "mail_pret": courriel.pret()})
         if self.path == "/api/points":   # 📝 les points des 6 h, écrits pour être lus par tout le monde (analyses/points.json)
             try:
-                with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "analyses", "points.json"), encoding="utf-8") as f:
-                    return self.envoyer(200, {"points": json.load(f)})
+                ici = os.path.join(os.path.dirname(os.path.abspath(__file__)), "analyses")
+                with open(os.path.join(ici, "points.json"), encoding="utf-8") as f:
+                    pts = json.load(f)
+                try:   # 📜 les règles que Claude suit (analyses/regles.json)
+                    with open(os.path.join(ici, "regles.json"), encoding="utf-8") as f:
+                        reg = json.load(f)
+                except (OSError, ValueError):
+                    reg = None
+                return self.envoyer(200, {"points": pts, "regles": reg})
             except (OSError, ValueError):
-                return self.envoyer(200, {"points": []})
+                return self.envoyer(200, {"points": [], "regles": None})
         if self.path == "/api/etat":
             journal = lire("journal.json", [])
             return self.envoyer(200, {

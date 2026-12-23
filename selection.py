@@ -315,7 +315,7 @@ def passage(tous, journal, now, c, marches):
     # acheter_sans_radar(tous, d, now, c, vus)   # 🧪 « TOP sans radar » retiré (demande du 20/12 : en déficit, ne sert plus)
     try:   # 🧪 labo : chaque stratégie avec ses propres réglages (fictif, ne touche à rien d'autre)
         import labo
-        labo.passage(tous, d, now, c, vus, marches)
+        labo.passage(tous, d, now, c, vus, marches, journal)
     except Exception as e:
         print(f"labo : {type(e).__name__} {e}")
     if not d.get("_esc1812"):   # une seule fois : les 4 escaliers deja achetes passent a « tout a x1,6 »
