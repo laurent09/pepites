@@ -86,6 +86,8 @@ CHAMPS = [
      "n", "×", 0.1, 0, 100, "💰 Revente", "top_x", "Elle vise des gains plus gros, mais plus de tokens retombent avant d'y arriver.", "Elle encaisse plus vite : petits gains, plus souvent."),
     ("moitie_x", "Revendre la moitié à", "Elle vend la MOITIÉ dès ce multiple, pour mettre une partie du gain à l'abri. Le reste suit la revente du dessus. Non = pas de vente de la moitié.",
      "n", "×", 0.05, 0, 10, "💰 Revente", None, "Elle sécurise plus tard (gains plus gros, mais moins souvent).", "Elle sécurise très tôt : protège mieux quand ça s'effondre juste après."),
+    ("x1", "Protéger le gain dès", "Dès que le prix a atteint ce multiple, elle revend tout s'il retombe au prix d'achat : un token qui a bien monté ne repasse jamais en perte. 0 = non. Ajouté le 23/12 pour laisser courir les grosses montées sans tout reperdre.",
+     "n", "×", 0.05, 0, 10, "💰 Revente", None, "Elle protège plus tard (laisse plus de place aux secousses).", "Elle protège très tôt : moins de pertes, mais revend parfois avant la vraie montée."),
     ("stop", "Stop : tout vendre si le prix perd", "Si le prix tombe de ce % sous le prix d'achat, elle vend tout pour limiter la perte.",
      "n", "%", 5, 10, 95, "💰 Revente", "sortie_chute", "Elle supporte plus les secousses, mais les pertes sont plus grosses.", "Elle coupe vite les pertes, mais vend parfois juste avant une remontée."),
     ("duree_max", "Revendre tout au bout de", "Durée maximum de garde : à ce moment-là, elle revend tout, quel que soit le prix. 0 = pas de limite. Les escaliers finissent presque toujours par chuter (la moitié dans les 1 h 45).",
@@ -101,10 +103,10 @@ def defauts(c):
     return {"src_alerte": True, "src_radar": True, "src_nouv": True, "src_precoce": True, "note_min": c["sel_note_min"], "frais_min": 15,
             "securite": True, "antirug_actif": bool(c["antirug_actif"]), "antirug_age_min": c["antirug_age_min"], "antirug_liq": c["antirug_liq"],
             "antirug_seuil": c["antirug_seuil"], "esc_actif": bool(c["esc_actif"]), "tout_x": c["top_x"], "moitie_x": 0,
-            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0, "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0, "h_debut": 0, "h_fin": 0}
+            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0, "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0, "h_debut": 0, "h_fin": 0, "x1": 0}
 
 NOUVEAUX = {"src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0,
-            "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0, "h_debut": 0, "h_fin": 0}   # champs ajoutés après la création de certaines stratégies
+            "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0, "h_debut": 0, "h_fin": 0, "x1": 0}   # champs ajoutés après la création de certaines stratégies
 
 def _lire(f, defaut):
     try:
@@ -148,7 +150,7 @@ def valider(regl, base):
         except (TypeError, ValueError):
             err.append(f"{lib} : nombre attendu")
             continue
-        if k in ("tout_x", "moitie_x") and v and v < 1.05:
+        if k in ("tout_x", "moitie_x", "x1") and v and v < 1.05:
             err.append(f"{lib} : 0 (non) ou au moins 1,05")
             continue
         if v < mn or v > mx:
@@ -220,6 +222,9 @@ def action(a, donnees, c):
         if conf.get("robot") == s["id"]:
             conf["robot"] = ""
         ss.remove(s)
+        ar = conf.setdefault("archives", [])   # 💾 on garde ses réglages pour pouvoir la remettre
+        ar.append({"nom": s["nom"], "regl": s["regl"], "cree": s.get("cree"), "supprime": time.time()})
+        del ar[:-300]
         d = _lire(FICHIER, {})
         (d.get("pos") or {}).pop(s["id"], None)
         _ecrire(FICHIER, d)
@@ -248,6 +253,8 @@ def regle(R, c, esc):
         g["moitie"] = R["moitie_x"]
     if R.get("duree_max"):
         g["temps"], g["temps_x"] = R["duree_max"] * 60, 99   # tout revendu au bout de la durée, quel que soit le prix
+    if R.get("x1"):
+        g["x1"] = R["x1"]   # 🔒 dès ×x1, revendu s'il retombe au prix d'achat
     return g
 
 def graine_1912(c):
@@ -827,6 +834,67 @@ def point_2312b(c):
     conf["_point2312b"] = True
     _ecrire(CONF, conf)
 
+RETIRES_2312C = ("🕰 Vraies tx · ×1,3 15 min", "🕰 Vraies tx · 10 à la fois", "🕰 Vraies tx · transactions ≥ 15 $",
+                 "🕰 Vraies tx · stop −10 %", "🕰 Vraies tx · ×1,5 10 min")
+MERES_2312C = [("🕰 Repéré âgé · ×1,5 5 min", {"liq_min": 0}), ("🕰 Repéré âgé · vraies tx", {"liq_min": 0, "tx_usd_min": 5})]
+SAUVES_2312C = ["🧾 Acheteurs ≥ 70 %", "🛒 Acheteurs ≥ 70 %", "🕰 Repéré âgé · caisse ≥ 15 k$", "🕰 Repéré âgé · vraies tx", "🕰 Repéré âgé · ×1,5 5 min"]
+ALERTES_2312C = [   # le message épinglé : 35 % des vraies alertes touchent ×2, 9 % ×5 (SOLC, SOLG ×21) ; revendre à ×1,5-×2 les rate
+    ("🚀 Alertes · laisse courir", {"tout_x": 0, "stop": 20}),
+    ("🚀 Alertes · moitié ×1,5 · laisse courir", {"moitie_x": 1.5, "tout_x": 0, "stop": 20}),
+    ("🚀 Alertes · laisse courir · 🔒 ×1,3", {"tout_x": 0, "stop": 20, "x1": 1.3}),
+    ("🚀 Alertes · laisse courir · stop −30 %", {"tout_x": 0, "stop": 30}),
+    ("🚀 Alertes < 100 k$ · laisse courir", {"tout_x": 0, "stop": 20, "mc_max": 100000}),
+]
+DIFF_2312C = [   # remplacent les 🕰 Vraies tx perdantes : grosses transactions / gros tokens, positifs par token sur les 2 périodes
+    ("💎 Grosses transactions ≥ 100 $", {"tx_usd_min": 100}),
+    ("💎 Grosses transactions ≥ 200 $", {"tx_usd_min": 200}),
+    ("💎 Valeur ≥ 100 k$ · tx ≥ 50 $", {"mc_min": 100000, "tx_usd_min": 50}),
+    ("💎 Valeur ≥ 100 k$ · ×1,3 15 min", {"mc_min": 100000, "tout_x": 1.3, "duree_max": 15}),
+    ("💎 Grosses tx ≥ 100 $ · laisse courir 🔒", {"tx_usd_min": 100, "tout_x": 0, "duree_max": 0, "x1": 1.3}),
+    ("🚀 Acheteurs ≥ 70 % · laisse courir 🔒", {"achats_min": 70, "tout_x": 0, "duree_max": 0, "x1": 1.3}),
+]
+
+def point_2312c(c):
+    """Une seule fois (demande de Laurent du 23/12 : garder les gagnantes, tester autre chose pour les perdantes, les gros gains du message épinglé)."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2312c"):
+        return
+    for s in list(conf.get("strats") or []):
+        if s["nom"] in RETIRES_2312C and conf.get("robot") != s["id"]:
+            action("supprimer", {"id": s["id"]}, c)
+    par_nom = lambda: {s["nom"]: s for s in _lire(CONF, {}).get("strats") or []}
+    n = par_nom()
+    ref_c, ref_a = n.get("🕰 Repéré âgé · caisse ≥ 15 k$"), n.get("🛒 Acheteurs ≥ 70 %")
+    lots = []
+    if ref_c:
+        lots += [(nom, dict(ref_c["regl"], **r), None) for nom, r in MERES_2312C]
+    if ref_a:
+        base_al = dict(ref_a["regl"], src_alerte=True, src_radar=False, src_nouv=False, src_precoce=False, achats_min=0, frais_min=180,
+                       garde_fou=False, securite=False, antirug_actif=False, duree_max=0)
+        lots += [(nom, dict(base_al, **r), None) for nom, r in ALERTES_2312C]
+        lots += [(nom, dict(ref_a["regl"], achats_min=0, **r) if "achats_min" not in r else dict(ref_a["regl"], **r), None) for nom, r in DIFF_2312C]
+    for nom, regl, _ in lots:
+        _, err = action("creer", {"nom": nom, "regl": regl}, c)
+        if err and "existe déjà" not in err:
+            print(f"labo point : {nom} : {err}")
+            return
+    n = par_nom()
+    for mere in SAUVES_2312C:
+        if mere in n:
+            nom = nom_propre("💾 " + mere)
+            _, err = action("creer", {"nom": nom, "regl": n[mere]["regl"]}, c)
+            if err and "existe déjà" not in err:
+                print(f"labo point : {nom} : {err}")
+                return
+            conf = _lire(CONF, {})
+            for s in conf["strats"]:
+                if s["nom"] == nom:
+                    s["frein"] = {"mere": n[mere]["id"]}
+            _ecrire(CONF, conf)
+    conf = _lire(CONF, {})
+    conf["_point2312c"] = True
+    _ecrire(CONF, conf)
+
 def passage(tous, dsel, now, c, vus, marches):
     import selection
     try:
@@ -853,6 +921,7 @@ def passage(tous, dsel, now, c, vus, marches):
         point_2212d(c)
         point_2312a(c)
         point_2312b(c)
+        point_2312c(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
@@ -876,6 +945,9 @@ def passage(tous, dsel, now, c, vus, marches):
             hd, hf = R.get("h_debut") or 0, R.get("h_fin") or 24
             if not (hd <= h < hf if hd < hf else (h >= hd or h < hf)):
                 continue
+        fr = s.get("frein")
+        if fr and not en_forme(toutes.get(fr.get("mere")) or [], c):
+            continue   # 💾 la stratégie mère perd en ce moment : la sauvegarde n'achète pas (elle garde ses gains)
         deja = {p["addr"] for p in pos if now - p["t"] < 3 * 86400}
         cands = sorted((t for t in tous or [] if (t.get("tag") or t.get("precoce")) and not t.get("attente") and R.get("src_" + source(t))
                         and (t.get("note") or 0) >= R["note_min"] and t.get("price") and t["addr"] not in deja and not t.get("deja")
@@ -944,6 +1016,17 @@ def passage(tous, dsel, now, c, vus, marches):
     d["pos"] = {k: [p for p in v if selection.ouverte(p) or now - p["t"] < 30 * 86400] for k, v in toutes.items() if k in ids}
     _ecrire(FICHIER, d)
 
+FREIN_RECUL = 0.05   # 💾 en SOL (≈ 5 % du départ) : la mère a reperdu ça depuis son plus haut → la sauvegarde s'arrête
+
+def en_forme(pos, c):
+    """💾 Vrai si la stratégie mère n'a pas reperdu plus de FREIN_RECUL depuis son plus haut (achats terminés)."""
+    import selection
+    e = m = 0.0
+    for p in sorted((p for p in pos if not selection.ouverte(p)), key=lambda p: p["t"]):
+        e += selection.resultat(p, c)
+        m = max(m, e)
+    return e >= m - FREIN_RECUL
+
 # ---------- pour le classement (wallets.py) ----------
 def positions(sid):
     return (_lire(FICHIER, {}).get("pos") or {}).get(sid) or []
@@ -955,7 +1038,7 @@ def textes(s, c):
     achete = (f"Tokens notés ⭐ {R['note_min']:g}/100 ou plus ({', '.join(src)}), {prot}." if src != ["🪜 escaliers"]
               else f"Les tokens qui commencent à monter en escalier 🪜{' « propre »' if R.get('esc_propre') else ''} (repérés par le guetteur), {prot}.")
     x = lambda v: f"×{v:g}".replace(".", ",")
-    rev = (f"Moitié à {x(R['moitie_x'])}, " if R.get("moitie_x") else "") + ("pas d'objectif de gain" if R["tout_x"] >= 100 else f"tout à {x(R['tout_x'])}" if R["tout_x"] else f"moitié à ×2, le reste s'il recule de {c['top_recul']:g} %") + f". Stop −{R['stop']:g} %." + (f" Tout revendu au bout de {R['duree_max']:g} min." if R.get("duree_max") else "")
+    rev = (f"Moitié à {x(R['moitie_x'])}, " if R.get("moitie_x") else "") + ("pas d'objectif de gain" if R["tout_x"] >= 100 else f"tout à {x(R['tout_x'])}" if R["tout_x"] else f"moitié à ×2, le reste s'il recule de {c['top_recul']:g} %") + f". Stop −{R['stop']:g} %." + (f" Tout revendu au bout de {R['duree_max']:g} min." if R.get("duree_max") else "") + (f" 🔒 Dès {x(R['x1'])}, revendu s'il retombe au prix d'achat." if R.get("x1") else "")
     k = lambda v: f"{v / 1000:g} k$"
     if R.get("mc_min") or R.get("mc_max"):
         achete += f" Valeur entre {k(R.get('mc_min') or 0)} et {k(R['mc_max']) if R.get('mc_max') else '∞'}."
@@ -981,4 +1064,8 @@ def textes(s, c):
         achete += f" Volume au plus {R['vol_mc_max']:g} fois la valeur du token.".replace(".", ",", 1) if R['vol_mc_max'] % 1 else f" Volume au plus {R['vol_mc_max']:g} fois la valeur du token."
     if R.get("age_min") or R.get("age_max"):
         achete += f" Seulement les tokens âgés de {R.get('age_min') or 0:g}" + (f" à {R['age_max']:g} min." if R.get("age_max") else " min ou plus.")
+    if s.get("frein"):   # 💾 sauvegarde d'une stratégie gagnante
+        mere = next((x["nom"] for x in _lire(CONF, {}).get("strats") or [] if x["id"] == s["frein"].get("mere")), "sa stratégie mère")
+        achete = (f"💾 Sauvegarde de « {mere} » : mêmes réglages, mais elle s'arrête d'acheter dès que « {mere} » a reperdu "
+                  f"plus de {str(FREIN_RECUL).replace('.', ',')} SOL (≈ 5 %) depuis son plus haut, et reprend quand elle remonte. " + achete)
     return achete, rev

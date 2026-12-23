@@ -1,5 +1,133 @@
 [
  {
+  "id": "2312-1100",
+  "date": "23/12/2026 · 11h00",
+  "titre": "Garder les gagnantes, freiner quand elles perdent, et viser les gros gains des alertes",
+  "en_bref": "Demande de Laurent : garder et sauvegarder les stratégies qui ont gagné, tester les améliorations sur des copies, changer complètement les perdantes, et regarder les gros gains du message épinglé. Trois nouveautés : 💾 des « sauvegardes » qui s'arrêtent d'acheter quand leur stratégie mère perd ; 🚀 des stratégies qui achètent les vraies alertes et laissent courir les grosses montées ; 💎 des tests complètement différents à la place des perdantes.",
+  "meteo": "Froide en fin de matinée (≈ 45 sur 100).",
+  "sections": [
+   {
+    "t": "📈 Est-ce qu'on progresse ?",
+    "p": [
+     "Pas encore : 4 stratégies au-dessus de 1 ce matin, contre 10 hier soir. C'est pour ça qu'on change de méthode : les gagnantes retombaient parce qu'elles continuaient d'acheter pendant que le marché leur était défavorable."
+    ]
+   },
+   {
+    "t": "🔍 Chaque stratégie gagnante : son plus haut et pourquoi elle est retombée",
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Plus haut",
+      "Maintenant",
+      "Ce qui l'a fait retomber"
+     ],
+     "lignes": [
+      [
+       "🕰 Repéré âgé · vraies tx",
+       "**1,181** (22/12 20h38)",
+       "0,861 (retirée à 8h47)",
+       "18 achats après son plus haut : 11 tokens qui n'ont pas bougé, 7 stops (RESONODE −42 %, UNKNOWNINU −38 %, Clint −37 %)."
+      ],
+      [
+       "🕰 Repéré âgé · ×1,5 5 min",
+       "1,167 (22/12 20h38)",
+       "0,746 (retirée)",
+       "23 achats après : 15 pas montés, 7 stops, 1 effondrement (GOD IS GOOD)."
+      ],
+      [
+       "🌙 Acheteurs ≥ 60 % · élan · journée",
+       "1,123 (22/12 15h36)",
+       "0,720 (retirée)",
+       "2 effondrements dès 16h (shiboboi, shit)."
+      ],
+      [
+       "🛒 Acheteurs ≥ 70 %",
+       "1,119 (21/12 19h40)",
+       "1,025",
+       "58 achats après : surtout des tokens qui ne bougent pas, 3 effondrements (E/AUT, shiboboi, SKYE). Elle tient, mais ne monte plus."
+      ],
+      [
+       "🧾 Acheteurs ≥ 70 %",
+       "1,110 (22/12 21h11)",
+       "1,058",
+       "18 achats après : 2 effondrements (E/AUT, SKYE) et ZOLC −55 %."
+      ],
+      [
+       "🕰 Repéré âgé · caisse ≥ 15 k$",
+       "1,106 (22/12 14h51)",
+       "0,972",
+       "22 achats après : 19 pas montés, 3 stops."
+      ]
+     ]
+    },
+    "p": [
+     "**La leçon** : leurs réglages n'ont pas changé ; c'est le marché qui a changé. Une stratégie qui gagne le soir peut perdre le lendemain matin. Un vrai trader s'arrête quand sa méthode ne marche plus, et reprend quand elle remarche."
+    ]
+   },
+   {
+    "t": "💾 Le frein « sauvegarde » (testé sur les vrais achats avant de l'installer)",
+    "p": [
+     "Chaque gagnante a maintenant une copie 💾 avec exactement les mêmes réglages. Différence : la copie **arrête d'acheter dès que la stratégie mère a reperdu plus de 0,05 SOL (≈ 5 %) depuis son plus haut**, et elle reprend quand la mère remonte. La mère continue d'acheter : elle sert d'éclaireur.",
+     "Testé sur les achats réels de 37 stratégies : sans frein −11,3 SOL au total, avec le frein **−2,1 SOL**. Sur 🕰 Repéré âgé · vraies tx, le frein aurait donné **+0,12 au lieu de −0,14**, et sur 🕰 ×1,5 5 min **+0,10 au lieu de −0,26**. Mais sur 🛒 Acheteurs ≥ 70 %, il aurait fait pire (−0,25 au lieu de +0,03). C'est pour ça qu'on le teste à côté de l'original, jamais à sa place.",
+     "Les deux 🕰 retirées ce matin sont remises (elles repartent de zéro, leurs anciens achats sont perdus) avec leur 💾. Désormais, les réglages de toute stratégie retirée sont gardés, pour pouvoir la remettre."
+    ],
+    "liste": [
+     "💾 🧾 Acheteurs ≥ 70 %",
+     "💾 🛒 Acheteurs ≥ 70 %",
+     "💾 🕰 Repéré âgé · caisse ≥ 15 k$",
+     "💾 🕰 Repéré âgé · vraies tx (+ l'originale remise)",
+     "💾 🕰 Repéré âgé · ×1,5 5 min (+ l'originale remise)"
+    ]
+   },
+   {
+    "t": "🚀 Les gros gains du message épinglé",
+    "p": [
+     "Le message épinglé « Pépites en cours » montre les vraies alertes. Certaines font énormément : **SOLC** (plus haut ×21), **SOLG** (×21), **Cheese** (×6,8), **総** (×6,2), **Qavvi** (×5,4), **Grinch** (×4,3), **MONA** (×3,5), **DOUGH** (×3,1).",
+     "Sur 201 alertes de plus d'1 h : **35 % ont touché ×2, 19 % ×3, 9 % ×5**. Mais nos stratégies du labo ne les achetaient presque pas (elles prennent les tokens du radar), et les wallets qui suivent les alertes (A3, A4, A5) perdent quand même. Ils revendent tout à ×2, donc ils ratent les ×20 (SOLC vendu à ×2,01), et ils encaissent −55 % sur celles qui retombent.",
+     "Nouvelle façon de revendre, déjà prévue par le robot : **la moitié à ×2, encore une moitié à ×5 et ×10, et le reste dès que le prix recule de 20 % depuis son plus haut**, avec un stop à −20 % (au lieu de −50 %). Nouvelle protection 🔒 : dès ×1,3, on revend si le prix retombe au prix d'achat, donc un token qui a bien monté ne repasse jamais en perte."
+    ],
+    "liste": [
+     "🚀 Alertes · laisse courir",
+     "🚀 Alertes · moitié ×1,5 · laisse courir",
+     "🚀 Alertes · laisse courir · 🔒 ×1,3",
+     "🚀 Alertes · laisse courir · stop −30 %",
+     "🚀 Alertes < 100 k$ · laisse courir (les « TOT » touchent le plus souvent ×2)",
+     "🚀 Acheteurs ≥ 70 % · laisse courir 🔒 (la meilleure du radar, avec la revente des gros gains)"
+    ]
+   },
+   {
+    "t": "💎 Les perdantes : changer complètement",
+    "p": [
+     "Les 5 🕰 « Vraies tx » (×1,3 15 min, 10 à la fois, transactions ≥ 15 $, stop −10 %, ×1,5 10 min) n'ont jamais été au-dessus de leur départ (0,70 à 0,82, 20 achats chacune). **Pourquoi** : elles achetaient toutes les mêmes petits tokens de 12-18 minutes, qui baissent juste après. Les changer de revente ne servait à rien. Elles sont retirées (réglages gardés).",
+     "À la place, une idée complètement différente, trouvée sur 2 225 achats : les tokens avec de **grosses transactions** (en moyenne 100 $ ou plus par échange, donc de vrais acheteurs avec de l'argent) font +4 à +5 % par token sur les deux périodes, 0 effondrement depuis hier soir. Les petites transactions (moins de 20 $) font −22 %."
+    ],
+    "liste": [
+     "💎 Grosses transactions ≥ 100 $",
+     "💎 Grosses transactions ≥ 200 $",
+     "💎 Valeur ≥ 100 k$ · tx ≥ 50 $",
+     "💎 Valeur ≥ 100 k$ · ×1,3 15 min",
+     "💎 Grosses tx ≥ 100 $ · laisse courir 🔒"
+    ]
+   },
+   {
+    "t": "🧭 La méthode (ce que Laurent a demandé)",
+    "liste": [
+     "Garder et sauvegarder ce qui gagne ; essayer les améliorations sur des copies ; si ça ne marche pas, revenir à l'originale et essayer autre chose.",
+     "Étudier chaque perdante et la remplacer par un test complètement différent.",
+     "Ne jamais retirer une stratégie en positif ; comparer chaque jour à la veille.",
+     "Ne dire « ça marche » qu'avec au moins 50 tokens différents et 2 périodes séparées."
+    ]
+   },
+   {
+    "t": "⏭ La suite",
+    "liste": [
+     "Au point de 14h47 : comparer chaque 💾 à sa mère, chaque 🚀 aux autres, et les 💎 aux anciennes.",
+     "Le robot reste en pause."
+    ]
+   }
+  ]
+ },
+ {
   "id": "2312-0847",
   "date": "23/12/2026 · 08h47",
   "titre": "Je m'étais trompé : la règle « repéré âgé » ne tient pas",
