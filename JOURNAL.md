@@ -34,6 +34,47 @@ Comment le mettre à jour (à la fin, avant de publier) :
    - 23/12 9h41 : « analyser chaque stratégie séparément ; quand elle fonctionne, la garder, la sauvegarder, essayer de l'améliorer ; si ça ne marche pas on la remet et on change ; les négatives : étudier pourquoi et changer complètement, un nouveau test différent pour chacune ».
    - 23/12 : « regarde les tokens du message épinglé, certains font de très gros gains, et dis-moi s'il y a quelque chose à faire avec certaines stratégies ».
 
+**📚 TOUT CE QUE LAURENT A DIT SUR COMMENT ANALYSER ET RÉFLÉCHIR (relu dans les 260 messages du 15/12 au 23/12 — à suivre en plus de la méthode ci-dessus)**
+A. Trouver les pépites
+- 15/12 : « analyse ce token, je veux trouver d'autres pépites comme celui-là : comment savoir quand ça sort, qu'est-ce qui fait que ça explose, comment en trouver d'autres ».
+- 15/12 : « comment rentrer sous les 100 000 de market cap et être sûr que ça va pumper ».
+- 15/12 : « regarde ça, qu'est-ce qui fait que lui il a explosé d'un coup ? » ; « en combien de temps il est monté, en combien de temps un bot d'achat réagirait ».
+- 16/12 : « analyse le dernier token et pourquoi on ne l'a pas vu » ; « est-ce qu'on l'aurait vu pendant le pump ? » ; « il y a eu un réveil de ouf, on aurait dû se réveiller plus tôt, surtout quand on dézoome ».
+- 16/12 : « la tendance trouve des tokens qui explosent trop tard » ; « je me demande s'il achète assez tôt » ; « une pré-analyse pour faire plus d'achats tôt et trouver plus de tokens ».
+- 17/12 : « analyser s'il a vu trop tard » ; « en réel on ne l'a pas fait : il faut arriver à rentrer plus tôt ».
+- 17/12 : « ce genre de token (HJUR…), il faudrait arriver à les choper pour faire des ×2 ; on n'est pas sur du long terme ».
+- 18/12 : « découvrir 10 fois plus de tokens, c'est super méga important » ; « trouver une façon de sélectionner les tokens, on a beaucoup plus de choix ».
+- 16/12 : « ne cherche pas au-dessus de 5 M$ de valeur ».
+- 15/12 : « l'engouement sur X : plus il y en a, plus les gens veulent acheter » ; « analyse complète du token : la source est-elle fiable, la chaîne X, le Telegram, ce qui se dit dessus ».
+- 15/12 : « des analyses sur des tokens passés, un mois en arrière, pour voir si ça fonctionne ».
+B. La revente et les gains
+- 16/12 : « revendre à ×1 pour éviter les pertes » ; « faire au minimum ×2 et revendre à ×1 » (→ protection 🔒 x1, 23/12).
+- 16/12 : « il y a des tokens épinglés qui pourraient encore pumper, ils ont fait de grosses poussées dans la nuit » ; 23/12 : « regarde le message épinglé, certains font de très gros gains ».
+- 17/12 : « il faut être en gain, même de pas beaucoup ».
+- 18/12 : « avec 15 min, est-ce qu'on aurait gagné autant sur les gagnants ? On a fait des ×5 ? Donc on aurait gagné moins » (ne pas couper trop tôt les grosses montées).
+- 18/12 : « ×1,6 c'est bien » ; 19/12 : « avec les frais on ne va pas gagner ? ×1,3 on va gagner avec les frais ? » (toujours compter les frais).
+- 19/12 : « il ne doit pas y avoir d'écart entre le prix d'achat et le vrai prix » ; « le rendre rapide pour qu'il gagne, et fiable ».
+C. Les rugs et les perdants
+- 18/12 : « analyser les tokens qui rug comme ceux qu'on a eus, pour mettre un anti-rug » ; « c'étaient des rugs programmés » ; « calculer les achats à la minute différemment des autres tokens, il doit y avoir une solution pour les identifier ».
+- 18/12 : « analyse les charts » ; « ce sont des tokens où il y a de quoi se faire de l'argent, mais il faut sortir ».
+- 19/12 : « il y a tellement de rugs en escalier qu'il est largement possible de faire de l'argent dessus » ; « avoir une moyenne sur 70-80 % des tokens : combien de temps il dure, à quel moment il chute » ; « analyser tout ce qui est volume, plein de petites choses, pour avoir des signes » ; « savoir comment tomber sur ces tokens ».
+- 19/12 : « une stratégie pour rentrer dans un token qui commence à monter en escalier et vendre au bout d'un certain temps ».
+- 19/12 : « le gardien doit analyser le token qui a plongé pour voir s'il faut modifier la stratégie ».
+- 20/12 : « garde ces analyses, il faudra les étudier » ; « essayer de gagner sur les tokens perdants ou qui rug ».
+D. Les stratégies et les wallets
+- 18/12 : « réfléchir comme quelqu'un qui veut à tout prix réussir et faire de l'argent, trouver la bonne méthode, parce qu'elle existe ; explorer toutes les possibilités ».
+- 18/12 : « voir quel wallet rapporte le mieux, en garder 1 à 3 max » ; « quelle méthode fonctionne et laquelle ne fonctionne pas ».
+- 19/12 : « chaque stratégie a ses propres réglages (radar, anti-rug…) pour en laisser passer dans certaines et trouver une méthode différente gagnante, SANS TOUCHER à nos stratégies gagnantes ».
+- 19/12 : « quand on fait un changement comme ça, repartir à zéro » ; « pourquoi le robot a moins gagné que la stratégie ? » ; « pourquoi toujours pas d'achat ? ».
+- 19/12 : « regarde cet après-midi on était nettement plus haut, et depuis on a perdu énormément : regarde la stratégie et le wallet » (regarder le plus haut et depuis quand ça baisse).
+- 19/12-20/12 : « fais plusieurs analyses, étudie tout en profondeur, vois ce qui ne va pas » ; « une analyse poussée de long en large et en travers ».
+- 20/12 : « enlève les stratégies qui perdent beaucoup, pour ne pas se mélanger », puis « non, pas encore, il faut trouver d'autres stratégies, en essayer plein ».
+- 20/12 : « je ne sais pas ce que tu as changé mais ça ne va pas : tu les as enlevées ? Il y en avait en positif » (ne jamais enlever une positive).
+- 21/12 : « hier avant 20h il y avait un wallet qui marchait très très bien, c'était lequel ? » (garder la trace des meilleures).
+E. Comment me le montrer
+- 17/12-19/12 : tout doit être clair et précis au premier coup d'œil ; voir quel wallet achète et vend, avec quelle méthode ; les gains et les pertes en argent.
+- 21/12 : un graphique comme DexScreener (1 min, 5 min, 15 min, 1 h, 4 h) pour chaque token acheté.
+
 **Règle du 22/12 (Laurent : « augmenter de jour en jour », « garder les wallets en positif »)** : objectif = que les gains montent CHAQUE JOUR. À chaque point : comparer à la veille (meilleur solde, nombre de stratégies au-dessus de 1, gain moyen par achat des 6 dernières heures) et dire si on progresse ; ne JAMAIS retirer ni remettre à zéro une stratégie en positif (solde > 1) ; toujours relire tout ce que Laurent a demandé (JOURNAL, règles) avant d'agir ; chercher sans arrêt la meilleure stratégie en partant de celles qui gagnent (copies, croisements), pas de zéro.
 
 **Règle du 21/12 (pour toutes les prochaines fois)** : à chaque point, pour CHAQUE stratégie, répondre à : pourquoi elle est dans cet état ? pourquoi zéro achat (quel filtre bloque) ? pourquoi elle baisse et depuis quand ? qu'a-t-elle acheté et que sont devenus ces tokens ? quelle correction ?
