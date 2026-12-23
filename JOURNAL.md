@@ -24,6 +24,15 @@ Comment le mettre à jour (à la fin, avant de publier) :
 11. Ne pas dérégler le robot avant ses réglages : robot, vrai argent, 🎯 TOP, alertes publiées et Telegram = toujours son « oui » (20/12).
 12. Publier les améliorations sans redemander, avec captures (21/12) ; écrire chaque point dans 🧠 Analyses, clair pour n'importe qui (21-22/12).
 13. Ne pas dire « confirmé » trop vite : au moins 50 tokens différents et 2 périodes séparées (leçon du 23/12 8h47).
+14. Les mots exacts de Laurent (à suivre à la lettre — « depuis que je t'avais dit ça on était en positif ») :
+   - 20/12 16h16 : « lorsque tu fais le point je te laisse libre de refaire comme on a fait juste avant la grosse analyse et voir ce qu'on change et tester de nouvelles stratégies et les installer, c'est important d'en avoir plein ; toutes les 6 h tu refais l'analyse sur les tokens des stratégies, tu améliores pour que ce soit parfait et tu recommences, tu me fais un récap à chaque fois ».
+   - 20/12 16h22 : « tu gardes toujours un but précis, penser comme un trader qui veut faire de l'argent sur n'importe quel truc, mais il faut être en positif tout le temps ».
+   - 20/12 16h23 : « une analyse poussée sur chaque token : le point d'entrée, le plus haut, le milieu, le pic, s'il rug, tout ; le volume, la façon dont il monte en escalier, combien de temps, l'heure ; le plus de détails possible et inimaginable ».
+   - 21/12 15h10 : « beaucoup plus de stratégies différentes d'un coup, plus d'analyses d'un coup ».
+   - 21/12 15h38 : « te poser la question à chaque fois : pourquoi la stratégie est comme ça, pourquoi elle n'a pas d'achat, pourquoi elle baisse, depuis combien de temps, qu'est-ce qu'elle a fait — pour toutes les prochaines fois ».
+   - 22/12 19h11 : « augmenter de jour en jour, chercher la meilleure stratégie, repenser à tout ce que je t'ai dit, garder les wallets en positif ».
+   - 23/12 9h41 : « analyser chaque stratégie séparément ; quand elle fonctionne, la garder, la sauvegarder, essayer de l'améliorer ; si ça ne marche pas on la remet et on change ; les négatives : étudier pourquoi et changer complètement, un nouveau test différent pour chacune ».
+   - 23/12 : « regarde les tokens du message épinglé, certains font de très gros gains, et dis-moi s'il y a quelque chose à faire avec certaines stratégies ».
 
 **Règle du 22/12 (Laurent : « augmenter de jour en jour », « garder les wallets en positif »)** : objectif = que les gains montent CHAQUE JOUR. À chaque point : comparer à la veille (meilleur solde, nombre de stratégies au-dessus de 1, gain moyen par achat des 6 dernières heures) et dire si on progresse ; ne JAMAIS retirer ni remettre à zéro une stratégie en positif (solde > 1) ; toujours relire tout ce que Laurent a demandé (JOURNAL, règles) avant d'agir ; chercher sans arrêt la meilleure stratégie en partant de celles qui gagnent (copies, croisements), pas de zéro.
 
