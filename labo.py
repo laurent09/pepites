@@ -796,6 +796,37 @@ def point_2312a(c):
     conf["_point2312a"] = True
     _ecrire(CONF, conf)
 
+RETIRES_2312B = ("🕰 Repéré âgé · ×1,5 5 min", "🕰 Repéré âgé · ×1,3 15 min", "🕰 Repéré âgé · vraies tx · ×2 15 min",
+                 "🕰 Repéré âgé · vraies tx", "🌙 Repéré âgé · ×2 15 min · journée", "🌙 Âge 10-30 min · vraies tx · journée",
+                 "🌙 Acheteurs ≥ 60 % · élan · journée")
+LOT_2312B = [   # point du 23/12 8h47 : 🕰 cassé hors échantillon (−18 %/achat depuis 21h) ; seules les « acheteurs ≥ 70 % » tiennent 2 jours
+    ("🛒 Acheteurs ≥ 80 %", {"achats_min": 80}),
+    ("🛒 Acheteurs ≥ 70 % · valeur ≥ 100 k$", {"mc_min": 100000}),
+    ("🛒 Acheteurs ≥ 70 % · ×1,3 5 min", {"tout_x": 1.3}),
+    ("🛒 Acheteurs ≥ 70 % · stop −10 %", {"stop": 10}),
+    ("🛒 Acheteurs ≥ 70 % · repéré ≥ 1 h", {"age_vu_min": 60}),
+]
+
+def point_2312b(c):
+    """Une seule fois (point du 23/12 8h47) : 7 perdantes retirées (≥ 22 achats, solde < 0,87), 5 variantes de 🛒 Acheteurs ≥ 70 %."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2312b"):
+        return
+    for s in list(conf.get("strats") or []):
+        if s["nom"] in RETIRES_2312B and conf.get("robot") != s["id"]:
+            action("supprimer", {"id": s["id"]}, c)
+    conf = _lire(CONF, {})
+    ref = next((s for s in conf.get("strats") or [] if s["nom"] == "🛒 Acheteurs ≥ 70 %"), None)
+    if ref:
+        for nom, regl in LOT_2312B:
+            _, err = action("creer", {"nom": nom, "regl": dict(ref["regl"], **regl)}, c)
+            if err and "existe déjà" not in err:
+                print(f"labo point : {nom} : {err}")
+                return
+    conf = _lire(CONF, {})
+    conf["_point2312b"] = True
+    _ecrire(CONF, conf)
+
 def passage(tous, dsel, now, c, vus, marches):
     import selection
     try:
@@ -821,6 +852,7 @@ def passage(tous, dsel, now, c, vus, marches):
         point_2212c(c)
         point_2212d(c)
         point_2312a(c)
+        point_2312b(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()

@@ -1,5 +1,201 @@
 [
  {
+  "id": "2312-0847",
+  "date": "23/12/2026 · 08h47",
+  "titre": "Je m'étais trompé : la règle « repéré âgé » ne tient pas",
+  "en_bref": "Mauvaise matinée : 139 achats, −23 % par achat. Les stratégies 🕰 « repéré âgé », en tête hier soir, ont toutes chuté. Leur bon résultat d'avant reposait sur trop peu de tokens différents (≈ 28) : c'était en partie de la chance. Depuis 21h hier, ces achats font −18 %. Les seules qui tiennent depuis 2 jours sont les « Acheteurs ≥ 70 % ». 7 perdantes retirées, 5 variantes des « Acheteurs ≥ 70 % » créées.",
+  "meteo": "Chaude entre 4h et 6h30 (63 à 71 sur 100), puis froide vers 8h (44).",
+  "sections": [
+   {
+    "t": "📈 Est-ce qu'on progresse ?",
+    "tableau": {
+     "tete": [
+      "",
+      "Hier 8h47",
+      "Aujourd'hui 8h47"
+     ],
+     "lignes": [
+      [
+       "Meilleure stratégie",
+       "≈ 1,09",
+       "1,054"
+      ],
+      [
+       "Stratégies au-dessus de 1",
+       "≈ 6",
+       "4"
+      ],
+      [
+       "Résultat par achat (6 dernières heures)",
+       "≈ −10 %",
+       "**−23 %**"
+      ],
+      [
+       "Effondrements dans la nuit",
+       "≈ 1",
+       "0"
+      ]
+     ]
+    },
+    "p": [
+     "**Non, on recule ce matin.** Plus d'effondrements, mais beaucoup de stops (revente automatique à −20 %). Je l'explique honnêtement ci-dessous et je change de piste."
+    ]
+   },
+   {
+    "t": "🔍 Ce qui s'est passé (3h à 9h)",
+    "p": [
+     "6 tokens ont fait presque toute la perte, chacun acheté par 14 à 17 stratégies en même temps : **RESONODE** (3h34, −42 %), **Clint** (3h06, −37 %), **UNKNOWNINU** (5h20, −36 %), **GDOG** (4h17, −31 %), **JOE** (4h25, −25 %), **BEAN** (6h21, −22 %).",
+     "Leur point commun : des **petits tokens** (valeur 40 à 67 000 $) repérés vers **12 à 18 minutes** de vie. Ils passaient donc le filtre 🕰 (≥ 9 min)… puis ils ont baissé juste après l'achat.",
+     "Les bons coups, plutôt de **gros tokens** : **ZEPE** (+33 %, valeur 140 000 $), **ZECC** (+31 %, 159 000 $), **GOD IS GOOD** (+33 %)."
+    ]
+   },
+   {
+    "t": "📊 Avant / après hier 21h (2 225 achats)",
+    "tableau": {
+     "tete": [
+      "Groupe",
+      "Avant 21h",
+      "Après 21h"
+     ],
+     "lignes": [
+      [
+       "Repérés à 9 min ou plus, vraies transactions",
+       "+6,8 % (46 tokens)",
+       "**−18,9 %** (17 tokens)"
+      ],
+      [
+       "Stratégies 🕰",
+       "+1,4 %",
+       "**−18 %**"
+      ],
+      [
+       "Repérés à moins de 9 min",
+       "−17,4 %",
+       "−6,7 %"
+      ],
+      [
+       "Valeur ≥ 100 000 $",
+       "−2,5 %",
+       "−2,2 %"
+      ],
+      [
+       "Stratégies « Acheteurs ≥ 70 % »",
+       "+0,2 %",
+       "−1,6 %"
+      ]
+     ]
+    },
+    "p": [
+     "**Ce que j'en retiens** : la règle « repéré âgé » protège bien des effondrements (toujours ≈ 0), mais elle ne fait pas gagner. Hier soir elle avait l'air très bonne sur 1 904 achats, mais ceux-ci ne portaient que sur ≈ 28 tokens différents, et 15 stratégies achetaient les mêmes : un seul mauvais token suffit à faire chuter toute la famille.",
+     "Ce qui est **stable** sur les deux périodes : les gros tokens (valeur ≥ 100 000 $) perdent peu (≈ −2 %), et les « Acheteurs ≥ 70 % » restent autour de zéro. C'est là qu'on cherche maintenant.",
+     "Leçon pour la suite : je ne dis plus « confirmé » avant d'avoir au moins 50 tokens différents ET deux périodes séparées."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "**7 retirées** (plus de 20 achats, toutes sous 0,87) : 🕰 Repéré âgé · ×1,5 5 min (0,75), 🕰 ×1,3 15 min (0,63), 🕰 vraies tx · ×2 15 min (0,62), 🕰 Repéré âgé · vraies tx (0,86 ; était à 1,17 hier soir), 🌙 ×2 15 min · journée (0,79), 🌙 Âge 10-30 min (0,65), 🌙 Acheteurs ≥ 60 % · élan (0,72).",
+     "**5 nouvelles**, toutes des variantes de 🛒 Acheteurs ≥ 70 % (la seule qui tient depuis le 21/12) : ≥ 80 % d'acheteurs ; + valeur ≥ 100 000 $ ; revente à ×1,3 ; stop −10 % ; seulement les tokens repérés à plus d'1 h.",
+     "Les 🕰 « Vraies tx » plus récentes (moins de 20 achats) restent encore, pour être jugées au prochain point.",
+     "Aucune stratégie en positif n'a été touchée."
+    ]
+   },
+   {
+    "t": "📋 Chaque stratégie : où elle en est et pourquoi",
+    "p": [
+     "Solde de départ 1,000. Chiffres à 8h48."
+    ],
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Solde (achats)",
+      "Pourquoi"
+     ],
+     "lignes": [
+      [
+       "⏩ Entrées plus tôt",
+       "1,054 (7)",
+       "Aucun achat depuis 2 jours : sa source (tokens vus très tôt) est presque vide."
+      ],
+      [
+       "🧾 Acheteurs ≥ 70 %",
+       "**1,045** (36)",
+       "+0,01 ce matin : la plus solide."
+      ],
+      [
+       "🌐 Réseaux · acheteurs",
+       "1,032 (7)",
+       "Aucun achat depuis hier matin : trop stricte (réseaux sociaux + acheteurs)."
+      ],
+      [
+       "🛒 Acheteurs ≥ 70 %",
+       "1,012 (65)",
+       "+0,01 ce matin, tient depuis le 21/12."
+      ],
+      [
+       "🕰 Vraies tx · acheteurs ≥ 70 %",
+       "0,967 (2)",
+       "Presque pas d'achats : peu de tokens âgés avec 70 % d'acheteurs."
+      ],
+      [
+       "🕰 Repéré âgé · caisse ≥ 15 k$",
+       "0,942 (23)",
+       "−0,10 ce matin (stops). Gardée : se rapproche des « gros tokens »."
+      ],
+      [
+       "🕰 Repéré âgé · acheteurs ≥ 60 %",
+       "0,924 (12)",
+       "0 gagnant sur 12."
+      ],
+      [
+       "🕰 Vraies tx · élan +10 % / +5 %",
+       "0,886 / 0,870 (5)",
+       "Créées cette nuit : 4 stops, l'élan n'a pas aidé."
+      ],
+      [
+       "🌙 Acheteurs ≥ 70 % · journée",
+       "0,869 (16)",
+       "Moins bien que l'original (1,012)."
+      ],
+      [
+       "🕰 Vraies tx · ×1,2 / repéré ≥ 15 min / journée",
+       "0,81 / 0,81 / 0,78",
+       "Toutes touchées par les mêmes stops du matin."
+      ],
+      [
+       "🕰 Vraies tx · stop −10 % / ×1,5 10 min / ≥ 15 $ / 10 à la fois / ×1,3 15 min",
+       "0,62 à 0,72 (≈ 19)",
+       "Achètent les mêmes tokens ; retirées au prochain point si elles restent basses."
+      ],
+      [
+       "⚡ 3-10 min · petits gains",
+       "0,061 (131)",
+       "Celle du robot (en pause). On n'y touche pas sans ton accord."
+      ],
+      [
+       "🛒 Acheteurs ≥ 80 % / ≥ 100 k$ / ×1,3 / stop −10 % / repéré ≥ 1 h",
+       "1,000 (0)",
+       "Installées à 9h."
+      ]
+     ]
+    }
+   },
+   {
+    "t": "🤖 Le robot",
+    "p": [
+     "Il reste en pause. Je ne conseille aucune stratégie pour lui tant qu'aucune n'a tenu au moins 2 jours avec plus de 50 tokens différents."
+    ]
+   },
+   {
+    "t": "⏭ La suite",
+    "liste": [
+     "Au point de 14h47 : comparer les 5 nouvelles « Acheteurs ≥ 70 % » à l'originale.",
+     "Chercher pourquoi les gros tokens (≥ 100 000 $) perdent peu, et comment les faire gagner (revente, élan)."
+    ]
+   }
+  ]
+ },
+ {
   "id": "2312-0247",
   "date": "23/12/2026 · 02h47",
   "titre": "Plus de pièges, mais des tokens qui « dorment »",

@@ -33,6 +33,11 @@
 - Rugs : volume/valeur ≥ 2 → 30-38 % ; < 2 → 7-9 %. Échange moyen 100-200 $ → 45 %. Hors pump.fun 19 % vs pump.fun 9 %.
 - Hors pump.fun + volume/valeur < 2 : +3,4 % (A +5,9 / B +0,8, n = 137).
 
+### 23/12 8h47 — 🕰 invalidé hors échantillon
+- 3h-9h : 139 achats, 17 tokens, −23,1 %/achat ; RESONODE, Clint, UNKNOWNINU, GDOG, JOE, BEAN (mc 40-67k, repérés 12-18 min) : stops pour 14-17 stratégies chacun.
+- Coupure 22/12 21h : vu ≥ 9 & ≥ 5 $/tx +6,8 % (n 360, 46 tok) → −18,9 % (n 224, 17 tok) ; mc ≥ 100k −2,5 % → −2,2 % ; acheteurs ≥ 70 % +0,2 % → −1,6 %.
+- Leçon : effectif en tokens distincts trop faible + achats corrélés entre stratégies. Exiger ≥ 50 tokens distincts et 2 périodes séparées.
+
 ### 23/12 2h47 — point des 6 h : les 🕰 achètent des tokens endormis
 - 21h-3h : 182 achats, 29 tokens, −9,8 %/achat, 2 rugs (repérés < 3 min).
 - 🕰 (262 achats, ≈ 35 tokens) : −4,1 % ; sorties : pas monté 74 % (−3,6 %, ×1,02), objectif 8 % (+50 %), stop 18 % (−29 %), rug 0.
