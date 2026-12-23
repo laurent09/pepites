@@ -33,6 +33,10 @@
 - Rugs : volume/valeur ≥ 2 → 30-38 % ; < 2 → 7-9 %. Échange moyen 100-200 $ → 45 %. Hors pump.fun 19 % vs pump.fun 9 %.
 - Hors pump.fun + volume/valeur < 2 : +3,4 % (A +5,9 / B +0,8, n = 137).
 
+### 23/12 14h47 — 📌 et « N min ou laisse courir »
+- 9h-15h : 108 achats, 14 tokens, −5,0 %/achat, −5,6 %/token. Pièges VAR, CSM ($/tx = 1) : −97 % chez 🚀 laisse courir, −5 % chez l'original revendu à 5 min.
+- $/tx ≥ 100 : 40 tokens depuis 11h mais mc ≈ 16 k$ (pré-migration), refusés par le garde-fou → 💎 0 achat.
+
 ### 23/12 8h47 — 🕰 invalidé hors échantillon
 - 3h-9h : 139 achats, 17 tokens, −23,1 %/achat ; RESONODE, Clint, UNKNOWNINU, GDOG, JOE, BEAN (mc 40-67k, repérés 12-18 min) : stops pour 14-17 stratégies chacun.
 - Coupure 22/12 21h : vu ≥ 9 & ≥ 5 $/tx +6,8 % (n 360, 46 tok) → −18,9 % (n 224, 17 tok) ; mc ≥ 100k −2,5 % → −2,2 % ; acheteurs ≥ 70 % +0,2 % → −1,6 %.

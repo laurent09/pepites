@@ -910,7 +910,7 @@ def epingles(journal, now, c):
 
 def guetter_epingles(journal, now, c, d, marches):
     """📌 Relève le prix de chaque token épinglé (historique de 30 min) et renvoie ceux qui sont encore vivants."""
-    js = epingles(journal, now, c)
+    js = list({j["addr"]: j for j in reversed(epingles(journal, now, c))}.values())   # un token alerté 2 fois (TOT puis LANCE) = une seule ligne
     H = d.setdefault("ep_hist", {})
     for a in list(H):
         if a not in {j["addr"] for j in js}:
@@ -932,6 +932,29 @@ def guetter_epingles(journal, now, c, d, marches):
         out.append({"addr": j["addr"], "symbol": j["symbol"], "price": px, "liq": liq, "note": j.get("note") or 0, "url": j.get("url"),
                     "tag": j.get("tag"), "src_ep": True, "mc": (j.get("mc0") or 0) * px / j["p0"], "hist": H[j["addr"]]})
     return out
+
+LOT_2312E = [   # point du 23/12 14h47 : « laisse courir » sans limite garde aussi les rugs (VAR, CSM −97 %) → sortir si rien ne se passe, laisser courir sinon
+    ("🚀 Acheteurs 70 % · vraies tx · 10 min", "🛒 Acheteurs ≥ 70 %", {"tx_usd_min": 5, "tout_x": 0, "duree_max": 10, "x1": 1.3, "stop": 20}),
+    ("🚀 Alertes · 30 min ou laisse courir", "🚀 Alertes · laisse courir", {"duree_max": 30, "x1": 1.3}),
+    ("📌 Épinglés +15 %/5 min · 15 min/court", "📌 Épinglés +15 %/5 min · laisse courir", {"duree_max": 15}),
+    ("💎 Transactions ≥ 50 $", "💎 Grosses transactions ≥ 100 $", {"tx_usd_min": 50}),
+]
+
+def point_2312e(c):
+    """Une seule fois (point du 23/12 14h47) : 4 variantes « sortir à temps si rien ne monte, laisser courir sinon » et 💎 ≥ 50 $."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2312e"):
+        return
+    n = {s["nom"]: s for s in conf.get("strats") or []}
+    for nom, ref, regl in LOT_2312E:
+        if ref in n:
+            _, err = action("creer", {"nom": nom, "regl": dict(n[ref]["regl"], **regl)}, c)
+            if err and "existe déjà" not in err:
+                print(f"labo point : {nom} : {err}")
+                return
+    conf = _lire(CONF, {})
+    conf["_point2312e"] = True
+    _ecrire(CONF, conf)
 
 LOT_2312D = [   # demande de Laurent du 23/12 : « des stratégies qui surveillent de très près les tokens épinglés qui explosent »
     ("📌 Épinglés +15 %/5 min · laisse courir", {"ep_elan": 15, "ep_min": 5, "tout_x": 0, "stop": 15, "x1": 1.3}),
@@ -987,6 +1010,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2312b(c)
         point_2312c(c)
         point_2312d(c)
+        point_2312e(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
@@ -1119,7 +1143,7 @@ def textes(s, c):
               f"remonte d'au moins {R.get('ep_elan') or 15:g} % en {R.get('ep_min') or 5:g} min et fait un nouveau plus haut.")
         achete = ep if src == ["📌 message épinglé"] else ep + " Et aussi : " + achete
     x = lambda v: f"×{v:g}".replace(".", ",")
-    rev = (f"Moitié à {x(R['moitie_x'])}, " if R.get("moitie_x") else "") + ("pas d'objectif de gain" if R["tout_x"] >= 100 else f"tout à {x(R['tout_x'])}" if R["tout_x"] else f"moitié à ×2, le reste s'il recule de {c['top_recul']:g} %") + f". Stop −{R['stop']:g} %." + (f" Tout revendu au bout de {R['duree_max']:g} min." if R.get("duree_max") else "") + (f" 🔒 Dès {x(R['x1'])}, revendu s'il retombe au prix d'achat." if R.get("x1") else "")
+    rev = (f"Moitié à {x(R['moitie_x'])}, " if R.get("moitie_x") else "") + ("pas d'objectif de gain" if R["tout_x"] >= 100 else f"tout à {x(R['tout_x'])}" if R["tout_x"] else f"moitié à ×2, le reste s'il recule de {c['top_recul']:g} %") + f". Stop −{R['stop']:g} %." + ((f" Tout revendu au bout de {R['duree_max']:g} min." if R["tout_x"] else f" Revendu au bout de {R['duree_max']:g} min s'il n'a pas encore fait ×2 (sinon il continue de courir).") if R.get("duree_max") else "") + (f" 🔒 Dès {x(R['x1'])}, revendu s'il retombe au prix d'achat." if R.get("x1") else "")
     k = lambda v: f"{v / 1000:g} k$"
     if R.get("mc_min") or R.get("mc_max"):
         achete += f" Valeur entre {k(R.get('mc_min') or 0)} et {k(R['mc_max']) if R.get('mc_max') else '∞'}."

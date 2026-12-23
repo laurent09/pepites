@@ -1,5 +1,238 @@
 [
  {
+  "id": "2312-1447",
+  "date": "23/12/2026 · 14h47",
+  "titre": "Les 📌 attrapent déjà Qavvi et CLARUS ; « laisser courir » sans limite garde aussi les pièges",
+  "en_bref": "Après-midi calme : 108 achats, −5 % par achat, pas de grosse chute. Les nouvelles stratégies 📌 ont acheté en quelques minutes les tokens épinglés qui repartaient (Qavvi, à ×16 depuis son alerte, et CLARUS). Mais « laisser courir » sans limite de temps a gardé 2 pièges (VAR, CSM : −97 %), que l'originale avait revendus après 5 min à −5 %. D'où 4 nouvelles variantes : on sort si rien ne monte, on laisse courir sinon.",
+  "meteo": "Variable : de 46 à 71 sur 100 (chaud vers midi), 60 à 14h37.",
+  "sections": [
+   {
+    "t": "📈 Est-ce qu'on progresse ?",
+    "tableau": {
+     "tete": [
+      "",
+      "Hier 14h47",
+      "Aujourd'hui 14h47"
+     ],
+     "lignes": [
+      [
+       "Meilleure stratégie",
+       "1,183",
+       "1,058"
+      ],
+      [
+       "Stratégies au-dessus de 1",
+       "≈ 9",
+       "8"
+      ],
+      [
+       "Résultat par achat (6 dernières heures)",
+       "−1,4 %",
+       "−5,0 %"
+      ]
+     ]
+    },
+    "p": [
+     "**Non, pas encore.** Hier à la même heure, les 🕰 et 🛒 Acheteurs ≥ 60 % · élan étaient au plus haut ; elles sont retombées le soir et cette nuit. Aujourd'hui, peu d'achats et des petits résultats. Le bon signe : plus aucun gros effondrement chez les stratégies prudentes, et les 📌 attrapent enfin les tokens épinglés qui repartent."
+    ]
+   },
+   {
+    "t": "🔍 Ce qui s'est passé (9h à 15h)",
+    "p": [
+     "Beaucoup de tokens « pas montés » revendus vers ×1 (petites pertes à cause des frais). Les bons coups : **LONELEGEND** (+80 %), **Tori** (+32 %), **ROKKO** (+16 %), **BTCC** (+12 %).",
+     "Les pièges : **VAR** et **CSM** (−97 %), achetés par 🚀 Acheteurs ≥ 70 % · laisse courir. Leurs transactions moyennes faisaient **1 $** : de la fausse activité. 🧾 Acheteurs ≥ 70 % (qui exige de vraies transactions) ne les a pas achetés.",
+     "Les 🚀 Alertes ont pris 3 stops (67, Zetched, BWORLD à −20/−34 %) : les alertes de la mi-journée sont retombées tout de suite."
+    ]
+   },
+   {
+    "t": "📌 Les tokens du message épinglé",
+    "p": [
+     "Message épinglé en ce moment : **Qavvi** ×16 depuis son alerte d'hier 18h58 (plus haut ×18), **SOLC** ×7,8, **PRECIOUS** ×2,4, **CLARUS** ×2,3, **DOUGH** ×1,9, **SOLG** ×1,9 (plus haut ×21).",
+     "Les 📌, installées à midi, ont acheté **Qavvi** à 14h35-14h36 et **CLARUS** à 14h44-14h45, dès qu'ils repartaient. Résultat au prochain point.",
+     "Bug corrigé : Qavvi apparaît deux fois dans le message (alerte « TOT » puis « LANCE ») et a été acheté deux fois par la même stratégie. Maintenant, un seul achat par token."
+    ]
+   },
+   {
+    "t": "📊 Ce qu'on apprend",
+    "liste": [
+     "**Laisser courir, oui, mais pas sans limite** : les tokens qui ne montent pas finissent souvent par s'effondrer. Nouvelle règle testée : si le token n'a pas fait ×2 au bout de 10, 15 ou 30 min, on le revend ; s'il l'a fait, on le laisse courir (moitié à ×2, ×5, ×10, reste au recul de 20 %).",
+     "**Les vraies transactions protègent** : sous 5 $ par transaction = activité fabriquée = piège (confirmé une 3e fois).",
+     "**💎 Grosses transactions (≥ 100 $)** : 0 achat. Depuis 11h, 40 tokens avaient ≥ 100 $ par transaction, mais ce sont surtout des tout petits tokens encore sur pump.fun (≈ 16 000 $), que le garde-fou refuse. On essaie ≥ 50 $."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "**4 nouvelles** : 🚀 Acheteurs 70 % · vraies tx · 10 min ; 🚀 Alertes · 30 min ou laisse courir ; 📌 Épinglés +15 %/5 min · 15 min/court ; 💎 Transactions ≥ 50 $.",
+     "**Aucune retirée** : les seules stratégies avec plus de 20 achats sous 1 (🕰 Vraies tx · repéré ≥ 15 min, 🕰 Vraies tx · journée) remontent depuis ce matin (+0,12 et +0,07 en 6 h) : on les laisse continuer.",
+     "Aucune stratégie en positif n'a été touchée."
+    ]
+   },
+   {
+    "t": "📋 Chaque stratégie : où elle en est et pourquoi",
+    "p": [
+     "Solde de départ 1,000. Plus haut = son meilleur moment."
+    ],
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Solde (achats)",
+      "Plus haut",
+      "Pourquoi"
+     ],
+     "lignes": [
+      [
+       "🧾 Acheteurs ≥ 70 %",
+       "**1,058** (37)",
+       "1,110 (22/12 21h11)",
+       "1 achat en 6 h (BTCC +12 %) : peu de tokens passent « 70 % d'acheteurs + vraies transactions » en journée calme."
+      ],
+      [
+       "⏩ Entrées plus tôt",
+       "1,054 (7)",
+       "1,095",
+       "0 achat depuis 2 jours : sa source est presque vide."
+      ],
+      [
+       "🌐 Réseaux · acheteurs",
+       "1,048 (9)",
+       "1,048 (10h06)",
+       "2 petits gains : à son plus haut."
+      ],
+      [
+       "🛒 Acheteurs ≥ 70 %",
+       "1,016 (68)",
+       "1,119 (21/12)",
+       "3 achats proches de zéro. A acheté VAR et CSM (fausse activité) mais les a revendus à 5 min (−5 %)."
+      ],
+      [
+       "🛒 70 % · valeur ≥ 100 k$ / repéré ≥ 1 h / ×1,3 / stop −10 %",
+       "1,004 à 1,013 (1-3)",
+       "—",
+       "Très peu d'achats : filtres rares en journée."
+      ],
+      [
+       "🛒 Acheteurs ≥ 80 %",
+       "1,000 (0)",
+       "—",
+       "0 achat : 80 % d'acheteurs est trop rare."
+      ],
+      [
+       "💎 Grosses transactions ≥ 100 / 200 $ · laisse courir",
+       "1,000 (0)",
+       "—",
+       "0 achat : ces tokens sont surtout pré-pump.fun, refusés par le garde-fou."
+      ],
+      [
+       "💾 🧾 / 💾 🛒 Acheteurs ≥ 70 %",
+       "1,000 (0)",
+       "—",
+       "Frein serré : leurs mères sont à plus de 5 % sous leur plus haut. Elles ont évité 4 achats sans gain."
+      ],
+      [
+       "💾 🕰 caisse ≥ 15 k$",
+       "1,000 (0)",
+       "—",
+       "Frein serré (mère à 0,961, plus haut 1,106)."
+      ],
+      [
+       "💎 Valeur ≥ 100 k$ · ×1,3 15 min / · tx ≥ 50 $",
+       "0,999 / 0,993 (4 / 2)",
+       "1,005",
+       "Petits mouvements (ROKKO +16 %, OFFICENOUN −16 %)."
+      ],
+      [
+       "🕰 Repéré âgé · vraies tx (+ 💾)",
+       "0,995 (5)",
+       "1,027 (12h51)",
+       "Remise ce matin : Tori +32 % puis Parker −26 %. La 💾 a fait pareil (sa mère n'a jamais reperdu 5 %)."
+      ],
+      [
+       "🕰 Repéré âgé · ×1,5 5 min (+ 💾)",
+       "0,985 (7)",
+       "1,017",
+       "Pareil : 6 tokens « pas montés »."
+      ],
+      [
+       "📌 Épinglés (6)",
+       "0,976 à 1,000",
+       "—",
+       "Installées à midi : Qavvi, CLARUS, BWORLD achetés, en cours."
+      ],
+      [
+       "🕰 Repéré âgé · acheteurs ≥ 60 %",
+       "0,972 (18)",
+       "1,014",
+       "+0,05 en 6 h (LONELEGEND +80 %)."
+      ],
+      [
+       "🕰 Repéré âgé · caisse ≥ 15 k$",
+       "0,961 (29)",
+       "1,106 (22/12 14h51)",
+       "6 tokens « pas montés » ; baisse lente depuis hier 14h51."
+      ],
+      [
+       "🕰 Vraies tx · élan +10 % / +5 %",
+       "0,952 / 0,945 (11)",
+       "—",
+       "+0,07 / +0,08 en 6 h : l'élan commence à aider (LONELEGEND, Tori)."
+      ],
+      [
+       "🚀 Alertes (4 variantes)",
+       "0,888 à 0,938 (2-3)",
+       "—",
+       "3 stops sur des alertes retombées tout de suite (67, Zetched, BWORLD)."
+      ],
+      [
+       "🕰 Vraies tx · repéré ≥ 15 min",
+       "0,921 (21)",
+       "—",
+       "+0,12 en 6 h : remonte."
+      ],
+      [
+       "🌙 Acheteurs ≥ 70 % · journée",
+       "0,873 (19)",
+       "1,032",
+       "3 achats proches de zéro."
+      ],
+      [
+       "🕰 Vraies tx · journée",
+       "0,850 (20)",
+       "—",
+       "+0,07 en 6 h : remonte."
+      ],
+      [
+       "🕰 Vraies tx · ×1,2 5 min",
+       "0,833 (16)",
+       "—",
+       "+0,03 en 6 h."
+      ],
+      [
+       "🚀 Acheteurs ≥ 70 % · laisse courir 🔒",
+       "0,799 (2)",
+       "—",
+       "2 pièges (VAR, CSM −97 %) : gardés trop longtemps → variante « 10 min » créée."
+      ],
+      [
+       "⚡ 3-10 min · petits gains",
+       "0,061 (131)",
+       "0,867 (20/12)",
+       "Celle du robot (en pause). On n'y touche pas sans ton accord."
+      ]
+     ]
+    }
+   },
+   {
+    "t": "⏭ La suite",
+    "liste": [
+     "Ce soir (20h47) : résultat des 📌 sur Qavvi et CLARUS, et des nouvelles « 10/15/30 min ou laisse courir ».",
+     "Le soir est le moment des pièges : surveiller que les 💾 freinent bien.",
+     "Le robot reste en pause."
+    ]
+   }
+  ]
+ },
+ {
   "id": "2312-1100",
   "date": "23/12/2026 · 11h00",
   "titre": "Garder les gagnantes, freiner quand elles perdent, et viser les gros gains des alertes",
