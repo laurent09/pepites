@@ -769,6 +769,33 @@ def point_2212d(c):
     conf["_point2212d"] = True
     _ecrire(CONF, conf)
 
+RETIRES_2312A = ("🕰 Repéré âgé · ×2 15 min", "🌐 Avec réseaux sociaux")
+LOT_2312A = [   # point du 23/12 2h47 : les 🕰 évitent les rugs mais 74 % de leurs tokens ne bougent pas (revendus ×1,02, frais = perte)
+    ("🕰 Vraies tx · élan +10 %", {"m5p_min": 10, "frais_min": 30}),
+    ("🕰 Vraies tx · élan +5 %", {"m5p_min": 5, "frais_min": 30}),
+    ("🕰 Vraies tx · ×1,2 5 min", {"tout_x": 1.2}),
+]
+
+def point_2312a(c):
+    """Une seule fois (point du 23/12 2h47) : 2 perdantes retirées (≥ 27 achats, solde < 0,92), 3 variantes 🕰 qui visent les tokens qui bougent."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2312a"):
+        return
+    for s in list(conf.get("strats") or []):
+        if s["nom"] in RETIRES_2312A and conf.get("robot") != s["id"]:
+            action("supprimer", {"id": s["id"]}, c)
+    conf = _lire(CONF, {})
+    ref = next((s for s in conf.get("strats") or [] if s["nom"] == "🕰 Repéré âgé · vraies tx"), None)
+    if ref:
+        for nom, regl in LOT_2312A:
+            _, err = action("creer", {"nom": nom, "regl": dict(ref["regl"], **regl)}, c)
+            if err and "existe déjà" not in err:
+                print(f"labo point : {nom} : {err}")
+                return
+    conf = _lire(CONF, {})
+    conf["_point2312a"] = True
+    _ecrire(CONF, conf)
+
 def passage(tous, dsel, now, c, vus, marches):
     import selection
     try:
@@ -793,6 +820,7 @@ def passage(tous, dsel, now, c, vus, marches):
         point_2212b(c)
         point_2212c(c)
         point_2212d(c)
+        point_2312a(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()

@@ -1,5 +1,228 @@
 [
  {
+  "id": "2312-0247",
+  "date": "23/12/2026 · 02h47",
+  "titre": "Plus de pièges, mais des tokens qui « dorment »",
+  "en_bref": "Nuit calme : 182 achats, −9,8 % par achat, seulement 2 petits effondrements. Les stratégies 🕰 « repéré âgé » n'ont toujours eu AUCUN effondrement, mais elles ont perdu un peu : 3 tokens sur 4 qu'elles achètent ne bougent presque pas en 5 à 15 minutes, et les frais (≈ 6 %) font la perte. 3 nouvelles stratégies pour viser les tokens âgés qui bougent vraiment.",
+  "meteo": "Variable : de 41 à 68 sur 100, plus froide vers 2h.",
+  "sections": [
+   {
+    "t": "📈 Est-ce qu'on progresse ?",
+    "tableau": {
+     "tete": [
+      "",
+      "Hier 2h47",
+      "Aujourd'hui 2h47"
+     ],
+     "lignes": [
+      [
+       "Meilleure stratégie",
+       "1,081",
+       "1,054"
+      ],
+      [
+       "Stratégies au-dessus de 1",
+       "6",
+       "**7**"
+      ],
+      [
+       "Résultat par achat (6 dernières heures)",
+       "−13 %",
+       "**−9,8 %**"
+      ],
+      [
+       "Effondrements dans la nuit",
+       "des dizaines (GOGE, RUBY…)",
+       "**2** (E/AUT, SKYE)"
+      ]
+     ]
+    },
+    "p": [
+     "**À moitié.** On perd beaucoup moins qu'hier (presque plus d'effondrements), mais la meilleure stratégie est un peu plus basse. Il nous manque maintenant des tokens qui montent vraiment."
+    ]
+   },
+   {
+    "t": "🔍 Ce qui s'est passé (21h à 3h)",
+    "p": [
+     "Les pertes viennent surtout de **petits stops** (revente automatique à −20 %) : **Grumpy** (20h55, acheté par 14 stratégies, −26 %), **CACC** (21h55, −31 %), **botbook** (21h42, −25 %), et de tokens qui n'ont pas bougé : **LICET** (−12 %), **OBLIT** (−13 %).",
+     "Seulement 2 effondrements : **E/AUT** (21h37) et **SKYE** (23h07), tous deux repérés à moins de 3 minutes de vie — encore la même règle.",
+     "Les bons coups : **FRAUDE** (+74 %), **ZOLANA** (+54 %), **Assthropic** (+38 %), **NASA** (+31 %), **QPM** (+23 %), **GRINCH** (+10 %, acheté par 13 stratégies)."
+    ]
+   },
+   {
+    "t": "📊 Pourquoi les 🕰 perdent un peu (262 achats depuis leur création)",
+    "tableau": {
+     "tete": [
+      "Comment le token a été revendu",
+      "Achats",
+      "Résultat moyen"
+     ],
+     "lignes": [
+      [
+       "Il n'a pas assez monté, revendu au bout du temps",
+       "193 (74 %)",
+       "−3,6 % (revendu à ×1,02 : les frais mangent tout)"
+      ],
+      [
+       "Objectif atteint",
+       "21 (8 %)",
+       "+50 %"
+      ],
+      [
+       "Stop (baisse de 20 %)",
+       "48 (18 %)",
+       "−29 %"
+      ],
+      [
+       "Effondrement",
+       "0",
+       "—"
+      ]
+     ]
+    },
+    "p": [
+     "Les 🕰 font exactement ce qu'on voulait : **zéro effondrement**. Mais en évitant les tokens qui viennent de naître, elles achètent souvent des tokens calmes qui ne bougent plus. Prudence : ces 262 achats ne portent que sur ≈ 35 tokens différents, car 15 stratégies 🕰 achètent souvent les mêmes."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "**3 nouvelles** : 🕰 Vraies tx · élan +10 % et · élan +5 % (n'achète un token âgé que s'il vient de monter d'au moins 10 % ou 5 % sur 5 minutes : il est « réveillé ») ; 🕰 Vraies tx · ×1,2 5 min (revend dès +20 %, pour ne plus rater les petites montées).",
+     "**2 retirées** : 🕰 Repéré âgé · ×2 15 min (41 achats, 0,83 : viser ×2 rate presque toujours, 33 perdants) et 🌐 Avec réseaux sociaux (27 achats, 0,92, baisse lente depuis 2 jours).",
+     "Aucune stratégie en positif n'a été touchée."
+    ]
+   },
+   {
+    "t": "📋 Chaque stratégie : où elle en est et pourquoi",
+    "p": [
+     "Solde de départ 1,000. Chiffres à 2h48."
+    ],
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Solde (achats)",
+      "Pourquoi"
+     ],
+     "lignes": [
+      [
+       "⏩ Entrées plus tôt",
+       "1,054 (7)",
+       "2 achats cette nuit, perdants ; reste en gain grâce à hier matin."
+      ],
+      [
+       "🕰 Repéré âgé · vraies tx",
+       "1,051 (26)",
+       "Plus haut à 20h38 (1,17), puis −0,12 cette nuit : des tokens qui ne bougent pas. 0 effondrement."
+      ],
+      [
+       "🕰 Repéré âgé · caisse ≥ 15 k$",
+       "1,049 (19)",
+       "Petite baisse depuis 14h51, sans effondrement."
+      ],
+      [
+       "🧾 Acheteurs ≥ 70 %",
+       "1,033 (31)",
+       "2 effondrements cette nuit, reste en gain."
+      ],
+      [
+       "🌐 Réseaux · acheteurs",
+       "1,032 (7)",
+       "Achète très peu."
+      ],
+      [
+       "🕰 Repéré âgé · ×1,5 5 min",
+       "1,024 (41)",
+       "Plus haut 1,15 à 20h38, puis des tokens calmes."
+      ],
+      [
+       "🛒 Acheteurs ≥ 70 %",
+       "1,004 (59)",
+       "2 effondrements cette nuit ; tient de justesse."
+      ],
+      [
+       "🕰 Vraies tx · acheteurs ≥ 70 %",
+       "0,973 (1)",
+       "1 seul achat : il y a peu de tokens âgés avec 70 % d'acheteurs."
+      ],
+      [
+       "🕰 Vraies tx · journée",
+       "0,971 (4)",
+       "Pas d'achat la nuit (normal)."
+      ],
+      [
+       "🌙 Repéré âgé · ×2 15 min · journée",
+       "0,952 (13)",
+       "Pas d'achat la nuit."
+      ],
+      [
+       "🕰 Vraies tx · repéré ≥ 15 min",
+       "0,937 (9)",
+       "Créée hier soir : 7 perdants sur 9, tokens trop calmes."
+      ],
+      [
+       "🕰 Repéré âgé · ×1,3 15 min",
+       "0,931 (41)",
+       "Baisse depuis 18h30 : 15 min ne suffisent pas à ces tokens."
+      ],
+      [
+       "🕰 Repéré âgé · acheteurs ≥ 60 %",
+       "0,927 (9)",
+       "0 gagnant sur 9 : à surveiller."
+      ],
+      [
+       "🌙 Âge 10-30 min · journée",
+       "0,926 (12)",
+       "Pas d'achat la nuit."
+      ],
+      [
+       "🌙 Acheteurs ≥ 70 % · journée",
+       "0,893 (11)",
+       "Pas d'achat la nuit."
+      ],
+      [
+       "🕰 Vraies tx · ×1,5 10 min",
+       "0,884 (11)",
+       "Créée hier soir : 10 perdants, tokens calmes."
+      ],
+      [
+       "🕰 Vraies tx · stop −10 % / 10 à la fois / transactions ≥ 15 $",
+       "0,878 (11 chacune)",
+       "Créées hier soir, ont acheté exactement les mêmes 11 tokens : pour l'instant aucune différence."
+      ],
+      [
+       "🕰 Vraies tx · ×1,3 15 min",
+       "0,843 (11)",
+       "Même chose, revente plus lente."
+      ],
+      [
+       "🕰 Vraies tx · ×2 15 min",
+       "0,840 (19)",
+       "Viser ×2 rate presque toujours : 17 perdants."
+      ],
+      [
+       "🌙 Acheteurs ≥ 60 % · élan · journée",
+       "0,839 (17)",
+       "Pas d'achat la nuit."
+      ],
+      [
+       "⚡ 3-10 min · petits gains",
+       "0,061 (131)",
+       "Celle du robot (en pause). On n'y touche pas sans ton accord."
+      ]
+     ]
+    }
+   },
+   {
+    "t": "⏭ La suite",
+    "liste": [
+     "Au point de 8h47 : voir si les 🕰 « élan » achètent et gagnent mieux que les 🕰 simples.",
+     "Si les 🕰 reprennent la journée comme hier, la règle « repéré âgé » reste la base, à combiner avec l'élan.",
+     "Le robot reste en pause."
+    ]
+   }
+  ]
+ },
+ {
   "id": "2212-2047",
   "date": "22/12/2026 · 20h47",
   "titre": "Confirmé : n'acheter que les tokens qui ont déjà survécu 9 minutes",

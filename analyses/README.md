@@ -33,6 +33,11 @@
 - Rugs : volume/valeur ≥ 2 → 30-38 % ; < 2 → 7-9 %. Échange moyen 100-200 $ → 45 %. Hors pump.fun 19 % vs pump.fun 9 %.
 - Hors pump.fun + volume/valeur < 2 : +3,4 % (A +5,9 / B +0,8, n = 137).
 
+### 23/12 2h47 — point des 6 h : les 🕰 achètent des tokens endormis
+- 21h-3h : 182 achats, 29 tokens, −9,8 %/achat, 2 rugs (repérés < 3 min).
+- 🕰 (262 achats, ≈ 35 tokens) : −4,1 % ; sorties : pas monté 74 % (−3,6 %, ×1,02), objectif 8 % (+50 %), stop 18 % (−29 %), rug 0.
+- Dans 🕰 : rien de solide par âge, valeur, $/tx ; volume/valeur ≥ 1,5 +4,6 % (A +13 / B −3,8, n = 84) à suivre.
+
 ### 22/12 20h47 — point des 6 h : 🕰 confirmé
 - 15h-21h : 391 achats, 63 tokens, −14,1 %/achat ; rugs à partir de 16h37, tous repérés à < 6 min.
 - 1 904 achats (20/12-22/12), tiers dans le temps : tout −11,5 % ; repéré < 9 min −17,4 % (rugs 20 %) ; ≥ 9 min +3,3 % (+6,6/+3,6/−0,3, rugs 1 %) ; ≥ 9 min & ≥ 5 $/tx +8,1 % (+15,6/+7,7/+1,1, rugs 0 %, n = 346, 45 tokens) ; stratégies 🕰 +4,1 % (0 rug, 124 achats).
