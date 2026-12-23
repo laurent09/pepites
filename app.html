@@ -31,6 +31,10 @@ section{display:none}section.on{display:block}
 .etat{border-radius:var(--r);padding:16px;margin-bottom:12px;border:1px solid var(--line);display:flex;gap:12px;align-items:center}
 .etat .ic{font-size:34px}.etat b{display:block;font-size:19px}.etat span{color:var(--mut);font-size:13.5px}
 .etat.ok{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.5)}.etat.sim{background:rgba(94,162,255,.1);border-color:rgba(94,162,255,.5)}.etat.ko{background:rgba(255,107,107,.1);border-color:rgba(255,107,107,.5)}.etat.pause{background:rgba(245,184,74,.1);border-color:rgba(245,184,74,.5)}
+.etat.mini{padding:8px 12px;margin-bottom:8px;gap:8px}.etat.mini .ic{font-size:18px}.etat.mini b{display:inline;font-size:14.5px}.etat.mini span{font-size:12px}
+.pills.mini{margin:0 0 10px;gap:5px}.pills.mini .pill{padding:3px 8px;font-size:11.5px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.duo .card{margin:0;padding:10px 12px;cursor:pointer;min-height:104px;display:flex;flex-direction:column;min-width:0}
+.duo .k{color:var(--mut);font-size:11px;font-weight:700;letter-spacing:.2px}.duo .g{font-size:17px;font-weight:800;margin-top:4px;line-height:1.2}.duo .t{font-size:13px;font-weight:700;margin-top:4px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.duo .s2{color:var(--mut);font-size:11.5px;margin-top:auto;padding-top:4px}
 .pills{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}.pill{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 10px;font-size:12.5px;white-space:nowrap}
 /* tuiles */
 .tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
@@ -321,10 +325,10 @@ function rAccueil(){const p=D.passages[0],r=D.reglages,R=D.robots||{},A=D.achat|
  else if(p.erreur)etat=['ko','⚠️','Petit problème',`${ilya(p.t)} : ${E(p.erreur)}`];
  else if(Date.now()/1000-p.t>1800)etat=['ko','⚠️','Le robot ne répond plus',`Dernier passage ${ilya(p.t)}.`];
  else etat=['ok','✅','Tout marche',`Dernier passage ${ilya(p.t)} · ${p.examines} tokens regardés`];
- $('#aEtat').innerHTML=`<div class="etat ${etat[0]}"><div class="ic">${etat[1]}</div><div style="flex:1"><b>${etat[2]}</b><span>${etat[3]}</span></div>${q('accueil')}</div>
-  <div class="pills"><span class="pill">${r.achat_reel?'🟢 Vrai argent':'🧪 Simulation'}</span><span class="pill">📡 Radar ${R.radar_vivants||0} tokens</span><span class="pill">${R.pp_connecte?'⚡ PumpPortal ✓':'⚡ PumpPortal <span class="neg">✗</span>'}</span><a class="pill" href="#" data-aide="debutant">👋 C'est quoi ?</a>${installee()?'':'<a class="pill att" href="#" data-aide="installer"><i>📲</i> Installer l\'appli sur ton téléphone</a>'}<a class="pill" href="#" data-aide="depart">🏁 Compté depuis le ${dateDep()}</a></div>`;
+ $('#aEtat').innerHTML=`<div class="etat mini ${etat[0]}"><div class="ic">${etat[1]}</div><div style="flex:1;min-width:0"><b>${etat[2]}</b> <span>· ${etat[3]}</span></div>${q('accueil')}</div>
+  <div class="pills mini"><span class="pill">${r.achat_reel?'🟢 Vrai argent':'🧪 Simulation'}</span><span class="pill">📡 Radar ${R.radar_vivants||0} tokens</span><span class="pill">${R.pp_connecte?'⚡ PumpPortal ✓':'⚡ PumpPortal <span class="neg">✗</span>'}</span><a class="pill" href="#" data-aide="debutant">👋 C'est quoi ?</a>${installee()?'':'<a class="pill att" href="#" data-aide="installer"><i>📲</i> Installer l\'appli sur ton téléphone</a>'}<a class="pill" href="#" data-aide="depart">🏁 Compté depuis le ${dateDep()}</a></div>`;
  const tot=(W.ferme||0)+(W.ouvert||0);
- $('#aMeteo').innerHTML=tuileMeteo()+tuilePoint();
+ $('#aMeteo').innerHTML=duoAccueil();
  $('#aHero').innerHTML=`<div class="card" style="cursor:pointer" onclick="location.hash='robot'"><h2>🤖 ${r.achat_reel?'Bot · vrai wallet':'Bot · wallet simulation'} ${q('hero')}</h2>
   <div class="big ${cls(tot)}">${eurTaux()?EUR(tot,1):SOLf(tot,1)}</div><div class="sous">${SOLf(tot,1)} · ${r.achat_reel?'vrai argent':'simulation'} · ${W.n||0} achats · ${departRobot()}</div>
   <div class="chips"><span class="chip">Aujourd'hui <b class="${cls(W.jour||0)}">${eurTaux()?EUR(W.jour||0,1):SOLf(W.jour||0,1)}</b></span><span class="chip">✅ ${W.gagnants||0} gagnés</span><span class="chip">❌ ${W.perdants||0} perdus</span>${W.ouvertes?`<span class="chip">⏳ ${W.ouvertes} en cours</span>`:''}</div></div>`;
@@ -680,8 +684,9 @@ document.addEventListener('click',e=>{const a=e.target.closest('#fC [data-gtf]')
 let PTS=null,ptsT=0;
 async function chargerPoints(){if(PTS&&Date.now()-ptsT<300000)return;try{const r=await fetch('/api/points',{credentials:'same-origin'});const j=await r.json();PTS=j.points||[];ptsT=Date.now()}catch(e){PTS=PTS||[]}}
 const md=t=>E(t||'').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
-function tuilePoint(){const p=(PTS||[])[0];if(!p){chargerPoints().then(()=>{if((PTS||[]).length){const z=$('#aMeteo');if(z)z.innerHTML=tuileMeteo()+tuilePoint()}});return ''}
- return `<div class="card" style="cursor:pointer;padding:12px 14px" onclick="location.hash='points'"><div class="barre" style="justify-content:space-between;flex-wrap:nowrap"><div><div class="mut" style="font-size:12.5px;font-weight:700">🧠 DERNIÈRE ANALYSE · ${E(p.date)}</div><div style="font-size:16px;font-weight:800;margin-top:2px">${E(p.titre)}</div></div><span class="chev">›</span></div></div>`}
+function tuilePoint(){const p=(PTS||[])[0];if(!p){chargerPoints().then(()=>{if((PTS||[]).length){const z=$('#aMeteo');if(z)z.innerHTML=duoAccueil()}});return ''}
+ return `<div class="card" onclick="location.hash='points'"><div class="k">🧠 DERNIÈRE ANALYSE</div><div class="t">${E(p.titre)}</div><div class="s2">${E(p.date)} ›</div></div>`}
+const duoAccueil=()=>{const h=tuileMeteo()+tuilePoint();return h?`<div class="duo">${h}</div>`:''};
 function sectionPoint(x){let h=`<h3 style="margin:14px 0 6px;font-size:16px">${E(x.t)}</h3>`;
  (x.p||[]).forEach(t=>h+=`<p style="margin:6px 0;line-height:1.5">${md(t)}</p>`);
  if(x.tableau)h+=`<div style="overflow-x:auto;margin:8px 0"><table class="tabp"><tr>${x.tableau.tete.map(c=>`<th>${E(c)}</th>`).join('')}</tr>${x.tableau.lignes.map(l=>`<tr>${l.map(c=>`<td>${md(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
@@ -697,7 +702,7 @@ async function rPoints(){const el=$('#pointsVue');if(!el)return;await chargerPoi
 const METEO=n=>n>=70?['🌋','Très chaud','Le marché s\'emballe : beaucoup d\'acheteurs, beaucoup de tokens qui montent. Gros gains possibles… et gros rugs.','#ff6b6b']:n>=58?['🔥','Chaud','Plus d\'acheteurs et de tokens qui montent que d\'habitude.','#f5b84a']:n>=42?['🌤','Normal','Un marché comme d\'habitude.','#5ea2ff']:n>=30?['🌥','Frais','Moins d\'acheteurs que d\'habitude : les tokens montent moins.','#8f96a3']:['🥶','Froid','Peu d\'acheteurs, beaucoup de vendeurs : peu de bonnes occasions.','#8f96a3'];
 const meteoNow=()=>{const M=D.meteo||[];return M.length?M[M.length-1]:null};
 function tuileMeteo(){const p=meteoNow();if(!p)return '';const m=METEO(p.note);
- return `<div class="card" style="cursor:pointer;padding:12px 14px" onclick="location.hash='meteo'"><div class="barre" style="justify-content:space-between;flex-wrap:nowrap"><div><div class="mut" style="font-size:12.5px;font-weight:700">🌡️ MÉTÉO DU MARCHÉ</div><div style="font-size:19px;font-weight:800;margin-top:2px">${m[0]} ${m[1]} <span style="color:${m[3]}">${p.note}/100</span></div><div class="sous" style="margin:2px 0 0">${num(p.hausse_pct,0)} % des tokens montent · ${num(p.achat_pct,0)} % d'achats</div></div><span class="chev">›</span></div></div>`}
+ return `<div class="card" onclick="location.hash='meteo'"><div class="k">🌡️ MÉTÉO DU MARCHÉ</div><div class="g">${m[0]} ${m[1]}</div><div class="g" style="color:${m[3]};margin-top:0">${p.note}/100</div><div class="s2">${num(p.hausse_pct,0)} % montent · ${num(p.achat_pct,0)} % d'achats ›</div></div>`}
 function rMeteo(){const el=$('#meteoVue');if(!el)return;const M=D.meteo||[],p=meteoNow();
  if(!p){el.innerHTML='<div class="vide">La météo démarre : premier relevé dans moins de 5 minutes.</div>';return}
  const m=METEO(p.note),ch=(e,t,v,c)=>`<div class="card" style="margin:0;padding:10px 12px"><div class="mut" style="font-size:12px">${e} ${t}</div><div style="font-size:19px;font-weight:800" class="${c||''}">${v}</div></div>`;
