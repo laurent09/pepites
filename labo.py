@@ -941,6 +941,52 @@ def guetter_epingles(journal, now, c, d, marches):
                     "tag": j.get("tag"), "src_ep": True, "mc": (j.get("mc0") or 0) * px / j["p0"], "hist": H[j["addr"]]})
     return out
 
+RETIRES_2312G = ("🚀 Alertes · laisse courir", "🚀 Alertes · laisse courir · stop −30 %", "🚀 Alertes · laisse courir · 🔒 ×1,3",
+                 "🚀 Alertes · moitié ×1,5 · laisse courir", "🕰 Vraies tx · repéré ≥ 15 min", "🕰 Repéré âgé · vraies tx · journée",
+                 "🕰 Vraies tx · ×1,2 5 min", "📌 Épinglés +15 %/5 min · ×2", "📌 Épinglés +15 %/5 min · 15 min/court")
+LOT_2312G = [   # point du 23/12 20h47 : 💎 grosses transactions en tête (≥ 100 $ : 1,154) → copies qui changent UNE chose
+    ("💎 Tx ≥ 100 $ · ×1,3 5 min", "💎 Grosses transactions ≥ 100 $", {"tout_x": 1.3}),
+    ("💎 Tx ≥ 100 $ · acheteurs ≥ 60 %", "💎 Grosses transactions ≥ 100 $", {"achats_min": 60}),
+    ("💎 Tx ≥ 100 $ · stop −10 %", "💎 Grosses transactions ≥ 100 $", {"stop": 10}),
+    ("💎 Tx ≥ 100 $ · ×1,5 10 min", "💎 Grosses transactions ≥ 100 $", {"duree_max": 10}),
+    ("💎 Tx ≥ 150 $", "💎 Grosses transactions ≥ 100 $", {"tx_usd_min": 150}),
+    ("📌 Épinglés +10 %/3 min · ×1,3 10 min", "📌 Épinglés +10 %/3 min · laisse courir", {"tout_x": 1.3, "duree_max": 10, "x1": 0}),
+]
+SAUVES_2312G = ("💎 Grosses transactions ≥ 100 $", "💎 Grosses transactions ≥ 200 $", "📌 Épinglés +10 %/3 min · laisse courir")
+
+def point_2312g(c):
+    """Une seule fois (point du 23/12 20h47) : retire 9 perdantes jamais gagnantes (≥ 18 achats), copies du 💎 ≥ 100 $, 3 sauvegardes 💾."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2312g"):
+        return
+    for s in list(conf.get("strats") or []):
+        if s["nom"] in RETIRES_2312G and conf.get("robot") != s["id"]:
+            action("supprimer", {"id": s["id"]}, c)
+    par_nom = lambda: {s["nom"]: s for s in _lire(CONF, {}).get("strats") or []}
+    n = par_nom()
+    for nom, ref, regl in LOT_2312G:
+        if ref in n:
+            _, err = action("creer", {"nom": nom, "regl": dict(n[ref]["regl"], **regl)}, c)
+            if err and "existe déjà" not in err:
+                print(f"labo point : {nom} : {err}")
+                return
+    n = par_nom()
+    for mere in SAUVES_2312G:
+        if mere in n:
+            nom = nom_propre("💾 " + mere)
+            _, err = action("creer", {"nom": nom, "regl": n[mere]["regl"]}, c)
+            if err and "existe déjà" not in err:
+                print(f"labo point : {nom} : {err}")
+                return
+            conf = _lire(CONF, {})
+            for s in conf["strats"]:
+                if s["nom"] == nom:
+                    s["frein"] = {"mere": n[mere]["id"]}
+            _ecrire(CONF, conf)
+    conf = _lire(CONF, {})
+    conf["_point2312g"] = True
+    _ecrire(CONF, conf)
+
 def point_2312f(c):
     """Une seule fois (23/12 16h) : remet « 🌙 Acheteurs ≥ 60 % · élan · journée » (plus haut 1,123, retirée par erreur le 23/12 8h47) + sa 💾."""
     conf = _lire(CONF, {})
@@ -1043,6 +1089,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2312d(c)
         point_2312e(c)
         point_2312f(c)
+        point_2312g(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()

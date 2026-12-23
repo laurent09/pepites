@@ -33,6 +33,10 @@
 - Rugs : volume/valeur ≥ 2 → 30-38 % ; < 2 → 7-9 %. Échange moyen 100-200 $ → 45 %. Hors pump.fun 19 % vs pump.fun 9 %.
 - Hors pump.fun + volume/valeur < 2 : +3,4 % (A +5,9 / B +0,8, n = 137).
 
+### 23/12 20h47 — 💎 grosses transactions en tête
+- 15h-21h : 584 achats, 70 tokens, −9,5 %/achat. 💎 tx ≥ 100 $ 1,154 / ≥ 200 $ 1,099 / ≥ 50 $ 1,065 (revente ×1,5 5 min) ; même filtre en « laisse courir » 0,707.
+- 📌 : gros gains la 1re heure, puis rachats sur remontées de 10-15 % → stops (−20 %). 🚀 Alertes 0,47-0,82.
+
 ### 23/12 14h47 — 📌 et « N min ou laisse courir »
 - 9h-15h : 108 achats, 14 tokens, −5,0 %/achat, −5,6 %/token. Pièges VAR, CSM ($/tx = 1) : −97 % chez 🚀 laisse courir, −5 % chez l'original revendu à 5 min.
 - $/tx ≥ 100 : 40 tokens depuis 11h mais mc ≈ 16 k$ (pré-migration), refusés par le garde-fou → 💎 0 achat.

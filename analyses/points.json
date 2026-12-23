@@ -1,5 +1,226 @@
 [
  {
+  "id": "2312-2047",
+  "date": "23/12/2026 · 20h47",
+  "titre": "💎 Les grosses transactions passent en tête ; les 📌 gagnent la 1re heure puis se font piéger",
+  "en_bref": "Soirée chaude (météo 66 à 87). Nouvelle meilleure stratégie : **💎 Grosses transactions ≥ 100 $ à 1,154** (13 achats, que des tokens où les gens achètent pour de vrai). Les 📌 ont très bien commencé (CLARUS, DOUGH, LMEOW, BWORLD revendus à ×2 entre 14h44 et 15h12), puis ont enchaîné les stops : racheter un token épinglé à chaque petite remontée ne marche pas. Les 🚀 Alertes perdent toutes. 9 perdantes jamais gagnantes retirées, 6 copies du 💎 et 3 sauvegardes 💾 ajoutées.",
+  "meteo": "Chaud : 66 à 87 sur 100 (87 à 18h), 74 à 20h39.",
+  "sections": [
+   {
+    "t": "📈 Est-ce qu'on progresse ?",
+    "tableau": {
+     "tete": [
+      "",
+      "Hier 20h47",
+      "Aujourd'hui 20h47"
+     ],
+     "lignes": [
+      [
+       "Meilleure stratégie",
+       "1,173",
+       "1,154"
+      ],
+      [
+       "Stratégies au-dessus de 1",
+       "10",
+       "13"
+      ],
+      [
+       "Résultat par achat (6 dernières heures)",
+       "−14 %",
+       "**−9,5 %**"
+      ]
+     ]
+    },
+    "p": [
+     "**Un peu.** Plus de stratégies au-dessus de 1 (13 contre 10) et des pertes par achat plus petites. Mais la meilleure n'a pas encore dépassé celle d'hier soir, et une bonne partie des pertes vient des tests de l'après-midi (📌 et 🚀), qui ont appris quelque chose mais coûté cher."
+    ]
+   },
+   {
+    "t": "🔍 Ce qui s'est passé (15h à 21h)",
+    "p": [
+     "584 achats sur 70 tokens. Moyenne −9,5 % par achat et −9,9 % par token : ce sont surtout les 📌 et 🚀 qui ont perdu.",
+     "**💎 grosses transactions** : KEKIUS +57 %, AE13 +43 %, SOLLC +31 %, Santa67 +28 %. Pièges : 67MAS −51 %, JESUS −27 %.",
+     "**Les pièges du soir** : Shoggot et GHOST (−97 %) chez 🌙 Acheteurs ≥ 60 % · élan, que sa 💾 a en partie évités (0,918 contre 0,751)."
+    ]
+   },
+   {
+    "t": "📌 Message épinglé",
+    "p": [
+     "Message épinglé : Qavvi ×11 (plus haut ×20), SOLC ×8,4, DOUGH ×3,3.",
+     "Les 📌 ont gagné gros la 1re heure : CLARUS +106 %, LMEOW +107 %, BWORLD +82 %, DOUGH +81 %. Ensuite, presque tous les rachats ont touché le stop (−20 % en moyenne) : un token épinglé qui remonte de 10-15 % retombe souvent aussitôt.",
+     "📌 +10 %/3 min reste au-dessus de 1 (1,034, plus haut 1,125 à 16h51) : on la garde, avec une 💾 et une copie qui revend vite (×1,3 en 10 min). Les versions ×2 et « 15 min » sont retirées (50 et 72 achats, jamais au-dessus de 1,04)."
+    ]
+   },
+   {
+    "t": "📊 Ce qu'on apprend",
+    "liste": [
+     "**Les grosses transactions marchent ce soir** : ≥ 100 $ → 1,154 ; ≥ 200 $ → 1,099 ; ≥ 50 $ → 1,065 ; valeur ≥ 100 k$ et tx ≥ 50 $ → 1,031. Plus la transaction moyenne est grosse, mieux c'est. **Pas encore confirmé** : 13 achats, une seule soirée.",
+     "**Mais pas en « laissant courir »** : même filtre, revente « laisse courir » = 0,707 (4 effondrements). La revente rapide (×1,5 ou 5 min) protège.",
+     "**Les 🚀 Alertes perdent toutes** (0,47 à 0,82) : acheter les alertes publiées et attendre ne marche pas en ce moment ; 12 stops sur 16 chacune.",
+     "**Les 💾 freinent bien** : 💾 🌙 élan 0,918 contre 0,751 pour sa mère ; 💾 🛒 n'a rien acheté pendant que 🛒 remontait doucement (1,027)."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "**Retirées (9, toutes ≥ 18 achats et jamais gagnantes)** : 🚀 Alertes · laisse courir / stop −30 % / 🔒 ×1,3 / moitié ×1,5 ; 🕰 Vraies tx · repéré ≥ 15 min ; 🕰 Repéré âgé · vraies tx · journée ; 🕰 Vraies tx · ×1,2 5 min ; 📌 +15 %/5 min · ×2 et · 15 min/court. Réglages gardés dans les archives.",
+     "**Copies du 💎 ≥ 100 $ (une chose changée)** : ×1,3 5 min ; acheteurs ≥ 60 % ; stop −10 % ; 10 min ; ≥ 150 $.",
+     "**Nouveau 📌** : +10 %/3 min mais revente rapide (×1,3 en 10 min).",
+     "**💾 sauvegardes** : 💎 ≥ 100 $, 💎 ≥ 200 $, 📌 +10 %/3 min.",
+     "Aucune stratégie en positif retirée. Le robot reste en pause."
+    ]
+   },
+   {
+    "t": "📋 Chaque stratégie : où elle en est et pourquoi",
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Solde (achats)",
+      "Plus haut",
+      "Pourquoi"
+     ],
+     "lignes": [
+      [
+       "💎 Grosses transactions ≥ 100 $",
+       "**1,154** (13)",
+       "1,154 (20h37)",
+       "Créée ce matin, 1ers achats à 15h : KEKIUS +57 %, AE13 +43 %. À son plus haut."
+      ],
+      [
+       "💎 Grosses transactions ≥ 200 $",
+       "1,099 (8)",
+       "1,101",
+       "8 achats, aucun gros piège (pire −16 %)."
+      ],
+      [
+       "🧾 Acheteurs ≥ 70 %",
+       "1,074 (46)",
+       "1,110 (22/12)",
+       "Remonte doucement : KM +31 %, Santa67 +28 %."
+      ],
+      [
+       "💎 Transactions ≥ 50 $",
+       "1,065 (18)",
+       "1,102 (19h34)",
+       "Bonne soirée, rendue en partie par 67MAS −51 %."
+      ],
+      [
+       "⏩ Entrées plus tôt",
+       "1,054 (7)",
+       "1,095",
+       "0 achat : source presque vide."
+      ],
+      [
+       "🌐 Réseaux · acheteurs",
+       "1,050 (12)",
+       "1,091 (17h18)",
+       "SANTARA +46 %, puis 67C −36 %."
+      ],
+      [
+       "📌 +10 %/3 min · laisse courir",
+       "1,034 (22)",
+       "1,125 (16h51)",
+       "4 ×2 la 1re heure, puis 13 stops sur les rachats."
+      ],
+      [
+       "💎 Valeur ≥ 100 k$ · tx ≥ 50 $",
+       "1,031 (14)",
+       "1,031",
+       "Petits gains réguliers."
+      ],
+      [
+       "🛒 Acheteurs ≥ 70 % et 5 copies",
+       "1,000 à 1,027",
+       "1,119 (21/12)",
+       "Proches de zéro : beaucoup de « pas montés »."
+      ],
+      [
+       "🕰 (6 stratégies restantes)",
+       "0,87 à 0,99",
+       "≤ 1,106",
+       "Toujours « pas montés » vers ×1 : la piste 🕰 ne tient plus."
+      ],
+      [
+       "🚀 Acheteurs 70 % · 10 min",
+       "0,951 (9)",
+       "1,055",
+       "5 stops sur 9."
+      ],
+      [
+       "💎 Valeur ≥ 100 k$ · ×1,3 15 min",
+       "0,943 (21)",
+       "1,026",
+       "Ollie −32 %, CAT −31 %."
+      ],
+      [
+       "📌 +15 %/5 min · laisse courir",
+       "0,923 (23)",
+       "1,002",
+       "12 stops sur les rachats."
+      ],
+      [
+       "📌 +25 %/10 min",
+       "0,905 (24)",
+       "1,054",
+       "Pareil."
+      ],
+      [
+       "🌙 Acheteurs ≥ 60 % · élan (remise)",
+       "0,751 (15)",
+       "1,017",
+       "4 effondrements le soir (Shoggot, GHOST) ; sa 💾 0,918."
+      ],
+      [
+       "📌 +15 %/5 min · ×1,5",
+       "0,724 (64)",
+       "1,069 (14h59)",
+       "Gardée (plus haut ≥ 1,05) mais en chute : 35 « pas montés », 19 stops."
+      ],
+      [
+       "💎 Grosses tx ≥ 100 $ · laisse courir 🔒",
+       "0,707 (13)",
+       "—",
+       "Mêmes tokens que la meilleure, mais 4 effondrements faute de revendre vite."
+      ],
+      [
+       "📌 +40 %/15 min",
+       "0,653 (19)",
+       "—",
+       "Achète trop tard, juste avant la rechute."
+      ],
+      [
+       "🚀 Alertes < 100 k$ / 30 min",
+       "0,82 / 0,65",
+       "—",
+       "Alertes qui retombent ; gardées encore un peu (< 20 achats)."
+      ],
+      [
+       "🚀 Acheteurs ≥ 70 % · laisse courir 🔒",
+       "0,544 (12)",
+       "—",
+       "Rugs ROBO, Santa67 (−100 %)."
+      ],
+      [
+       "⚡ 3-10 min · petits gains",
+       "0,061 (131)",
+       "0,867",
+       "Celle du robot (en pause). Pas touchée sans ton accord."
+      ]
+     ]
+    }
+   },
+   {
+    "t": "⏭ La suite",
+    "liste": [
+     "Cette nuit (2h47) : les copies du 💎 contre l'original, sur les mêmes heures.",
+     "Vérifier que 💎 ≥ 100 $ tient la nuit (2e période) avant de dire « ça marche ».",
+     "Le robot reste en pause : rien d'assez sûr pour l'instant."
+    ]
+   }
+  ]
+ },
+ {
   "id": "2312-1447",
   "date": "23/12/2026 · 14h47",
   "titre": "Les 📌 attrapent déjà Qavvi et CLARUS ; « laisser courir » sans limite garde aussi les pièges",
