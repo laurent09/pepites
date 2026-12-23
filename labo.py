@@ -127,6 +127,14 @@ def _ecrire(f, d):
         json.dump(d, fh, ensure_ascii=False)
     os.replace(f + ".tmp", f)
 
+def mise_wallet(R, b, robot=False):
+    """💼 Comme un vrai wallet (demande de Laurent du 23/12) : la mise suit le solde. Départ 1 SOL et 0,1 par achat = 10 % du wallet ;
+    si le wallet monte à 1,5 SOL, elle mise 0,15 ; s'il descend à 0,8, elle mise 0,08. Les gains se cumulent (intérêts composés).
+    La stratégie suivie par le robot garde sa mise fixe (on n'y touche pas sans l'accord de Laurent)."""
+    if robot or not b.get("capital") or b["solde"] <= 0:
+        return R["mise"]
+    return round(max(R["mise"] * b["solde"] / b["capital"], 0.001), 4)
+
 def robot_strat():
     """La stratégie du labo que le robot d'achat suit (None = il suit le 🎯 TOP, comme avant)."""
     conf = _lire(CONF, {})
@@ -1099,7 +1107,8 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
             if sum(1 for p in pos if selection.ouverte(p)) >= R["max"]:
                 break
             b = selection.bilan({"capital_sol": dsel.get("capital_sol"), "p": pos}, c, "p")
-            if b["capital"] + b["resultat"] - sum(p["mise"] for p in pos if selection.ouverte(p)) < R["mise"]:
+            mise = mise_wallet(R, b, rob and rob["id"] == s["id"])
+            if b["capital"] + b["resultat"] - sum(p["mise"] for p in pos if selection.ouverte(p)) < mise:
                 break
             if R["securite"] or R["antirug_actif"] or R.get("garde_fou"):
                 ok = selection.securite_ok(t, dsel, now, c)
@@ -1123,7 +1132,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
             entrainement.avancer(j, t["price"], t.get("liq") or 0, now, c, cles=[selection.METHODE])
             if rob and rob["id"] == s["id"]:   # 🤖 le robot d'achat copie cet achat, avec la même revente
                 selection.demande_robot(t, now, regle=j["regle"], strat=s["nom"])
-            pos.append({"addr": t["addr"], "symbol": t["symbol"], "t": now, "mise": R["mise"], "note": t["note"],
+            pos.append({"addr": t["addr"], "symbol": t["symbol"], "t": now, "mise": mise, "note": t["note"],
                         "source": NOM_SOURCE[source(t)], "url": t.get("url"), "j": j, "escalier": esc, "sec": sec_inf})
             deja.add(t["addr"])
     # suivi des achats en cours (un seul appel de prix pour toutes les stratégies du labo)
@@ -1197,4 +1206,6 @@ def textes(s, c):
         mere = next((x["nom"] for x in _lire(CONF, {}).get("strats") or [] if x["id"] == s["frein"].get("mere")), "sa stratégie mère")
         achete = (f"💾 Sauvegarde de « {mere} » : mêmes réglages, mais elle s'arrête d'acheter dès que « {mere} » a reperdu "
                   f"plus de {str(FREIN_RECUL).replace('.', ',')} SOL (≈ 5 %) depuis son plus haut, et reprend quand elle remonte. " + achete)
+    if (robot_strat() or {}).get("id") != s.get("id"):
+        rev += f" 💼 La mise suit le wallet : {R['mise'] * 100:g} % de son solde à chaque achat (0,1 SOL au départ), comme un vrai wallet : les gains se cumulent."
     return achete, rev
