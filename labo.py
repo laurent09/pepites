@@ -933,6 +933,29 @@ def guetter_epingles(journal, now, c, d, marches):
                     "tag": j.get("tag"), "src_ep": True, "mc": (j.get("mc0") or 0) * px / j["p0"], "hist": H[j["addr"]]})
     return out
 
+def point_2312f(c):
+    """Une seule fois (23/12 16h) : remet « 🌙 Acheteurs ≥ 60 % · élan · journée » (plus haut 1,123, retirée par erreur le 23/12 8h47) + sa 💾."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2312f"):
+        return
+    n = {s["nom"]: s for s in conf.get("strats") or []}
+    ref, nuit = n.get("🛒 Acheteurs ≥ 70 %"), n.get("🌙 Acheteurs ≥ 70 % · journée")
+    if ref and nuit:
+        nom = "🌙 Acheteurs ≥ 60 % · élan · journée"
+        regl = dict(ref["regl"], achats_min=60, m5p_min=10, frais_min=30, h_debut=nuit["regl"]["h_debut"], h_fin=nuit["regl"]["h_fin"])
+        _, err = action("creer", {"nom": nom, "regl": regl}, c)
+        if not err or "existe déjà" in err:
+            conf = _lire(CONF, {})
+            mere = next((s for s in conf["strats"] if s["nom"] == nom), None)
+            if mere and not any(s["nom"] == "💾 " + nom for s in conf["strats"]):
+                _, err = action("creer", {"nom": "💾 " + nom, "regl": dict(regl)}, c)
+                conf = _lire(CONF, {})
+                for s in conf["strats"]:
+                    if s["nom"] == "💾 " + nom:
+                        s["frein"] = {"mere": mere["id"]}
+    conf["_point2312f"] = True
+    _ecrire(CONF, conf)
+
 LOT_2312E = [   # point du 23/12 14h47 : « laisse courir » sans limite garde aussi les rugs (VAR, CSM −97 %) → sortir si rien ne se passe, laisser courir sinon
     ("🚀 Acheteurs 70 % · vraies tx · 10 min", "🛒 Acheteurs ≥ 70 %", {"tx_usd_min": 5, "tout_x": 0, "duree_max": 10, "x1": 1.3, "stop": 20}),
     ("🚀 Alertes · 30 min ou laisse courir", "🚀 Alertes · laisse courir", {"duree_max": 30, "x1": 1.3}),
@@ -1011,6 +1034,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2312c(c)
         point_2312d(c)
         point_2312e(c)
+        point_2312f(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
