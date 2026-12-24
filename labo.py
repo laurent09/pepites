@@ -94,6 +94,8 @@ CHAMPS = [
      "n", "×", 0.05, 0, 10, "💰 Revente", None, "Elle sécurise plus tard (gains plus gros, mais moins souvent).", "Elle sécurise très tôt : protège mieux quand ça s'effondre juste après."),
     ("x1", "Protéger le gain dès", "Dès que le prix a atteint ce multiple, elle revend tout s'il retombe au prix d'achat : un token qui a bien monté ne repasse jamais en perte. 0 = non. Ajouté le 23/12 pour laisser courir les grosses montées sans tout reperdre.",
      "n", "×", 0.05, 0, 10, "💰 Revente", None, "Elle protège plus tard (laisse plus de place aux secousses).", "Elle protège très tôt : moins de pertes, mais revend parfois avant la vraie montée."),
+    ("recul", "Laisser courir : revendre le reste s'il recule de", "Après la moitié vendue à ×2, le reste est revendu si le prix recule de ce % depuis son plus haut. 0 = réglage commun (20 %). Ajouté le 24/12 : JUNE est passé de 155 k$ à 1,2 M$, a reculé de 35 %, puis est monté à 2 M$.",
+     "n", "%", 5, 0, 90, "💰 Revente", None, "Elle garde plus longtemps les grosses montées (accepte de plus gros reculs).", "Elle revend plus vite après le plus haut."),
     ("stop", "Stop : tout vendre si le prix perd", "Si le prix tombe de ce % sous le prix d'achat, elle vend tout pour limiter la perte.",
      "n", "%", 5, 10, 95, "💰 Revente", "sortie_chute", "Elle supporte plus les secousses, mais les pertes sont plus grosses.", "Elle coupe vite les pertes, mais vend parfois juste avant une remontée."),
     ("duree_max", "Revendre tout au bout de", "Durée maximum de garde : à ce moment-là, elle revend tout, quel que soit le prix. 0 = pas de limite. Les escaliers finissent presque toujours par chuter (la moitié dans les 1 h 45).",
@@ -109,10 +111,10 @@ def defauts(c):
     return {"src_alerte": True, "src_radar": True, "src_nouv": True, "src_precoce": True, "note_min": c["sel_note_min"], "frais_min": 15,
             "securite": True, "antirug_actif": bool(c["antirug_actif"]), "antirug_age_min": c["antirug_age_min"], "antirug_liq": c["antirug_liq"],
             "antirug_seuil": c["antirug_seuil"], "esc_actif": bool(c["esc_actif"]), "tout_x": c["top_x"], "moitie_x": 0,
-            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0, "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0, "h_debut": 0, "h_fin": 0, "x1": 0, "src_epingle": False, "ep_elan": 15, "ep_min": 5}
+            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0, "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0, "h_debut": 0, "h_fin": 0, "x1": 0, "src_epingle": False, "ep_elan": 15, "ep_min": 5, "recul": 0}
 
 NOUVEAUX = {"src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0,
-            "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0, "h_debut": 0, "h_fin": 0, "x1": 0, "src_epingle": False, "ep_elan": 15, "ep_min": 5}   # champs ajoutés après la création de certaines stratégies
+            "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0, "h_debut": 0, "h_fin": 0, "x1": 0, "src_epingle": False, "ep_elan": 15, "ep_min": 5, "recul": 0}   # champs ajoutés après la création de certaines stratégies
 
 def _lire(f, defaut):
     try:
@@ -262,7 +264,7 @@ NOM_SOURCE = {"epingle": "message épinglé 📌", "escalier": "escalier 🪜", 
 def regle(R, c, esc):
     """La règle de revente d'une stratégie, pour entrainement.avancer."""
     obj = c["esc_x"] if esc else (R["tout_x"] or None)
-    g = {"stop": 1 - R["stop"] / 100, "recul": c["top_recul"] / 100}
+    g = {"stop": 1 - R["stop"] / 100, "recul": (R.get("recul") or c["top_recul"]) / 100}
     if obj:
         g["tout"] = obj
     if R.get("moitie_x") and (not obj or R["moitie_x"] < obj):
@@ -1091,6 +1093,23 @@ def point_2412c(c):
         cfg["achat_actif"] = True
         reglages.enregistrer(cfg)
 
+def point_2412d(c):
+    """Une seule fois (analyse de JUNE demandée par Laurent le 24/12) : « laisse courir » avec un recul plus large."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2412d"):
+        return
+    n = {s["nom"]: s for s in conf.get("strats") or []}
+    ref = n.get("💎 Grosses tx ≥ 100 $ · laisse courir 🔒")
+    if ref:
+        for nom, r in (("💎 Tx ≥ 100 $ · laisse courir · recul 40 %", {"recul": 40}),):
+            _, err = action("creer", {"nom": nom, "regl": dict(ref["regl"], **r)}, c)
+            if err and "existe déjà" not in err:
+                print(f"labo point : {nom} : {err}")
+                return
+    conf = _lire(CONF, {})
+    conf["_point2412d"] = True
+    _ecrire(CONF, conf)
+
 def point_2312f(c):
     """Une seule fois (23/12 16h) : remet « 🌙 Acheteurs ≥ 60 % · élan · journée » (plus haut 1,123, retirée par erreur le 23/12 8h47) + sa 💾."""
     conf = _lire(CONF, {})
@@ -1197,6 +1216,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2412a(c)
         point_2412b(c)
         point_2412c(c)
+        point_2412d(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
@@ -1330,7 +1350,7 @@ def textes(s, c):
               f"remonte d'au moins {R.get('ep_elan') or 15:g} % en {R.get('ep_min') or 5:g} min et fait un nouveau plus haut.")
         achete = ep if src == ["📌 message épinglé"] else ep + " Et aussi : " + achete
     x = lambda v: f"×{v:g}".replace(".", ",")
-    rev = (f"Moitié à {x(R['moitie_x'])}, " if R.get("moitie_x") else "") + ("pas d'objectif de gain" if R["tout_x"] >= 100 else f"tout à {x(R['tout_x'])}" if R["tout_x"] else f"moitié à ×2, le reste s'il recule de {c['top_recul']:g} %") + f". Stop −{R['stop']:g} %." + ((f" Tout revendu au bout de {R['duree_max']:g} min." if R["tout_x"] else f" Revendu au bout de {R['duree_max']:g} min s'il n'a pas encore fait ×2 (sinon il continue de courir).") if R.get("duree_max") else "") + (f" 🔒 Dès {x(R['x1'])}, revendu s'il retombe au prix d'achat." if R.get("x1") else "")
+    rev = (f"Moitié à {x(R['moitie_x'])}, " if R.get("moitie_x") else "") + ("pas d'objectif de gain" if R["tout_x"] >= 100 else f"tout à {x(R['tout_x'])}" if R["tout_x"] else f"moitié à ×2, le reste s'il recule de {R.get('recul') or c['top_recul']:g} %") + f". Stop −{R['stop']:g} %." + ((f" Tout revendu au bout de {R['duree_max']:g} min." if R["tout_x"] else f" Revendu au bout de {R['duree_max']:g} min s'il n'a pas encore fait ×2 (sinon il continue de courir).") if R.get("duree_max") else "") + (f" 🔒 Dès {x(R['x1'])}, revendu s'il retombe au prix d'achat." if R.get("x1") else "")
     k = lambda v: f"{v / 1000:g} k$"
     if R.get("mc_min") or R.get("mc_max"):
         achete += f" Valeur entre {k(R.get('mc_min') or 0)} et {k(R['mc_max']) if R.get('mc_max') else '∞'}."
