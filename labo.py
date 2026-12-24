@@ -1073,6 +1073,24 @@ def point_2412b(c):
     conf["_point2412b"] = True
     _ecrire(CONF, conf)
 
+def point_2412c(c):
+    """Une seule fois : Laurent a dit oui le 24/12 (« mets le robot sur 💎 Transactions ≥ 50 $ ») → le robot suit cette stratégie,
+    et il repart en SIMULATION (jamais en vrai argent ici : seulement si achat_reel est déjà décoché)."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2412c"):
+        return
+    s = next((x for x in conf.get("strats") or [] if x["nom"] == "💎 Transactions ≥ 50 $"), None)
+    if not s:
+        return
+    conf["robot"] = s["id"]
+    conf["_point2412c"] = True
+    _ecrire(CONF, conf)
+    import reglages
+    cfg = reglages.lire()
+    if not cfg.get("achat_reel") and not cfg.get("achat_actif"):
+        cfg["achat_actif"] = True
+        reglages.enregistrer(cfg)
+
 def point_2312f(c):
     """Une seule fois (23/12 16h) : remet « 🌙 Acheteurs ≥ 60 % · élan · journée » (plus haut 1,123, retirée par erreur le 23/12 8h47) + sa 💾."""
     conf = _lire(CONF, {})
@@ -1178,6 +1196,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2312g(c)
         point_2412a(c)
         point_2412b(c)
+        point_2412c(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
