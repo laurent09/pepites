@@ -1137,6 +1137,19 @@ def point_2412e(c):
     conf["_point2412e"] = True
     _ecrire(CONF, conf)
 
+def point_2412f(c):
+    """Une seule fois (point du 24/12 14h47) : ⚡ 3-10 min retirée (145 achats, 0,03, jamais gagnante ; le robot ne la suit plus).
+    Avec la mise qui suit le wallet, elle s'était remise à acheter avec des miettes."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2412f"):
+        return
+    for s in list(conf.get("strats") or []):
+        if s["nom"] == "⚡ 3-10 min · petits gains" and conf.get("robot") != s["id"]:
+            action("supprimer", {"id": s["id"]}, c)
+    conf = _lire(CONF, {})
+    conf["_point2412f"] = True
+    _ecrire(CONF, conf)
+
 def point_2312f(c):
     """Une seule fois (23/12 16h) : remet « 🌙 Acheteurs ≥ 60 % · élan · journée » (plus haut 1,123, retirée par erreur le 23/12 8h47) + sa 💾."""
     conf = _lire(CONF, {})
@@ -1245,6 +1258,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2412c(c)
         point_2412d(c)
         point_2412e(c)
+        point_2412f(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()

@@ -1,5 +1,164 @@
 [
  {
+  "id": "2412-1447",
+  "date": "24/12/2026 · 14h47",
+  "titre": "Matinée calme : les 💎 tiennent leurs gains, les ⏱ « 10 premières minutes » prennent leurs premiers pièges",
+  "en_bref": "Peu d'achats ce matin (185 achats, surtout des 📌). Les 💎 gardent leurs gains : 💎 laisse courir 🔒 1,243, **💎 Transactions ≥ 50 $ (celle du robot) 1,203**, 💎 ≥ 100 $ 1,185. Le seul vrai piège commun : KEKIUS (−100 %). Les nouvelles ⏱, qui achètent dans les 10 premières minutes, ont fait 3 à 5 achats chacune, dont 1 ou 2 pièges : trop tôt pour juger. Le robot n'a encore rien acheté : la stratégie n'a trouvé qu'un seul token depuis qu'il la suit (ZECT, 10h08).",
+  "meteo": "Variable : 45 à 76 sur 100, 67 à 14h37.",
+  "sections": [
+   {
+    "t": "📈 Est-ce qu'on progresse ?",
+    "tableau": {
+     "tete": [
+      "",
+      "Hier 14h47",
+      "Aujourd'hui 14h47"
+     ],
+     "lignes": [
+      [
+       "Meilleure stratégie",
+       "1,058",
+       "**1,243**"
+      ],
+      [
+       "Stratégies au-dessus de 1",
+       "8",
+       "**15**"
+      ],
+      [
+       "Résultat par achat (6 dernières heures)",
+       "−5,0 %",
+       "−13,5 %"
+      ]
+     ]
+    },
+    "p": [
+     "**Oui pour les stratégies** : la meilleure est bien plus haut qu'hier, et presque deux fois plus de stratégies gagnent. **Non pour la moyenne des 6 heures** : 76 des 185 achats viennent des 📌 (stops en série) et de ⚡ (retirée)."
+    ]
+   },
+   {
+    "t": "🔍 Ce qui s'est passé (9h à 15h)",
+    "p": [
+     "**Gagnants** : ZECT (+169 % chez 💎 ≥ 50 $ · laisse courir, +117 % chez 📌), KolMas +81 %, KEKIUS +17 % (le 2e, sain), YESTY +15 %.",
+     "**Pièges** : KEKIUS (−100 %, le 1er), PEELQUI −43 %, GOAT −30 %. Chez les ⏱ : Santa E, PAIR, NVWIZ, 圣诞快乐 (−100 %) : des tokens de moins de 10 min qui se sont effondrés.",
+     "**Le robot** : actif en simulation, 0 achat. 💎 Transactions ≥ 50 $ n'a acheté qu'un token depuis 9h40 (ZECT à 10h08), que le robot n'a pas pris. La raison de chaque achat ou refus est maintenant gardée : on saura au prochain achat."
+    ]
+   },
+   {
+    "t": "⏱ Les 10 premières minutes : premiers résultats",
+    "p": [
+     "Seulement 7 tokens de moins de 10 min avec ≥ 200 $ par transaction en 6 h. ⏱ tx ≥ 200 $ : 3 achats à zéro (1,000) ; ⏱ laisse courir : 2 pièges sur 3 (0,820) ; ⏱ tx ≥ 150 $ et ⏱ valeur ≥ 40 k$ : 1 piège chacune (0,901). La version « garde-fou total » n'a rien acheté, comme prévu (les tokens si jeunes ne sont pas encore sortis de pump.fun). **Trop tôt pour juger** : il faut au moins 20 achats."
+    ]
+   },
+   {
+    "t": "💾 Les sauvegardes",
+    "liste": [
+     "💾 💎 ≥ 50 $ : 1,164 (n'a pas acheté ce matin, sa mère non plus presque).",
+     "💾 🧾 0,883 contre 0,752 pour sa mère ; 💾 🛒 1,000 contre 0,627 : elles ont gardé leurs gains.",
+     "💾 💎 laisse courir 🔒 : 1,000 (frein serré : la mère a reperdu KEKIUS)."
+    ]
+   },
+   {
+    "t": "📌 Message épinglé",
+    "p": [
+     "Qavvi ×7,8 depuis son alerte, DOUGH ×4,3, JUNE ×2,8, LMEOW ×2,7. 📌 +10 %/3 min a gagné +0,17 en 6 h (ZECT +117 %, KolMas +81 %) mais reste à 0,773."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "**Retirée** : ⚡ 3-10 min · petits gains (145 achats, 0,03, jamais gagnante). Le robot ne la suit plus ; avec la mise qui suit le wallet, elle rachetait avec des miettes.",
+     "Aucune stratégie en positif touchée. Le robot reste en simulation sur 💎 Transactions ≥ 50 $."
+    ]
+   },
+   {
+    "t": "📋 Chaque stratégie : où elle en est et pourquoi",
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Solde (achats)",
+      "Pourquoi"
+     ],
+     "lignes": [
+      [
+       "💎 Grosses tx ≥ 100 $ · laisse courir 🔒",
+       "**1,243** (24)",
+       "1 achat ce matin : KEKIUS −100 %."
+      ],
+      [
+       "💎 Transactions ≥ 50 $ 🤖",
+       "**1,203** (39)",
+       "5 achats, petits gains (KEKIUS +17 %, YESTY +15 %), GOAT −30 %."
+      ],
+      [
+       "💎 Tx ≥ 100 $ · 30 min ou laisse courir",
+       "1,193 (7)",
+       "KEKIUS −100 %."
+      ],
+      [
+       "💎 Grosses transactions ≥ 100 $",
+       "1,185 (24)",
+       "A pris le bon KEKIUS (+17 %), pas le mauvais."
+      ],
+      [
+       "⏩ Entrées plus tôt",
+       "1,158 (11)",
+       "ZECT +16 %."
+      ],
+      [
+       "💎 ≥ 150 $ / ≥ 200 $",
+       "1,145 / 1,066",
+       "Très peu d'achats ce matin."
+      ],
+      [
+       "🛒 / 🧾 Acheteurs ≥ 70 % · tx ≥ 50 $",
+       "1,097 (2)",
+       "0 achat ce matin : filtre rare en journée."
+      ],
+      [
+       "⏱ 10 min (5 stratégies)",
+       "0,82 à 1,00 (0-5)",
+       "Démarrage ; 1 à 2 pièges chacune."
+      ],
+      [
+       "💎 copies (×1,3, stop −10 %, 10 min, acheteurs 60 %, ≥ 75 $)",
+       "0,97 à 1,02",
+       "Mêmes tokens que l'original, pas mieux."
+      ],
+      [
+       "💎 Valeur ≥ 100 k$ · tx ≥ 50 $",
+       "0,988 (27)",
+       "GOAT −30 %."
+      ],
+      [
+       "🕰 (5 restantes)",
+       "0,64 à 0,95",
+       "« Pas montés » vers ×1."
+      ],
+      [
+       "📌 (3 restantes)",
+       "0,24 à 0,77",
+       "Stops en série, quelques gros gains (ZECT, KolMas)."
+      ],
+      [
+       "🧾 / 🛒 Acheteurs ≥ 70 %",
+       "0,752 / 0,627",
+       "Peu d'achats ; leurs 💾 et copies tx ≥ 50 $ font mieux."
+      ]
+     ]
+    }
+   },
+   {
+    "t": "⏭ La suite",
+    "liste": [
+     "Vérifier au prochain achat de 💎 ≥ 50 $ que le robot le copie (raison gardée).",
+     "⏱ : attendre 20 achats chacune avant de juger.",
+     "Ce soir : le moment des pièges, surveiller que les 💾 freinent."
+    ]
+   }
+  ]
+ },
+ {
   "id": "2412-0847",
   "date": "24/12/2026 · 08h47",
   "titre": "💎 Confirmé sur 61 tokens : grosses transactions + garde-fou ; sans garde-fou, c'est la catastrophe",
