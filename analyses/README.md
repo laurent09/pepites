@@ -33,6 +33,9 @@
 - Rugs : volume/valeur ≥ 2 → 30-38 % ; < 2 → 7-9 %. Échange moyen 100-200 $ → 45 %. Hors pump.fun 19 % vs pump.fun 9 %.
 - Hors pump.fun + volume/valeur < 2 : +3,4 % (A +5,9 / B +0,8, n = 137).
 
+### 24/12 2h47 — grosses transactions : règle la plus solide
+- 269 tokens achetés par le labo, par token : $/tx < 20 : −13,2 % (12 rugs) ; 20-50 : −14,2 % (10) ; 50-100 : −1,6 % (0) ; ≥ 100 : **+5,3 % (54 tokens, 0 rug, +6,2 % / +3,7 %)**.
+
 ### 23/12 20h47 — 💎 grosses transactions en tête
 - 15h-21h : 584 achats, 70 tokens, −9,5 %/achat. 💎 tx ≥ 100 $ 1,154 / ≥ 200 $ 1,099 / ≥ 50 $ 1,065 (revente ×1,5 5 min) ; même filtre en « laisse courir » 0,707.
 - 📌 : gros gains la 1re heure, puis rachats sur remontées de 10-15 % → stops (−20 %). 🚀 Alertes 0,47-0,82.

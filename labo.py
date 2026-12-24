@@ -987,6 +987,52 @@ def point_2312g(c):
     conf["_point2312g"] = True
     _ecrire(CONF, conf)
 
+RETIRES_2412A = ("📌 Épinglés +40 %/15 min · laisse courir", "🚀 Alertes · 30 min ou laisse courir", "🚀 Alertes < 100 k$ · laisse courir",
+                 "📌 Épinglés +10 %/3 min · ×1,3 10 min", "🚀 Acheteurs ≥ 70 % · laisse courir 🔒", "🕰 Vraies tx · élan +5 %",
+                 "📌 Épinglés +15 %/5 min · laisse courir", "🌙 Acheteurs ≥ 70 % · journée")
+LOT_2412A = [   # point du 24/12 2h47 : $/transaction ≥ 100 → +5,3 %/token sur 54 tokens, 0 rug, positif sur 2 périodes ; tous les rugs à < 30 $/tx
+    ("🛒 Acheteurs ≥ 70 % · tx ≥ 50 $", "🛒 Acheteurs ≥ 70 %", {"tx_usd_min": 50}),
+    ("🧾 Acheteurs ≥ 70 % · tx ≥ 50 $", "🧾 Acheteurs ≥ 70 %", {"tx_usd_min": 50}),
+    ("💎 Tx ≥ 100 $ · 30 min ou laisse courir", "💎 Grosses transactions ≥ 100 $", {"tout_x": 0, "duree_max": 30, "x1": 1.3}),
+    ("💎 Tx ≥ 75 $", "💎 Grosses transactions ≥ 100 $", {"tx_usd_min": 75}),
+    ("💎 Tx ≥ 100 $ · sans garde-fou", "💎 Grosses transactions ≥ 100 $", {"garde_fou": False}),
+    ("💎 Valeur ≥ 100 k$ · tx ≥ 50 $ · 10 min", "💎 Valeur ≥ 100 k$ · tx ≥ 50 $", {"duree_max": 10}),
+]
+SAUVES_2412A = ("💎 Transactions ≥ 50 $", "💎 Valeur ≥ 100 k$ · tx ≥ 50 $")
+
+def point_2412a(c):
+    """Une seule fois (point du 24/12 2h47) : 8 perdantes jamais gagnantes retirées, filtre « vraies grosses transactions » sur 🛒/🧾 et copies 💎."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2412a"):
+        return
+    for s in list(conf.get("strats") or []):
+        if s["nom"] in RETIRES_2412A and conf.get("robot") != s["id"]:
+            action("supprimer", {"id": s["id"]}, c)
+    par_nom = lambda: {s["nom"]: s for s in _lire(CONF, {}).get("strats") or []}
+    n = par_nom()
+    for nom, ref, regl in LOT_2412A:
+        if ref in n:
+            _, err = action("creer", {"nom": nom, "regl": dict(n[ref]["regl"], **regl)}, c)
+            if err and "existe déjà" not in err:
+                print(f"labo point : {nom} : {err}")
+                return
+    n = par_nom()
+    for mere in SAUVES_2412A:
+        if mere in n:
+            nom = nom_propre("💾 " + mere)
+            _, err = action("creer", {"nom": nom, "regl": n[mere]["regl"]}, c)
+            if err and "existe déjà" not in err:
+                print(f"labo point : {nom} : {err}")
+                return
+            conf = _lire(CONF, {})
+            for s in conf["strats"]:
+                if s["nom"] == nom:
+                    s["frein"] = {"mere": n[mere]["id"]}
+            _ecrire(CONF, conf)
+    conf = _lire(CONF, {})
+    conf["_point2412a"] = True
+    _ecrire(CONF, conf)
+
 def point_2312f(c):
     """Une seule fois (23/12 16h) : remet « 🌙 Acheteurs ≥ 60 % · élan · journée » (plus haut 1,123, retirée par erreur le 23/12 8h47) + sa 💾."""
     conf = _lire(CONF, {})
@@ -1090,6 +1136,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2312e(c)
         point_2312f(c)
         point_2312g(c)
+        point_2412a(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()

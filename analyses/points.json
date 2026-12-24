@@ -1,5 +1,256 @@
 [
  {
+  "id": "2412-0247",
+  "date": "24/12/2026 · 02h47",
+  "titre": "💎 Les grosses transactions tiennent la nuit ; les pièges du soir cassent les « acheteurs ≥ 70 % »",
+  "en_bref": "Toutes les stratégies 💎 « grosses transactions » sont au-dessus de 1 ; la meilleure, **💎 ≥ 100 $, est à 1,206** (nouveau record du labo depuis 2 jours). Sur tous les achats du labo, les tokens à ≥ 100 $ par transaction donnent **+5,3 % par token, sur 54 tokens, 0 effondrement, et gagnent sur les 2 périodes** (+6,2 % puis +3,7 %). À l'inverse, 🧾 et 🛒 Acheteurs ≥ 70 % ont pris 6 pièges chacune ce soir (PITBULL, TRUMP2028, Glow, d/acc : −97 %), tous à moins de 30 $ par transaction.",
+  "meteo": "Moyenne à chaude : 55 à 76 sur 100, 67 à 2h35.",
+  "sections": [
+   {
+    "t": "📈 Est-ce qu'on progresse ?",
+    "tableau": {
+     "tete": [
+      "",
+      "Hier 2h47",
+      "Aujourd'hui 2h47"
+     ],
+     "lignes": [
+      [
+       "Meilleure stratégie",
+       "≈ 1,18",
+       "**1,206**"
+      ],
+      [
+       "Stratégies au-dessus de 1",
+       "≈ 10",
+       "**15**"
+      ],
+      [
+       "Résultat par achat (6 dernières heures)",
+       "−9,8 %",
+       "−11,7 %"
+      ]
+     ]
+    },
+    "p": [
+     "**Oui pour les meilleures** : record du labo et 15 stratégies au-dessus de 1. **Non pour la moyenne** : les tests 📌 et 🚀, et les pièges du soir chez 🛒/🧾, tirent la moyenne vers le bas. On retire ces perdantes et on met le filtre « grosses transactions » partout."
+    ]
+   },
+   {
+    "t": "🔍 Ce qui s'est passé (21h à 3h)",
+    "p": [
+     "409 achats sur 62 tokens, −11,7 % par achat, −18,8 % par token.",
+     "**Gagnants 💎** : TRUMPIU +33 à +44 %, QBTC +14 à +42 %, Elijah +44 à +79 %, ELONIUS **+240 %** (version « laisse courir » 🔒, revenue à 1,042).",
+     "**Les pièges** : PITBULL, TRUMP2028, Glow, d/acc, GOD IS GOOD (−97 %) : achetés par 🛒/🧾 Acheteurs ≥ 70 %, avec 3 à 26 $ par transaction. Aucune 💎 ne les a achetés."
+    ]
+   },
+   {
+    "t": "📊 Ce qu'on apprend : la taille des transactions (269 tokens achetés par le labo)",
+    "tableau": {
+     "tete": [
+      "$ par transaction",
+      "Tokens",
+      "Résultat par token",
+      "Avant / 12 dernières h",
+      "Effondrements"
+     ],
+     "lignes": [
+      [
+       "moins de 20 $",
+       "80",
+       "−13,2 %",
+       "−9,5 % / −27,9 %",
+       "12"
+      ],
+      [
+       "20 à 50 $",
+       "111",
+       "−14,2 %",
+       "−10,2 % / −18,6 %",
+       "10"
+      ],
+      [
+       "50 à 100 $",
+       "24",
+       "−1,6 %",
+       "+3,0 % / −5,4 %",
+       "0"
+      ],
+      [
+       "**100 $ ou plus**",
+       "**54**",
+       "**+5,3 %**",
+       "**+6,2 % / +3,7 %**",
+       "**0**"
+      ]
+     ]
+    },
+    "p": [
+     "**C'est la règle la plus solide trouvée jusqu'ici** : plus de 50 tokens différents, positive sur 2 périodes, aucun effondrement. Il faut encore vérifier qu'elle tient sur plusieurs jours avant de la mettre sur le robot."
+    ]
+   },
+   {
+    "t": "💾 Les sauvegardes contre leurs mères",
+    "liste": [
+     "💾 🧾 Acheteurs ≥ 70 % : **0,883**, contre 0,726 pour sa mère. Le frein a évité une grande partie de la chute.",
+     "💾 🛒 Acheteurs ≥ 70 % : **1,000** (aucun achat), contre 0,689 pour sa mère.",
+     "💾 🌙 élan : 0,918, contre 0,751.",
+     "💾 💎 ≥ 100 $ : 1,046, mère 1,206 (créée hier soir, même tokens depuis)."
+    ]
+   },
+   {
+    "t": "📌 Message épinglé",
+    "p": [
+     "SOLC est à **×12** depuis son alerte (plus haut ×21), Qavvi ×10, DOUGH ×3,6. Les 📌 ont attrapé LMEOW à +163 %, mais leurs rachats finissent presque toujours au stop : 30 stops sur 59 achats pour la version +25 %/10 min. Racheter les épinglés à chaque remontée ne marche pas : 3 versions retirées."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "**Retirées (8, toutes ≥ 20 achats et jamais au-dessus de 1,05)** : 📌 +40 %/15 min, 📌 +15 %/5 min · laisse courir, 📌 +10 %/3 min · ×1,3 10 min, 🚀 Alertes · 30 min, 🚀 Alertes < 100 k$, 🚀 Acheteurs ≥ 70 % · laisse courir 🔒, 🕰 Vraies tx · élan +5 %, 🌙 Acheteurs ≥ 70 % · journée.",
+     "**Gardées malgré la baisse** (elles ont dépassé 1,05) : 🛒 et 🧾 Acheteurs ≥ 70 %, 📌 +10 %/3 min, 📌 +25 %/10 min, 📌 ×1,5, 🚀 Acheteurs 70 % · 10 min.",
+     "**Nouvelles** : 🛒 et 🧾 Acheteurs ≥ 70 % · tx ≥ 50 $ (la même chose, sans les pièges à petites transactions) ; 💎 ≥ 75 $ ; 💎 ≥ 100 $ · sans garde-fou ; 💎 ≥ 100 $ · 30 min ou laisse courir ; 💎 Valeur ≥ 100 k$ · tx ≥ 50 $ · 10 min.",
+     "**💾 sauvegardes** : 💎 Transactions ≥ 50 $ et 💎 Valeur ≥ 100 k$ · tx ≥ 50 $."
+    ]
+   },
+   {
+    "t": "📋 Chaque stratégie : où elle en est et pourquoi",
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Solde (achats)",
+      "Plus haut",
+      "Pourquoi"
+     ],
+     "lignes": [
+      [
+       "💎 Grosses transactions ≥ 100 $",
+       "**1,206** (17)",
+       "1,208 (23h17)",
+       "0 piège ; 4 achats cette nuit (TRUMPIU +33 %)."
+      ],
+      [
+       "💎 Transactions ≥ 50 $",
+       "1,143 (25)",
+       "1,155 (23h54)",
+       "Elijah +44 %."
+      ],
+      [
+       "💎 Valeur ≥ 100 k$ · tx ≥ 50 $",
+       "1,129 (19)",
+       "1,141",
+       "Elijah +79 %."
+      ],
+      [
+       "⏩ Entrées plus tôt",
+       "1,127 (9)",
+       "1,138",
+       "ELONIUS +77 %, enfin des achats."
+      ],
+      [
+       "💎 Tx ≥ 100 $ · ×1,5 10 min",
+       "1,125 (4)",
+       "1,125",
+       "La copie « 10 min » fait mieux que l'original sur les mêmes 4 tokens (+42 % contre +14 % sur QBTC)."
+      ],
+      [
+       "💎 Grosses transactions ≥ 200 $",
+       "1,114 (10)",
+       "1,115",
+       "Peu d'achats, sûrs."
+      ],
+      [
+       "🌐 Réseaux · acheteurs",
+       "1,081 (14)",
+       "1,091",
+       "Elephant +35 %."
+      ],
+      [
+       "Copies 💎 ≥ 100 $ (×1,3, ≥ 150 $, acheteurs 60 %, stop −10 %)",
+       "1,030 à 1,048 (3-4)",
+       "—",
+       "Mêmes tokens, un peu moins bien que l'original."
+      ],
+      [
+       "💎 Grosses tx ≥ 100 $ · laisse courir 🔒",
+       "1,042 (17)",
+       "1,042",
+       "ELONIUS +240 % l'a remise au-dessus de 1."
+      ],
+      [
+       "🛒 Acheteurs ≥ 80 %",
+       "0,962 (9)",
+       "1,084 (00h35)",
+       "OPENAI −97 %."
+      ],
+      [
+       "🕰 (7 stratégies)",
+       "0,80 à 0,96",
+       "≤ 1,106",
+       "Toujours « pas montés » ; piste invalidée."
+      ],
+      [
+       "💎 Valeur ≥ 100 k$ · ×1,3 15 min",
+       "0,894 (30)",
+       "1,060",
+       "Barclay −100 %."
+      ],
+      [
+       "📌 +10 %/3 min",
+       "0,773 (40)",
+       "1,125 (23/12 16h51)",
+       "16 stops sur 18 cette nuit. Gardée (ancienne gagnante) avec sa 💾 à 1,000."
+      ],
+      [
+       "🛒 Acheteurs ≥ 70 % · stop −10 % / ×1,3",
+       "0,74 / 0,73",
+       "1,060",
+       "5 pièges chacune."
+      ],
+      [
+       "🧾 Acheteurs ≥ 70 %",
+       "0,726 (61)",
+       "1,111 (23/12 22h22)",
+       "De 1,111 à 0,726 en 4 h : 6 pièges à petites transactions. Sa 💾 : 0,883."
+      ],
+      [
+       "🛒 Acheteurs ≥ 70 %",
+       "0,689 (94)",
+       "1,119 (21/12)",
+       "Mêmes pièges ; sa 💾 n'a rien acheté (1,000)."
+      ],
+      [
+       "📌 ×1,5 / +25 %/10 min",
+       "0,44 / 0,39",
+       "1,07 / 1,05",
+       "Stops en série sur les rachats."
+      ],
+      [
+       "🚀 Acheteurs 70 % · 10 min",
+       "0,526 (24)",
+       "1,055",
+       "8 pièges."
+      ],
+      [
+       "⚡ 3-10 min · petits gains",
+       "0,061 (131)",
+       "0,867",
+       "Celle du robot (en pause), pas touchée."
+      ]
+     ]
+    }
+   },
+   {
+    "t": "⏭ La suite",
+    "liste": [
+     "Demain matin (8h47) : 🛒/🧾 · tx ≥ 50 $ contre leurs mères ; les copies 💎.",
+     "Si 💎 ≥ 100 $ tient encore une journée, je te proposerai de la mettre sur le robot (en simulation).",
+     "Le robot reste en pause."
+    ]
+   }
+  ]
+ },
+ {
   "id": "2312-2047",
   "date": "23/12/2026 · 20h47",
   "titre": "💎 Les grosses transactions passent en tête ; les 📌 gagnent la 1re heure puis se font piéger",
