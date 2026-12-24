@@ -398,6 +398,7 @@ class H(BaseHTTPRequestHandler):
                                       "variantes": entrainement.variantes(journal),
                                       "soldes": entrainement.soldes(journal), "wtest": wallet_test(), "soldes_radar": soldes_radar(), "selection": selection_resume(), "classement": classement(journal),
                                       "antirug": antirug_resume(),
+                                      "robot_regl": {k: v for k, v in reglages.lire().items() if k.startswith("achat_") and "cle" not in k},
                                       "meteo": meteo_resume(),
                                       "radar": {k: v for k, v in lire("radar.json", {}).items() if k in ("dernier", "vivants")},
                                       "pumpportal": (lambda p: {"connecte": p.get("connecte"), "erreur": p.get("erreur"), "t": p.get("t"),

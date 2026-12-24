@@ -272,7 +272,7 @@ def resultat_jour(positions, prix):
 def acheter(dem, cfg, cle, adresse, positions, etat, prix):
     nom = dem.get("symbol", "?")
     reel = cfg["achat_reel"]
-    top = cfg.get("achat_top")
+    top = cfg.get("achat_top") or dem.get("source") == "labo"   # 🧪 le robot suit une stratégie du labo : il prend ses achats (24/12)
     if top and dem.get("source") not in ("top", "labo"):
         return None   # le robot suit le wallet TOP : il ignore les autres alertes
     if not top and (dem.get("source") in ("top", "labo") or not cfg.get(CATEGORIES.get(dem.get("tag"), ""), False)):
@@ -523,6 +523,9 @@ def tour(cle, adresse):
             m = acheter(dem, cfg, cle, adresse, positions, etat, prix)
         except Exception as e:
             m = f"⚠️ Achat de {dem.get('symbol', '?')} raté : {str(e)[:150]}"
+        etat["decisions"] = ([{"t": time.time(), "symbol": dem.get("symbol"), "source": dem.get("source"),
+                               "msg": (m or "ignoré (pas pour ce robot)").replace("<b>", "").replace("</b>", "")[:200]}]
+                             + (etat.get("decisions") or []))[:20]   # 🔎 pourquoi il a acheté ou pas (diagnostic du 24/12)
         if m and not (m.startswith("⏭") and not cfg.get("achat_refus_telegram", True)):   # ⏭ « pas acheté » : interrupteur (tri du 20/12)
             messages.append(m)
     ecrire(POSITIONS, positions[-500:])
