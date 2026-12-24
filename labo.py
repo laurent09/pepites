@@ -1033,6 +1033,46 @@ def point_2412a(c):
     conf["_point2412a"] = True
     _ecrire(CONF, conf)
 
+RETIRES_2412B = ("💎 Tx ≥ 100 $ · sans garde-fou", "🕰 Vraies tx · élan +10 %", "🕰 Repéré âgé · acheteurs ≥ 60 %")
+LOT_2412B = [   # point du 24/12 8h47 : « laisse courir 🔒 » sur les grosses transactions passe en tête (1,385 : LEAR +244 %, JUNE +260 %)
+    ("💎 Tx ≥ 50 $ · laisse courir 🔒", "💎 Grosses tx ≥ 100 $ · laisse courir 🔒", {"tx_usd_min": 50}),
+    ("💎 Tx ≥ 100 $ · 60 min ou laisse courir", "💎 Tx ≥ 100 $ · 30 min ou laisse courir", {"duree_max": 60}),
+]
+SAUVES_2412B = ("💎 Grosses tx ≥ 100 $ · laisse courir 🔒",)
+
+def point_2412b(c):
+    """Une seule fois (point du 24/12 8h47) : sans garde-fou = 20 rugs → retirée ; copies et 💾 du 💎 « laisse courir 🔒 »."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2412b"):
+        return
+    for s in list(conf.get("strats") or []):
+        if s["nom"] in RETIRES_2412B and conf.get("robot") != s["id"]:
+            action("supprimer", {"id": s["id"]}, c)
+    par_nom = lambda: {s["nom"]: s for s in _lire(CONF, {}).get("strats") or []}
+    n = par_nom()
+    for nom, ref, regl in LOT_2412B:
+        if ref in n:
+            _, err = action("creer", {"nom": nom, "regl": dict(n[ref]["regl"], **regl)}, c)
+            if err and "existe déjà" not in err:
+                print(f"labo point : {nom} : {err}")
+                return
+    n = par_nom()
+    for mere in SAUVES_2412B:
+        if mere in n:
+            nom = nom_propre("💾 " + mere)
+            _, err = action("creer", {"nom": nom, "regl": n[mere]["regl"]}, c)
+            if err and "existe déjà" not in err:
+                print(f"labo point : {nom} : {err}")
+                return
+            conf = _lire(CONF, {})
+            for s in conf["strats"]:
+                if s["nom"] == nom:
+                    s["frein"] = {"mere": n[mere]["id"]}
+            _ecrire(CONF, conf)
+    conf = _lire(CONF, {})
+    conf["_point2412b"] = True
+    _ecrire(CONF, conf)
+
 def point_2312f(c):
     """Une seule fois (23/12 16h) : remet « 🌙 Acheteurs ≥ 60 % · élan · journée » (plus haut 1,123, retirée par erreur le 23/12 8h47) + sa 💾."""
     conf = _lire(CONF, {})
@@ -1137,6 +1177,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2312f(c)
         point_2312g(c)
         point_2412a(c)
+        point_2412b(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()

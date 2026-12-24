@@ -1,5 +1,211 @@
 [
  {
+  "id": "2412-0847",
+  "date": "24/12/2026 · 08h47",
+  "titre": "💎 Confirmé sur 61 tokens : grosses transactions + garde-fou ; sans garde-fou, c'est la catastrophe",
+  "en_bref": "Les 💎 restent en tête pour la 3e période d'affilée. Nouvelle meilleure : **💎 Grosses tx ≥ 100 $ · laisse courir 🔒 à 1,385** (LEAR +244 %, JUNE +260 %). La règle « ≥ 100 $ par transaction **avec le garde-fou** » donne **+5,2 % par token sur 61 tokens**, positive sur les 2 périodes. Le test **sans garde-fou** a acheté 75 tokens en 6 h dont **20 pièges** (0,182) : retiré. Le garde-fou est indispensable.",
+  "meteo": "Chaud : 54 à 78 sur 100, 61 à 8h39.",
+  "sections": [
+   {
+    "t": "📈 Est-ce qu'on progresse ?",
+    "tableau": {
+     "tete": [
+      "",
+      "Hier 8h47",
+      "Aujourd'hui 8h47"
+     ],
+     "lignes": [
+      [
+       "Meilleure stratégie",
+       "≈ 1,07",
+       "**1,385**"
+      ],
+      [
+       "Stratégies au-dessus de 1",
+       "≈ 6",
+       "**16**"
+      ],
+      [
+       "Résultat par achat avec garde-fou, ≥ 100 $/tx",
+       "—",
+       "**+5,2 % par token (61 tokens)**"
+      ]
+     ]
+    },
+    "p": [
+     "**Oui, nettement.** Hier matin, rien ne tenait. Aujourd'hui 16 stratégies sont au-dessus de 1, presque toutes 💎, et la règle tient sur plus de 50 tokens et 2 périodes. La moyenne générale (−18 % par achat sur 6 h) est tirée vers le bas par le test sans garde-fou (75 achats), retiré."
+    ]
+   },
+   {
+    "t": "🔍 Ce qui s'est passé (3h à 9h)",
+    "p": [
+     "**Gagnants** : LEAR (+46 % en ×1,5, **+244 %** en laisse courir), JUNE (**+260 %**), BTCC +44 %, LDOGE +48 %.",
+     "**Le piège de la nuit** : KEKIUS (−100 %), acheté par toutes les 💎 : il avait de grosses transactions (137 à 272 $) mais s'est effondré. Il a coûté 0,1 SOL à chacune, sans les faire passer sous 1.",
+     "**Sans garde-fou** : 75 achats, 20 effondrements (lowpoly, JUNE, GIFTCOIN, SANTA…). Les tokens encore sur pump.fun avec de grosses transactions sont très souvent des pièges."
+    ]
+   },
+   {
+    "t": "📊 Ce qu'on apprend (tous les achats du labo avec garde-fou, comptés par token)",
+    "tableau": {
+     "tete": [
+      "$ par transaction",
+      "Tokens",
+      "Résultat par token",
+      "Avant / 12 dernières h",
+      "Effondrements"
+     ],
+     "lignes": [
+      [
+       "moins de 50 $",
+       "196",
+       "−14,0 %",
+       "−10,9 % / −23,8 %",
+       "24"
+      ],
+      [
+       "50 à 100 $",
+       "25",
+       "−0,8 %",
+       "−2,1 % / +3,2 %",
+       "0"
+      ],
+      [
+       "**100 $ ou plus**",
+       "**61**",
+       "**+5,2 %**",
+       "**+5,8 % / +2,5 %**",
+       "**2**"
+      ]
+     ]
+    },
+    "p": [
+     "**Règle confirmée** (plus de 50 tokens, 2 périodes) : grosses transactions **et** garde-fou. Pour les gros gains, la revente « laisse courir 🔒 » gagne le plus (1,385), mais elle est plus irrégulière (elle était à 0,707 hier soir). La revente rapide ×1,5 est plus régulière (💎 ≥ 50 $ : 1,065 → 1,143 → 1,193)."
+    ]
+   },
+   {
+    "t": "💾 Les sauvegardes contre leurs mères",
+    "liste": [
+     "💾 💎 Transactions ≥ 50 $ : 1,164 en 8 achats depuis cette nuit (sa mère a gagné +0,05 dans le même temps).",
+     "💾 💎 ≥ 100 $ : 1,124, mère 1,164.",
+     "💾 🧾 Acheteurs ≥ 70 % : 0,883 (frein serré), mère 0,787. 💾 🛒 : 1,000, mère 0,663."
+    ]
+   },
+   {
+    "t": "📌 Message épinglé",
+    "p": [
+     "Qavvi ×9,7 depuis son alerte, KolMas ×4,5, DOUGH ×4, JUNE ×2,7. Les 📌 ont attrapé KolMas (+80 %), CHIPS (+116 %), MEOWCIA (+94 %), mais continuent à perdre sur les rachats ; elles sont gardées (anciennes gagnantes) sans nouvelle copie."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "**Retirées (3)** : 💎 Tx ≥ 100 $ · sans garde-fou (75 achats, 0,182) ; 🕰 Vraies tx · élan +10 % (22 achats) ; 🕰 Repéré âgé · acheteurs ≥ 60 % (35 achats). Jamais au-dessus de 1,05.",
+     "**Nouvelles** : 💎 Tx ≥ 50 $ · laisse courir 🔒 ; 💎 Tx ≥ 100 $ · 60 min ou laisse courir ; 💾 de 💎 Grosses tx ≥ 100 $ · laisse courir 🔒.",
+     "**Les copies 🛒/🧾 · tx ≥ 50 $** (créées cette nuit) : 1,097 chacune en 2 achats, contre une baisse pour leurs mères. À suivre."
+    ]
+   },
+   {
+    "t": "📋 Chaque stratégie : où elle en est et pourquoi",
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Solde (achats)",
+      "Pourquoi"
+     ],
+     "lignes": [
+      [
+       "💎 Grosses tx ≥ 100 $ · laisse courir 🔒",
+       "**1,385** (23)",
+       "LEAR +244 %, JUNE +260 % ; KEKIUS −100 %."
+      ],
+      [
+       "💎 Tx ≥ 100 $ · 30 min ou laisse courir",
+       "1,330 (6)",
+       "Mêmes gros gains en 6 achats."
+      ],
+      [
+       "💎 Transactions ≥ 50 $",
+       "1,193 (34)",
+       "La plus régulière : monte à chaque point."
+      ],
+      [
+       "💎 Grosses transactions ≥ 100 $",
+       "1,164 (23)",
+       "4 ×1,5 cette nuit, mais KEKIUS (−100 %)."
+      ],
+      [
+       "💾 💎 Transactions ≥ 50 $",
+       "1,164 (8)",
+       "Bonne nuit."
+      ],
+      [
+       "⏩ Entrées plus tôt",
+       "1,139 (10)",
+       "Rare mais gagnante."
+      ],
+      [
+       "💎 ≥ 150 $ / 💾 💎 ≥ 100 $",
+       "1,125 / 1,124",
+       "Un seul piège (KEKIUS)."
+      ],
+      [
+       "🛒 et 🧾 Acheteurs ≥ 70 % · tx ≥ 50 $",
+       "1,097 (2)",
+       "LDOGE +48 %, BTCC +44 % ; évitent les pièges de leurs mères."
+      ],
+      [
+       "💎 Tx ≥ 100 $ · ×1,5 10 min / ≥ 200 $",
+       "1,086 / 1,066",
+       "KEKIUS deux fois."
+      ],
+      [
+       "💎 autres copies (acheteurs 60 %, ≥ 75 $, stop −10 %, ×1,3)",
+       "0,97 à 1,01",
+       "KEKIUS (−100 %) pèse lourd sur peu d'achats."
+      ],
+      [
+       "💎 Valeur ≥ 100 k$ · tx ≥ 50 $",
+       "1,012 (24)",
+       "PODANDA et KEKIUS (−100 %)."
+      ],
+      [
+       "🌐 Réseaux · acheteurs",
+       "0,933 (18)",
+       "KEKIUS −100 %, XMAS −43 %."
+      ],
+      [
+       "🕰 (5 restantes)",
+       "0,65 à 0,95",
+       "Toujours « pas montés » et quelques pièges (FOLIO, BENDSWAP)."
+      ],
+      [
+       "🧾 / 🛒 Acheteurs ≥ 70 %",
+       "0,787 / 0,663",
+       "Cassées par les pièges d'hier soir ; leurs copies · tx ≥ 50 $ les remplacent."
+      ],
+      [
+       "📌 (3 restantes)",
+       "0,37 à 0,76",
+       "Gros gains ponctuels, mais stops en série."
+      ],
+      [
+       "⚡ 3-10 min · petits gains",
+       "0,061 (131)",
+       "Celle du robot (en pause)."
+      ]
+     ]
+    }
+   },
+   {
+    "t": "⏭ La suite",
+    "liste": [
+     "Je propose de mettre le robot (toujours en simulation) sur 💎 Transactions ≥ 50 $, la plus régulière. Il faut ton oui.",
+     "14h47 : comparer 💾 et copies « laisse courir » avec leurs originaux."
+    ]
+   }
+  ]
+ },
+ {
   "id": "2412-0247",
   "date": "24/12/2026 · 02h47",
   "titre": "💎 Les grosses transactions tiennent la nuit ; les pièges du soir cassent les « acheteurs ≥ 70 % »",
