@@ -336,9 +336,9 @@ function rAccueil(){const p=D.passages[0],r=D.reglages,R=D.robots||{},A=D.achat|
  const best=auj.filter(j=>j.p0).sort((a,b)=>b.pmax/b.p0-a.pmax/a.p0)[0];
  const CL=D.classement||[],top=CL.find(w=>w.nom===robotNom());
  const tuileS=(w,ic,l)=>`<div class="tuile" data-strat="${E(w.nom)}" style="cursor:pointer"><div class="ic">${ic}</div><div class="l">${l}</div><div class="v ${cls(w.pct)}">${(w.pct>0?'+':w.pct<0?'−':'')+num(w.pct,1)+' %'}</div>${w.capital!=null?`<div class="s" style="font-size:16px"><b class="${cls(w.solde-w.capital)}">${eurTaux()?EUR(w.solde-w.capital,1):SOLf(w.solde-w.capital,1)}</b></div>`:''}<div class="s">${w.n} achats · ✅ ${w.gagnants||0} · ❌ ${w.perdants||0}</div><div class="s">${depuisW(w)}</div></div>`;
- const EPA=gagnantes().filter(w=>w!==top);
+ const EPA=gagnantes();
  $('#aPerso').innerHTML=`<div class="sous" style="margin:0 0 8px">🏆 Les stratégies qui gagnent en ce moment (mis à jour tout seul)</div>`;
- $('#aTuiles').innerHTML=EPA.map((w,i)=>tuileS(w,['🥇','🥈','🥉','🏅'][i]||'🏅',E(NOM(w.nom)))).join('')+`
+ $('#aTuiles').innerHTML=EPA.map((w,i)=>tuileS(w,['🥇','🥈','🥉','🏅'][i]||'🏅',(w===top?'🤖 ':'')+E(NOM(w.nom)))).join('')+`
   <div class="tuile" onclick="location.hash='alertes'"><div class="ic">🔔</div><div class="l">Alertes aujourd'hui</div><div class="v">${auj.length}</div><div class="s">${best?'meilleure '+X(best.pmax/best.p0):'pas encore'}</div></div>
   <div class="tuile" onclick="location.hash='alertes'"><div class="ic">🔥</div><div class="l">Encore en vie</div><div class="v">${V.length}</div><div class="s">alertes suivies</div></div>
   <div class="tuile" onclick="location.hash='robot'"><div class="ic">⏳</div><div class="l">Robot : en cours</div><div class="v">${W.ouvertes||0}</div><div class="s">tokens achetés</div></div>`;
@@ -491,7 +491,7 @@ const LBX=()=>D.labo||{};
 const robotNom=()=>{const LB=LBX();return LB.robot_nom||((D.classement||[]).find(w=>w.nom.startsWith('🎯'))||{}).nom||''};
 const suitRobot=w=>w&&w.nom===robotNom();
 /* 🏆 accueil : les 4 meilleures stratégies gagnantes (≥3 achats), choisies toutes seules */
-const gagnantes=()=>(D.classement||[]).filter(w=>(w.n||0)>=3&&w.capital!=null&&w.solde>w.capital).sort((a,b)=>(b.solde/b.capital)-(a.solde/a.capital)).slice(0,4);
+const gagnantes=()=>(D.classement||[]).filter(w=>(w.n||0)>=3&&w.capital!=null&&w.solde>w.capital).sort((a,b)=>(b.solde/b.capital)-(a.solde/a.capital)).slice(0,6);
 const epingle=n=>(LBX().accueil||[]).includes(n);
 const peutRobot=w=>w&&(w.labo||w.nom.startsWith('🎯'));
 function boutonsSuivi(w){if(!patron())return '';let h='<div class="card" style="margin:12px 0;padding:10px 12px">';

@@ -10,7 +10,7 @@ import reglages, entrainement
 
 CONF = os.path.join(reglages.DIR, "labo_conf.json")
 FICHIER = os.path.join(reglages.DIR, "labo.json")
-MAX_STRATS = 50
+MAX_STRATS = 60   # 50 → 60 le 24/12 : Laurent veut « plein » de stratégies
 PARIS = ZoneInfo("Europe/Paris")
 PREFIXE = "🧪 Labo · "
 
@@ -1110,6 +1110,33 @@ def point_2412d(c):
     conf["_point2412d"] = True
     _ecrire(CONF, conf)
 
+LOT_2412E = [   # demande de Laurent du 24/12 : « pouvoir rentrer dès les 10 premières minutes ». 3 254 tokens repérés à ≤ 10 min :
+    # $/tx ≥ 200 → 79 % font ×3, gain estimé +30 % sur les 2 moitiés ; $/tx < 20 → 85 % morts. Garde-fou LÉGER (pas de portefeuille > 50 %),
+    # car le garde-fou complet refuse les tokens encore sur pump.fun ; sans aucun garde-fou = 20 pièges sur 75 (24/12 8h47).
+    ("⏱ 10 min · tx ≥ 200 $", {"tx_usd_min": 200}),
+    ("⏱ 10 min · tx ≥ 200 $ · laisse courir 🔒", {"tx_usd_min": 200, "tout_x": 0, "x1": 1.3, "duree_max": 30, "recul": 40}),
+    ("⏱ 10 min · tx ≥ 150 $", {"tx_usd_min": 150}),
+    ("⏱ 10 min · valeur ≥ 40 k$ · tx ≥ 50 $", {"tx_usd_min": 50, "mc_min": 40000}),
+    ("⏱ 10 min · tx ≥ 200 $ · garde-fou total", {"tx_usd_min": 200, "pumpfun_seul": True}),
+]
+
+def point_2412e(c):
+    """Une seule fois (24/12) : 5 stratégies ⏱ qui entrent dans les 10 premières minutes du token."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2412e"):
+        return
+    base = dict(defauts(c), src_alerte=False, src_radar=True, src_nouv=True, src_precoce=False, src_escalier=False, src_epingle=False,
+                frais_min=3, age_min=0, age_max=10, securite=False, antirug_actif=False, garde_fou=True, pumpfun_seul=False,
+                note_min=0, tout_x=1.5, moitie_x=0, stop=20, duree_max=5, mise=0.1, max=5)
+    for nom, r in LOT_2412E:
+        _, err = action("creer", {"nom": nom, "regl": dict(base, **r)}, c)
+        if err and "existe déjà" not in err:
+            print(f"labo point : {nom} : {err}")
+            return
+    conf = _lire(CONF, {})
+    conf["_point2412e"] = True
+    _ecrire(CONF, conf)
+
 def point_2312f(c):
     """Une seule fois (23/12 16h) : remet « 🌙 Acheteurs ≥ 60 % · élan · journée » (plus haut 1,123, retirée par erreur le 23/12 8h47) + sa 💾."""
     conf = _lire(CONF, {})
@@ -1217,6 +1244,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2412b(c)
         point_2412c(c)
         point_2412d(c)
+        point_2412e(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
