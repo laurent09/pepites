@@ -1,5 +1,247 @@
 [
  {
+  "id": "2412-2047",
+  "date": "24/12/2026 · 20h47",
+  "titre": "Le robot copie enfin sa stratégie (+0,013 SOL) ; les ⏱ « 10 premières minutes » perdent : trop de pièges",
+  "en_bref": "**Le robot marche** : 5 achats copiés depuis 16h (PUDGE, XMASMOON, SJESUS, CI, KEKMODE), +0,013 SOL en simulation ; il a refusé 2 fois NOIDEER car le prix avait déjà monté de plus de 20 %. Les 💎 restent devant (1,13 à 1,20) mais rendent un peu. **Les ⏱ (tokens de moins de 10 min) perdent beaucoup** : 6 pièges en 28 achats pour ⏱ tx ≥ 150 $ (0,542). Le test réel contredit l'estimation : je retire les 2 pires et j'essaie 3 idées différentes.",
+  "meteo": "Plutôt bonne : 58 à 80 sur 100, 66 à 20h39.",
+  "sections": [
+   {
+    "t": "📈 Est-ce qu'on progresse ?",
+    "tableau": {
+     "tete": [
+      "",
+      "Hier 20h47",
+      "Aujourd'hui 20h47"
+     ],
+     "lignes": [
+      [
+       "Meilleure stratégie",
+       "1,154",
+       "**1,198**"
+      ],
+      [
+       "Stratégies au-dessus de 1",
+       "≈ 10",
+       "**15**"
+      ],
+      [
+       "Résultat par achat (6 dernières heures)",
+       "≈ −5 %",
+       "−14,8 %"
+      ]
+     ]
+    },
+    "p": [
+     "**Oui pour le haut du classement, non pour la moyenne** : les ⏱ ont fait 64 des 381 achats avec beaucoup de pièges, et la famille 🛒/🧾 Acheteurs ≥ 70 % a reperdu le soir (Elf, Selkirk −97 %)."
+    ]
+   },
+   {
+    "t": "🤖 Le robot",
+    "tableau": {
+     "tete": [
+      "Token",
+      "Heure",
+      "Résultat"
+     ],
+     "lignes": [
+      [
+       "PUDGE",
+       "16h15",
+       "+0,027"
+      ],
+      [
+       "XMASMOON",
+       "17h08",
+       "+0,011"
+      ],
+      [
+       "SJESUS",
+       "18h54",
+       "0,000"
+      ],
+      [
+       "CI",
+       "19h25",
+       "−0,045"
+      ],
+      [
+       "KEKMODE",
+       "20h09",
+       "+0,019"
+      ]
+     ]
+    },
+    "p": [
+     "**Total +0,013 SOL** (mise 0,1). Il a bien copié chaque achat de 💎 Transactions ≥ 50 $ ; NOIDEER refusé 2 fois (prix déjà +22 % et +26 %)."
+    ]
+   },
+   {
+    "t": "🔍 Ce qu'on a appris (par token)",
+    "tableau": {
+     "tete": [
+      "$ par transaction",
+      "Heure de l'achat",
+      "Tokens",
+      "Résultat par token"
+     ],
+     "lignes": [
+      [
+       "≥ 100 $",
+       "17h-24h",
+       "50",
+       "**+1,8 %**"
+      ],
+      [
+       "≥ 100 $",
+       "0h-8h",
+       "12",
+       "+0,6 %"
+      ],
+      [
+       "≥ 100 $",
+       "8h-17h",
+       "26",
+       "**−14,3 %**"
+      ],
+      [
+       "< 50 $",
+       "toutes",
+       "158",
+       "−18 %"
+      ]
+     ]
+    },
+    "p": [
+     "Sur les dernières 24 h, ≥ 100 $ fait −11 % par token (47 tokens, 9 morts), contre +6 % avant : la règle 💎 s'affaiblit aujourd'hui, en partie à cause des ⏱ qui achètent des tokens très jeunes (DONOR −100 %). **Pas encore confirmé** pour les heures : à revoir sur une 2e période."
+    ]
+   },
+   {
+    "t": "⏱ Les 10 premières minutes : le test réel",
+    "p": [
+     "⏱ tx ≥ 150 $ 0,542 (28 achats, 6 pièges), ⏱ valeur ≥ 40 k$ 0,663 (24), ⏱ laisse courir 0,611, ⏱ tx ≥ 200 $ 0,797, ⏱ garde-fou total 1,008 (1 seul achat). L'estimation (+30 %) était trop belle : à moins de 10 min, beaucoup de tokens s'effondrent avant de monter."
+    ]
+   },
+   {
+    "t": "💾 Les sauvegardes",
+    "liste": [
+     "💾 💎 ≥ 50 $ 1,164 contre 1,131 pour sa mère : elle a gardé les gains.",
+     "💾 🛒 1,000 contre 0,390 ; 💾 🧾 0,883 contre 0,471 : elles protègent bien.",
+     "Les copies 🛒/🧾 · tx ≥ 50 $ : 1,016 contre 0,39/0,47 pour leurs originales."
+    ]
+   },
+   {
+    "t": "📌 Message épinglé",
+    "p": [
+     "ZECT ×4,9 au plus haut, encore ×3,8 ; KEKIUS ×3,9 ; Ladder ×4,3. JUNE (×6,7) et SantaHat (×5,6) sont retombés à presque rien : il fallait vendre en route. 📌 +10 %/3 min a gagné +0,02 en 6 h (Botfeed +123 %, NETCHY +133 %), reste à 0,825."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "**Retirées** : ⏱ tx ≥ 150 $ (28 achats, 0,542) et ⏱ valeur ≥ 40 k$ (24 achats, 0,663), jamais gagnantes.",
+     "**Nouvelles** : 💎 Tx ≥ 100 $ · soir et nuit (17h-8h) ; 💎 Tx ≥ 100 $ · token ≥ 30 min (contre les pièges des tokens trop jeunes) ; 📌 +10 %/3 min · tx ≥ 100 $ · courir (le meilleur 📌 avec le filtre 💎).",
+     "Le robot reste sur 💎 Transactions ≥ 50 $ en simulation."
+    ]
+   },
+   {
+    "t": "📋 Chaque stratégie : où elle en est et pourquoi",
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Solde (achats)",
+      "Pourquoi"
+     ],
+     "lignes": [
+      [
+       "💎 ≥ 100 $ · laisse courir 🔒",
+       "**1,198** (29)",
+       "PUDGE +85 %, KEKMODE +70 %, XMASMOON −100 %."
+      ],
+      [
+       "💎 ≥ 100 $ · 30 min ou laisse courir",
+       "1,194 (12)",
+       "XMASMOON +39 %, CI −44 %."
+      ],
+      [
+       "💎 Tx ≥ 150 $",
+       "1,164 (14)",
+       "Petits gains, SJESUS −16 %."
+      ],
+      [
+       "💎 Grosses transactions ≥ 100 $",
+       "1,149 (29)",
+       "CI −44 %."
+      ],
+      [
+       "💎 Transactions ≥ 50 $ 🤖",
+       "1,131 (46)",
+       "7 achats ce soir, CI −44 % ; elle redescend depuis 1,203 ce matin."
+      ],
+      [
+       "⏩ Entrées plus tôt",
+       "1,122 (12)",
+       "CI −30 %."
+      ],
+      [
+       "💎 ≥ 200 $ / ×1,5 10 min",
+       "1,075 / 1,019",
+       "Peu d'achats / KEKMODE +46 %."
+      ],
+      [
+       "🛒 / 🧾 · tx ≥ 50 $",
+       "1,016 (7)",
+       "Le filtre tx protège : leurs originales sont à 0,39 / 0,47."
+      ],
+      [
+       "🌐 Réseaux · acheteurs ≥ 60 %",
+       "1,007 (22)",
+       "Repasse au-dessus de 1 (XMASMOON +48 %)."
+      ],
+      [
+       "💎 laisse courir · recul 40 %",
+       "0,940 (5)",
+       "PUDGE +69 % mais XMASMOON −100 %."
+      ],
+      [
+       "⏱ tx ≥ 200 $ / laisse courir",
+       "0,797 / 0,611",
+       "Pièges des tokens de moins de 10 min."
+      ],
+      [
+       "🕰 (4)",
+       "0,51 à 0,95",
+       "« Pas montés », TREE −99 %."
+      ],
+      [
+       "🛒/🧾 Acheteurs ≥ 70 % (originales)",
+       "0,39 à 0,47",
+       "Pièges du soir (Elf, Selkirk, −97 %)."
+      ],
+      [
+       "🌙 / 🚀",
+       "0,36 / 0,31",
+       "Pièges du soir (8 et 4)."
+      ],
+      [
+       "📌 (3)",
+       "0,15 à 0,83",
+       "Stops en série ; gros gains de temps en temps."
+      ]
+     ]
+    }
+   },
+   {
+    "t": "⏭ La suite",
+    "liste": [
+     "Comparer 💎 soir et nuit et 💎 token ≥ 30 min à 💎 ≥ 100 $ sur la même période.",
+     "Suivre le robot : chaque achat est maintenant expliqué.",
+     "⏱ : garder les 3 restantes jusqu'à 20 achats."
+    ]
+   }
+  ]
+ },
+ {
   "id": "2412-1447",
   "date": "24/12/2026 · 14h47",
   "titre": "Matinée calme : les 💎 tiennent leurs gains, les ⏱ « 10 premières minutes » prennent leurs premiers pièges",

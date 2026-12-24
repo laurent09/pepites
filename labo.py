@@ -1137,6 +1137,31 @@ def point_2412e(c):
     conf["_point2412e"] = True
     _ecrire(CONF, conf)
 
+LOT_2412G = [   # point du 24/12 20h47 : par token, $/tx ≥ 100 = +1,8 % le soir (17-24h, 50 tokens) et +0,6 % la nuit, mais −14 % en journée (8-17h, 26 tokens) ;
+    # les ⏱ (tokens de moins de 10 min) ont pris 6 pièges sur 28 (DONOR, 圣诞快乐…) → essais : pas en journée, pas trop jeune, 📌 + grosses transactions.
+    ("💎 Tx ≥ 100 $ · soir et nuit", "💎 Grosses transactions ≥ 100 $", {"h_debut": 17, "h_fin": 8}),
+    ("💎 Tx ≥ 100 $ · token ≥ 30 min", "💎 Grosses transactions ≥ 100 $", {"age_min": 30}),
+    ("📌 +10 %/3 min · tx ≥ 100 $ · courir", "📌 Épinglés +10 %/3 min · laisse courir", {"tx_usd_min": 100}),
+]
+
+def point_2412g(c):
+    """Une seule fois (point du 24/12 20h47) : ⏱ tx ≥ 150 $ et ⏱ valeur ≥ 40 k$ retirées (28 et 24 achats, jamais gagnantes, pièges des tokens
+    de moins de 10 min) ; 3 essais différents à partir des 💎 et du meilleur 📌."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2412g"):
+        return
+    for s in list(conf.get("strats") or []):
+        if s["nom"] in ("⏱ 10 min · tx ≥ 150 $", "⏱ 10 min · valeur ≥ 40 k$ · tx ≥ 50 $") and conf.get("robot") != s["id"]:
+            action("supprimer", {"id": s["id"]}, c)
+    conf = _lire(CONF, {})
+    noms = {s["nom"]: s for s in conf.get("strats") or []}
+    for nom, mere, chg in LOT_2412G:
+        if nom not in noms and mere in noms:
+            action("creer", {"nom": nom, "regl": dict(noms[mere]["regl"], **chg)}, c)
+    conf = _lire(CONF, {})
+    conf["_point2412g"] = True
+    _ecrire(CONF, conf)
+
 def point_2412f(c):
     """Une seule fois (point du 24/12 14h47) : ⚡ 3-10 min retirée (145 achats, 0,03, jamais gagnante ; le robot ne la suit plus).
     Avec la mise qui suit le wallet, elle s'était remise à acheter avec des miettes."""
@@ -1259,6 +1284,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2412d(c)
         point_2412e(c)
         point_2412f(c)
+        point_2412g(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
