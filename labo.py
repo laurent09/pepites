@@ -1162,6 +1162,39 @@ def point_2412g(c):
     conf["_point2412g"] = True
     _ecrire(CONF, conf)
 
+RETIRES_2412H = ("📌 Épinglés +15 %/5 min · ×1,5", "📌 Épinglés +25 %/10 min · laisse courir", "⏱ 10 min · tx ≥ 200 $")
+LOT_2412H = [   # point du 25/12 2h47 : nuit gagnante pour les 💎 « laisse courir » (SI +224 %, SANTAPEPE +68 %) → croisements des 2 meilleures
+    ("💎 Tx ≥ 200 $ · 30 min ou laisse courir", "💎 Tx ≥ 100 $ · 30 min ou laisse courir", {"tx_usd_min": 200}),
+    ("⏱ 10 min · garde-fou total · courir", "⏱ 10 min · tx ≥ 200 $ · garde-fou total", {"tout_x": 0, "x1": 1.3, "duree_max": 30}),
+]
+
+def point_2412h(c):
+    """Une seule fois (point du 25/12 2h47) : 3 perdantes retirées (≥ 20 achats, plus haut < 1,05 : jamais gagnantes),
+    2 croisements des gagnantes, 💾 de « 💎 Tx ≥ 100 $ · 30 min ou laisse courir » (1,312, meilleure du labo)."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2412h"):
+        return
+    for st in list(conf.get("strats") or []):
+        if st["nom"] in RETIRES_2412H and conf.get("robot") != st["id"]:
+            action("supprimer", {"id": st["id"]}, c)
+    conf = _lire(CONF, {})
+    n = {st["nom"]: st for st in conf.get("strats") or []}
+    for nom, mere, chg in LOT_2412H:
+        if nom not in n and mere in n:
+            action("creer", {"nom": nom, "regl": dict(n[mere]["regl"], **chg)}, c)
+    mere = "💎 Tx ≥ 100 $ · 30 min ou laisse courir"
+    if mere in n:
+        nom = nom_propre("💾 " + mere)
+        _, err = action("creer", {"nom": nom, "regl": n[mere]["regl"]}, c)
+        conf = _lire(CONF, {})
+        for st in conf["strats"]:
+            if st["nom"] == nom:
+                st["frein"] = {"mere": n[mere]["id"]}
+        _ecrire(CONF, conf)
+    conf = _lire(CONF, {})
+    conf["_point2412h"] = True
+    _ecrire(CONF, conf)
+
 def point_2412f(c):
     """Une seule fois (point du 24/12 14h47) : ⚡ 3-10 min retirée (145 achats, 0,03, jamais gagnante ; le robot ne la suit plus).
     Avec la mise qui suit le wallet, elle s'était remise à acheter avec des miettes."""
@@ -1285,6 +1318,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2412e(c)
         point_2412f(c)
         point_2412g(c)
+        point_2412h(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()

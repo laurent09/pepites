@@ -1,5 +1,167 @@
 [
  {
+  "id": "2512-0247",
+  "date": "25/12/2026 · 02h47",
+  "titre": "Belle nuit : le robot à +0,17 SOL, nouvelle meilleure 💎 30 min ou laisse courir à 1,312",
+  "en_bref": "**Le robot gagne** : 13 achats copiés depuis 16h, **+0,17 SOL en simulation** (mise 0,1), 9 positifs. **💎 Tx ≥ 100 $ · 30 min ou laisse courir passe en tête à 1,312** (SI +224 %, SANTAPEPE +68 %). Les 6 dernières heures sont à l'équilibre (+0,1 % par achat, contre −14,8 % au point d'avant). Seul piège commun : ELONMAS (−100 %).",
+  "meteo": "Moyenne puis en baisse : 70 vers 23h30, 36 à 2h36.",
+  "sections": [
+   {
+    "t": "📈 Est-ce qu'on progresse ?",
+    "tableau": {
+     "tete": [
+      "",
+      "Hier 2h47",
+      "Aujourd'hui 2h47"
+     ],
+     "lignes": [
+      [
+       "Meilleure stratégie",
+       "1,206",
+       "**1,312**"
+      ],
+      [
+       "Stratégies au-dessus de 1",
+       "≈ 12",
+       "**15**"
+      ],
+      [
+       "Résultat par achat (6 dernières heures)",
+       "≈ +1 %",
+       "+0,1 %"
+      ],
+      [
+       "Robot (simulation)",
+       "—",
+       "**+0,17 SOL**"
+      ]
+     ]
+    },
+    "p": [
+     "**Oui** : meilleur record du labo, 15 stratégies au-dessus de 1, et le robot gagne vraiment en copiant 💎 Transactions ≥ 50 $."
+    ]
+   },
+   {
+    "t": "🤖 Le robot",
+    "p": [
+     "Depuis 22h : SI +0,022, CI +0,051, SANTANET +0,031, wINU 0,000, PLAY −0,003, ELONMAS +0,016, HOE −0,033, SANTAPEPE +0,076. **Total depuis 16h : +0,17 SOL** sur 13 achats. Il a évité ELONMAS une fois (prix déjà monté) mais l'a pris plus tard à un meilleur moment."
+    ]
+   },
+   {
+    "t": "🔍 Ce qui s'est passé",
+    "p": [
+     "**Gagnants** : SI (+224 % chez les « laisse courir »), SANTAPEPE +62 à +69 %, CI +63 %, Lucy +64 à +108 %. **Piège** : ELONMAS −100 % (acheté par presque toutes les 💎), OLANO −100 % chez les ⏱. Les « laisse courir » ont gagné beaucoup plus que les « tout à ×1,5 » sur les mêmes tokens."
+    ]
+   },
+   {
+    "t": "💾 Les sauvegardes",
+    "liste": [
+     "💾 💎 ≥ 50 $ 1,164 contre 1,167 pour sa mère : égalité.",
+     "💾 🛒 1,000 contre 0,467 ; 💾 🧾 0,883 contre 0,577 : elles protègent.",
+     "💾 🕰 vraies tx 0,949 contre 0,673 ; 💾 🕰 ×1,5 0,942 contre 0,467."
+    ]
+   },
+   {
+    "t": "📌 Message épinglé",
+    "p": [
+     "ZECT encore ×3,3. JUNE, SantaHat, KolMas, KEKIUS ont tout reperdu après ×4 à ×7. Les 📌 n'arrivent pas à en profiter (stops en série) : les 2 pires sont retirées."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "**Retirées** (≥ 20 achats, jamais au-dessus de 1,05) : 📌 +15 %/5 min · ×1,5 (314 achats, 0,103), 📌 +25 %/10 min (163, 0,088), ⏱ tx ≥ 200 $ (31, 0,788).",
+     "**Nouvelles** : 💎 Tx ≥ 200 $ · 30 min ou laisse courir (croise les 2 meilleures idées) ; ⏱ 10 min · garde-fou total · courir (la seule ⏱ gagnante, 1,133, avec la revente « laisse courir ») ; 💾 de 💎 Tx ≥ 100 $ · 30 min ou laisse courir.",
+     "⏱ laisse courir gardée encore une période : +0,12 en 6 h (SI +229 %)."
+    ]
+   },
+   {
+    "t": "📋 Chaque stratégie : où elle en est et pourquoi",
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Solde (achats)",
+      "Pourquoi"
+     ],
+     "lignes": [
+      [
+       "💎 Tx ≥ 100 $ · 30 min ou laisse courir",
+       "**1,312** (20)",
+       "SI +224 %, SANTAPEPE +68 %, ELONMAS −100 %."
+      ],
+      [
+       "💎 ≥ 100 $ · laisse courir 🔒",
+       "**1,304** (37)",
+       "Mêmes tokens, a repris 0,09 cette nuit."
+      ],
+      [
+       "💎 ≥ 200 $",
+       "1,208 (20)",
+       "SANTAPEPE +62 %, a évité ELONMAS."
+      ],
+      [
+       "💎 Tx ≥ 150 $",
+       "1,173 (20)",
+       "ELONMAS −100 %."
+      ],
+      [
+       "💎 Transactions ≥ 50 $ 🤖",
+       "1,167 (55)",
+       "CI +63 %, SANTAPEPE +62 %."
+      ],
+      [
+       "⏱ garde-fou total",
+       "1,133 (6)",
+       "La seule ⏱ gagnante : SANTAPEPE +62 %."
+      ],
+      [
+       "⏩ / 💎 ≥ 100 $ / 🌐 Réseaux",
+       "1,07 à 1,11",
+       "Petits gains."
+      ],
+      [
+       "🛒 / 🧾 · tx ≥ 50 $",
+       "1,035 (16)",
+       "Le filtre tx protège encore."
+      ],
+      [
+       "💎 recul 40 %",
+       "1,006 (13)",
+       "SI +229 % : remonte au-dessus de 1."
+      ],
+      [
+       "💎 copies (×1,3, stop −10 %, acheteurs 60 %, ≥ 75 $, soir et nuit)",
+       "0,94 à 0,98",
+       "Revente trop tôt (×1,3/×1,5) : ont raté SI."
+      ],
+      [
+       "📌 +10/3 · tx ≥ 100 $",
+       "0,851 (15)",
+       "9 stops sur 10 : le filtre tx ne suffit pas pour les 📌."
+      ],
+      [
+       "🛒/🧾/🚀/🌙 Acheteurs",
+       "0,35 à 0,58",
+       "Gros passé de pièges ; cette nuit un peu en gain."
+      ],
+      [
+       "🕰 (4)",
+       "0,47 à 0,94",
+       "« Pas montés »."
+      ]
+     ]
+    }
+   },
+   {
+    "t": "⏭ La suite",
+    "liste": [
+     "Les « laisse courir » battent les « ×1,5 » sur les 💎 depuis 2 nuits : à confirmer sur 50 tokens avant de proposer au robot.",
+     "Comparer 💎 ≥ 200 $ · 30 min ou laisse courir à sa mère."
+    ]
+   }
+  ]
+ },
+ {
   "id": "2412-2047",
   "date": "24/12/2026 · 20h47",
   "titre": "Le robot copie enfin sa stratégie (+0,013 SOL) ; les ⏱ « 10 premières minutes » perdent : trop de pièges",
