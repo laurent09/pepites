@@ -1272,6 +1272,41 @@ def point_2512c(c):
     conf["_point2512c"] = True
     _ecrire(CONF, conf)
 
+TESTS_COULEURS = [   # demande de Laurent du 25/12 : « fais-moi des tests que je vois si ça marche » (bandes de couleur Telegram)
+    "🟡🟡🟡 <b>TÔT</b> — nouveau token qui démarre\n💎 <b>EXEMPLE</b>\n<i>🧪 Message de test des couleurs, pas une vraie alerte.</i>",
+    "🟢🟢🟢 <b>LANCÉ</b> — token jeune qui décolle déjà\n💎 <b>EXEMPLE</b>\n<i>🧪 Test des couleurs.</i>",
+    "🔵🔵🔵 <b>RÉVEIL</b> — vieux token qui repart d'un coup\n💎 <b>EXEMPLE</b>\n<i>🧪 Test des couleurs.</i>",
+    "🟩🟩 <b>×2 ATTEINT — EXEMPLE</b>\nIl vaut ×2 le prix de l'alerte. 🎉\n<i>🧪 Test des couleurs.</i>",
+    "🟧🟧 <b>ÇA RETOMBE — EXEMPLE</b>\n<i>🧪 Test des couleurs.</i>",
+    "🟥🟥 <b>RUG — EXEMPLE</b>\n<i>🧪 Test des couleurs.</i>",
+    "🛒 🤖 <b>ROBOT · simulation</b> · <b>ACHAT</b>\n💎 <b>EXEMPLE</b>\n<i>🧪 Test des couleurs.</i>",
+    "🟩 🤖 <b>ROBOT · simulation</b> · <b>VENTE</b>\n💎 <b>EXEMPLE</b> — tout à ×1,5\n<i>🧪 Test des couleurs.</i>",
+    "🟥 🤖 <b>ROBOT · simulation</b> · <b>VENTE</b>\n💎 <b>EXEMPLE</b> — tout à ×0,8 (stop)\n<i>🧪 Test des couleurs.</i>",
+    "⏭ 🤖 <b>ROBOT · simulation</b> · <b>EXEMPLE</b> pas acheté : trop tard.\n<i>🧪 Test des couleurs.</i>",
+    "⚠️ Vente de EXEMPLE ratée.\n<i>🧪 Test des couleurs.</i>",
+    "🔬 <b>ANALYSE — EXEMPLE</b>\n<i>🧪 Test des couleurs. Fin des tests.</i>",
+]
+
+def point_2512d(c):
+    """Une seule fois : messages de test des bandes de couleur dans le groupe Telegram (Laurent l'a demandé le 25/12)."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2512d"):
+        return
+    conf["_point2512d"] = True   # marqué AVANT l'envoi : jamais deux fois, même si un envoi échoue
+    _ecrire(CONF, conf)
+    try:
+        import bot
+        if not (bot.TOKEN and bot.CHAT):
+            return
+        for m in TESTS_COULEURS:
+            try:
+                bot.send(m)
+            except Exception as e:
+                print(f"test couleurs : {type(e).__name__}")
+            time.sleep(1.2)
+    except Exception as e:
+        print(f"test couleurs : {type(e).__name__}")
+
 def point_2412f(c):
     """Une seule fois (point du 24/12 14h47) : ⚡ 3-10 min retirée (145 achats, 0,03, jamais gagnante ; le robot ne la suit plus).
     Avec la mise qui suit le wallet, elle s'était remise à acheter avec des miettes."""
@@ -1399,6 +1434,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2512a(c)
         point_2512b(c)
         point_2512c(c)
+        point_2512d(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
