@@ -1254,6 +1254,24 @@ def point_2512b(c):
     conf["_point2512b"] = True
     _ecrire(CONF, conf)
 
+def point_2512c(c):
+    """Une seule fois : Laurent a dit oui le 25/12 → robot 2 sur « 💎 Tx ≥ 100 $ · 30 min ou laisse courir »,
+    robot 3 sur « 💎 Grosses tx ≥ 100 $ · laisse courir 🔒 », tous deux en simulation, à partir de maintenant (remise à zéro)."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2512c"):
+        return
+    n = {x["nom"]: x for x in conf.get("strats") or []}
+    for k, nom in ((2, "💎 Tx ≥ 100 $ · 30 min ou laisse courir"), (3, "💎 Grosses tx ≥ 100 $ · laisse courir 🔒")):
+        if nom in n:
+            conf[f"robot{k}"], conf[f"robot{k}_t"] = n[nom]["id"], time.time()
+            try:
+                with open(os.path.join(reglages.DIR, "achats", "demandes", f"remise{k}_demande"), "w") as fh:
+                    fh.write(f"{time.time()} point_2512c")
+            except OSError as e:
+                print(f"labo point : robot {k} : {e}")
+    conf["_point2512c"] = True
+    _ecrire(CONF, conf)
+
 def point_2412f(c):
     """Une seule fois (point du 24/12 14h47) : ⚡ 3-10 min retirée (145 achats, 0,03, jamais gagnante ; le robot ne la suit plus).
     Avec la mise qui suit le wallet, elle s'était remise à acheter avec des miettes."""
@@ -1380,6 +1398,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2412h(c)
         point_2512a(c)
         point_2512b(c)
+        point_2512c(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
