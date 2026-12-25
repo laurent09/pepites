@@ -1,5 +1,167 @@
 [
  {
+  "id": "2512-0847",
+  "date": "25/12/2026 · 08h47",
+  "titre": "Nuit de Noël calme : le robot monte à +0,25 SOL, 18 stratégies au-dessus de 1",
+  "en_bref": "Peu d'achats cette nuit (134). **Le robot est à +0,25 SOL depuis hier 16h** (18 achats en simulation) : BOLLIEN +0,056, ULTRON +0,017, COOLMOON +0,012. **18 stratégies au-dessus de 1** (record). Les 2 meilleures restent les 💎 « laisse courir » : 1,352 et 1,341.",
+  "meteo": "Calme : 34 à 67 sur 100, en hausse ce matin (67 à 8h40).",
+  "sections": [
+   {
+    "t": "📈 Est-ce qu'on progresse ?",
+    "tableau": {
+     "tete": [
+      "",
+      "Hier 8h47",
+      "Aujourd'hui 8h47"
+     ],
+     "lignes": [
+      [
+       "Meilleure stratégie",
+       "1,385",
+       "1,352"
+      ],
+      [
+       "Stratégies au-dessus de 1",
+       "≈ 12",
+       "**18**"
+      ],
+      [
+       "Résultat par achat (6 dernières heures)",
+       "≈ +2 %",
+       "+1,6 %"
+      ],
+      [
+       "Robot (simulation)",
+       "pas encore lancé",
+       "**+0,25 SOL**"
+      ]
+     ]
+    },
+    "p": [
+     "**Oui dans l'ensemble** : bien plus de stratégies gagnantes et un robot qui gagne. La meilleure est un peu sous son record d'hier (1,385), car elle n'a presque pas acheté cette nuit."
+    ]
+   },
+   {
+    "t": "🤖 Le robot",
+    "p": [
+     "Cette nuit : COOLMOON +0,012, BOLLIEN +0,056, LKG −0,004, ULTRON +0,017, FCR −0,003. **Total depuis hier 16h : +0,25 SOL sur 18 achats** (0,1 SOL misé à chaque fois)."
+    ]
+   },
+   {
+    "t": "🔍 Ce qui s'est passé",
+    "p": [
+     "Nuit calme, aucun gros piège chez les 💎. Les meilleurs : ULTRON (+48 % chez les « laisse courir »), COOLMOON (+43 % chez ×1,5 10 min), BOLLIEN +45 %. Pires : OKPAL −68 % (💎 ≥ 50 $ et ≥ 75 $), Christmas −100 % (⏱), SANTAKEK −99 % (📌)."
+    ]
+   },
+   {
+    "t": "💾 Les sauvegardes",
+    "liste": [
+     "💾 💎 ≥ 50 $ 1,164 contre 1,155 pour sa mère.",
+     "💾 🛒 1,000 contre 0,459 ; 💾 🧾 0,883 contre 0,572.",
+     "💾 💎 ≥ 200 $ 0,991 contre 1,235 : le frein l'a empêchée de profiter de la remontée."
+    ]
+   },
+   {
+    "t": "📌 Message épinglé",
+    "p": [
+     "ZECT encore ×3,4. SantaHat (×5,6) et KEKIUS (×3,9) sont retombés à zéro. 📌 +10 %/3 min a de beaux coups (COINCHAIN +98 %, 2099 +85 %) mais reste à 0,632."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "**Retirées** (≥ 20 achats, jamais au-dessus de 1,05) : 📌 +10 %/3 min · tx ≥ 100 $ (29 achats, 0,776) et ⏱ 10 min · laisse courir (42, 0,761).",
+     "**Nouvelles copies des 2 meilleures** (une seule chose changée) : 💎 Tx ≥ 100 $ · 30 min · recul 30 % (revend le reste s'il recule de 30 % au lieu de 20 %) ; 💎 Tx ≥ 200 $ · laisse courir 🔒.",
+     "Le robot reste en simulation sur 💎 Transactions ≥ 50 $."
+    ]
+   },
+   {
+    "t": "📋 Chaque stratégie : où elle en est et pourquoi",
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Solde (plus haut)",
+      "Pourquoi"
+     ],
+     "lignes": [
+      [
+       "💎 Tx ≥ 100 $ · 30 min ou laisse courir",
+       "**1,352** (1,65)",
+       "ULTRON +48 %."
+      ],
+      [
+       "💎 ≥ 100 $ · laisse courir 🔒",
+       "**1,341** (1,72)",
+       "1 seul achat cette nuit."
+      ],
+      [
+       "💎 ≥ 200 $",
+       "1,235 (1,23)",
+       "Record : ULTRON +22 %."
+      ],
+      [
+       "💎 Tx ≥ 150 $",
+       "1,199 (1,25)",
+       "ULTRON +22 %."
+      ],
+      [
+       "⏱ garde-fou total",
+       "1,158 (1,16)",
+       "Record ; 8 achats sans piège."
+      ],
+      [
+       "💎 Transactions ≥ 50 $ 🤖",
+       "1,155 (1,48)",
+       "BOLLIEN +45 %, OKPAL −68 %."
+      ],
+      [
+       "💎 ≥ 100 $ / ⏩ / ×1,5 10 min",
+       "1,09 à 1,12",
+       "Petits gains."
+      ],
+      [
+       "🌐 Réseaux / 💎 ≥ 50 laisse courir",
+       "1,069 / 1,063",
+       "Stables."
+      ],
+      [
+       "Nouvelles (💎 ≥ 200 30 min, ⏱ total courir)",
+       "1,049",
+       "1 achat : ULTRON +48 %."
+      ],
+      [
+       "🛒 / 🧾 · tx ≥ 50 $",
+       "1,031",
+       "Stables ; leurs originales à 0,46 / 0,57."
+      ],
+      [
+       "💎 copies (×1,3, stop −10 %, acheteurs 60 %, ≥ 75 $, soir, ≥ 30 min, 60 min)",
+       "0,93 à 1,00",
+       "Pas mieux que l'original."
+      ],
+      [
+       "🕰 / 🛒 / 🧾 / 🌙 / 🚀 anciennes",
+       "0,34 à 0,89",
+       "Peu d'achats la nuit ; leur passé de pièges."
+      ],
+      [
+       "📌 +10 %/3 min",
+       "0,632 (1,28)",
+       "Gros coups mais trop de stops."
+      ]
+     ]
+    }
+   },
+   {
+    "t": "⏭ La suite",
+    "liste": [
+     "Comparer recul 30 % et 💎 ≥ 200 $ · laisse courir à leurs mères.",
+     "Le robot : continuer en simulation ; si les « laisse courir » restent devant sur 50 tokens, je te proposerai de passer le robot dessus."
+    ]
+   }
+  ]
+ },
+ {
   "id": "2512-0247",
   "date": "25/12/2026 · 02h47",
   "titre": "Belle nuit : le robot à +0,17 SOL, nouvelle meilleure 💎 30 min ou laisse courir à 1,312",

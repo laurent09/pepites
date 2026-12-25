@@ -1195,6 +1195,29 @@ def point_2412h(c):
     conf["_point2412h"] = True
     _ecrire(CONF, conf)
 
+RETIRES_2512A = ("📌 +10 %/3 min · tx ≥ 100 $ · courir", "⏱ 10 min · tx ≥ 200 $ · laisse courir 🔒")
+LOT_2512A = [   # point du 25/12 8h47 : les 2 meilleures sont les 💎 « laisse courir » (1,352 et 1,341) → une seule chose changée sur chacune
+    ("💎 Tx ≥ 100 $ · 30 min · recul 30 %", "💎 Tx ≥ 100 $ · 30 min ou laisse courir", {"recul": 30}),
+    ("💎 Tx ≥ 200 $ · laisse courir 🔒", "💎 Grosses tx ≥ 100 $ · laisse courir 🔒", {"tx_usd_min": 200}),
+]
+
+def point_2512a(c):
+    """Une seule fois (point du 25/12 8h47) : 2 perdantes retirées (plus haut < 1,05, ≥ 20 achats), 2 copies des meilleures."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2512a"):
+        return
+    for st in list(conf.get("strats") or []):
+        if st["nom"] in RETIRES_2512A and conf.get("robot") != st["id"]:
+            action("supprimer", {"id": st["id"]}, c)
+    conf = _lire(CONF, {})
+    n = {st["nom"]: st for st in conf.get("strats") or []}
+    for nom, mere, chg in LOT_2512A:
+        if nom not in n and mere in n:
+            action("creer", {"nom": nom, "regl": dict(n[mere]["regl"], **chg)}, c)
+    conf = _lire(CONF, {})
+    conf["_point2512a"] = True
+    _ecrire(CONF, conf)
+
 def point_2412f(c):
     """Une seule fois (point du 24/12 14h47) : ⚡ 3-10 min retirée (145 achats, 0,03, jamais gagnante ; le robot ne la suit plus).
     Avec la mise qui suit le wallet, elle s'était remise à acheter avec des miettes."""
@@ -1319,6 +1342,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2412f(c)
         point_2412g(c)
         point_2412h(c)
+        point_2512a(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
