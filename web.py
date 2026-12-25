@@ -1140,6 +1140,7 @@ const SECR=[
    ['entr_frais_fixe','Frais fixes simulés par opération','Frais du réseau Solana.','€']]}]},
  {ic:'💬',t:'Telegram et affichage',d:'Ce que le robot écrit dans le groupe.',av:1,b:[{k:[
   ['maj_message','Annoncer chaque mise à jour du robot',''],
+  ['tg_fond_image','Vrai fond de couleur sur les messages','Une image de couleur au-dessus du texte (jaune, vert, bleu, rouge…). Décoché : petite bande de 3 carrés.'],
   ['cadre_couleur','Messages du robot dans un cadre coloré','Pour les distinguer des messages des membres.'],
   ['tableau_actif','Message épinglé « Pépites en cours »','Mis à jour toutes les minutes.'],
   ['bouton_achat','Bouton « Acheter sur Jupiter » sous chaque alerte','Chacun achète avec son propre wallet.'],

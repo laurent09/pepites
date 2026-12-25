@@ -1307,6 +1307,25 @@ def point_2512d(c):
     except Exception as e:
         print(f"test couleurs : {type(e).__name__}")
 
+def point_2512e(c):
+    """Une seule fois : 2e série de tests, avec le vrai fond de couleur (choix D de Laurent, 25/12)."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2512e"):
+        return
+    conf["_point2512e"] = True
+    _ecrire(CONF, conf)
+    try:
+        import bot
+        if bot.TOKEN and bot.CHAT:
+            for m in TESTS_COULEURS:
+                try:
+                    bot.send(m.replace("Test des couleurs", "Test du fond de couleur").replace("Message de test des couleurs", "Test du fond de couleur"))
+                except Exception as e:
+                    print(f"test fond : {type(e).__name__}")
+                time.sleep(1.5)
+    except Exception as e:
+        print(f"test fond : {type(e).__name__}")
+
 def point_2412f(c):
     """Une seule fois (point du 24/12 14h47) : ⚡ 3-10 min retirée (145 achats, 0,03, jamais gagnante ; le robot ne la suit plus).
     Avec la mise qui suit le wallet, elle s'était remise à acheter avec des miettes."""
@@ -1435,6 +1454,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2512b(c)
         point_2512c(c)
         point_2512d(c)
+        point_2512e(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()

@@ -8,7 +8,7 @@ A chaque passage (toutes les minutes) :
 Les tokens bloques sont aussi suivis dans le journal, pour verifier que le blocage avait raison.
 Usage : bot.py | bot.py --chats | bot.py --test | bot.py --bilan (affiche le bilan sans le publier)
 Reglages : TELEGRAM_TOKEN, TELEGRAM_CHAT_ID, PEPITES_DIR (defaut /var/lib/pepites)."""
-import html, json, os, statistics, sys, time, urllib.error, urllib.parse, urllib.request
+import secrets, html, json, os, statistics, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 import analyse, engouement, entrainement, scanner, securite, reglages, wallets
 
@@ -45,11 +45,69 @@ def tg(method, **params):
 # 🎨 Bande de couleur en tête de chaque message (demande de Laurent du 25/12 : « de la couleur pour tout différencier »).
 # Telegram ne permet pas de choisir la couleur du fond d'un message : le cadre prend toujours la couleur du robot.
 # Alors la 1re ligne est une bande de carrés colorés, différente pour chaque sorte de message.
-BANDES = (("🟡", "🟨" * 10), ("🟢", "🟩" * 10), ("🔵", "🟦" * 10), ("🟣", "🟪" * 10), ("🟤", "🟫" * 10),   # nouvelles alertes : couleur pleine
-          ("🟩🟩", "🟩⬜" * 5), ("🟧🟧", "🟧⬜" * 5), ("🟥🟥", "🟥⬜" * 5),                                # suivi d'une alerte : couleur + blanc
-          ("🛒", "⬛🟦" * 5), ("🟩 🤖", "⬛🟩" * 5), ("🟥 🤖", "⬛🟥" * 5), ("⏭", "⬛⬜" * 5),                 # robot d'achat : noir + couleur
-          ("⚠️", "🟥🟧" * 5), ("⛔", "🟥🟧" * 5),                                                           # problème
-          ("🔬", "🟪⬜" * 5))                                                                              # analyse d'un token
+BANDES = (("🟡", "🟨" * 3), ("🟢", "🟩" * 3), ("🔵", "🟦" * 3), ("🟣", "🟪" * 3), ("🟤", "🟫" * 3),   # nouvelles alertes : couleur pleine
+          ("🟩🟩", "🟩⬜🟩"), ("🟧🟧", "🟧⬜🟧"), ("🟥🟥", "🟥⬜🟥"),                                      # suivi d'une alerte : couleur + blanc
+          ("🛒", "⬛🟦⬛"), ("🟩 🤖", "⬛🟩⬛"), ("🟥 🤖", "⬛🟥⬛"), ("⏭", "⬛⬜⬛"),                          # robot d'achat : noir + couleur
+          ("⚠️", "🟥🟧🟥"), ("⛔", "🟥🟧🟥"),                                                               # problème
+          ("🔬", "🟪⬜🟪"))                                                                              # analyse d'un token
+
+# 🖼 Vrai fond de couleur (choix D de Laurent, 25/12) : le message part comme une IMAGE de couleur, avec le texte en dessous
+# (légende : liens et adresse restent copiables). Si l'image ne peut pas partir, ou si le texte est trop long, bande B ci-dessus.
+FONDS = (("🟡", (245, 197, 24), "plein"), ("🟢", (34, 197, 94), "plein"), ("🔵", (59, 130, 246), "plein"),
+         ("🟣", (168, 85, 247), "plein"), ("🟤", (161, 98, 7), "plein"),
+         ("🟩🟩", (22, 163, 74), "suivi"), ("🟧🟧", (249, 115, 22), "suivi"), ("🟥🟥", (220, 38, 38), "suivi"),
+         ("🛒", (59, 130, 246), "robot"), ("🟩 🤖", (22, 163, 74), "robot"), ("🟥 🤖", (220, 38, 38), "robot"),
+         ("⏭", (148, 163, 184), "robot"), ("⚠️", (234, 88, 12), "plein"), ("⛔", (220, 38, 38), "plein"),
+         ("🔬", (168, 85, 247), "suivi"))
+
+def fond(texte):
+    for debut, coul, motif in sorted(FONDS, key=lambda x: -len(x[0])):
+        if texte.startswith(debut):
+            return coul, motif
+    return None
+
+def png_fond(coul, motif, w=960, h=96):
+    """Image PNG d'une couleur (sans aucune bibliothèque) : plein ; suivi = rayures avec du blanc ; robot = bloc noir à gauche."""
+    import struct, zlib
+    c, blanc, noir = bytes(coul), bytes((255, 255, 255)), bytes((17, 17, 17))
+    if motif == "suivi":
+        ligne = b"".join((c if (x // 48) % 2 == 0 else bytes(min(255, v + (255 - v) * 3 // 4) for v in coul)) * 48 for x in range(0, w, 48))
+    elif motif == "robot":
+        ligne = noir * (w // 6) + c * (w - w // 6)
+    else:
+        ligne = c * w
+    brut = b"".join(b"\x00" + ligne for _ in range(h))
+    bloc = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+    return (b"\x89PNG\r\n\x1a\n" + bloc(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+            + bloc(b"IDAT", zlib.compress(brut, 9)) + bloc(b"IEND", b""))
+
+def tg_photo(params, coul, motif):
+    """sendPhoto : la 1re fois on envoie l'image, ensuite on réutilise son identifiant Telegram (rien à renvoyer)."""
+    cache_f = os.path.join(DIR, "tg_fonds.json")
+    cle = f"{coul}-{motif}"
+    try:
+        cache = json.load(open(cache_f))
+    except Exception:
+        cache = {}
+    if cache.get(cle):
+        r = tg("sendPhoto", photo=cache[cle], **params)
+    else:
+        limite = "pepites" + secrets.token_hex(8)
+        corps = b""
+        for k, v in params.items():
+            corps += f"--{limite}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n".encode() + str(v).encode() + b"\r\n"
+        corps += (f"--{limite}\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"fond.png\"\r\nContent-Type: image/png\r\n\r\n".encode()
+                  + png_fond(coul, motif) + f"\r\n--{limite}--\r\n".encode())
+        req = urllib.request.Request(f"https://api.telegram.org/bot{TOKEN}/sendPhoto", data=corps,
+                                     headers={"Content-Type": f"multipart/form-data; boundary={limite}"})
+        with urllib.request.urlopen(req, timeout=30) as rep:
+            r = json.load(rep)
+        try:
+            cache[cle] = r["result"]["photo"][-1]["file_id"]
+            ecrire(cache_f, cache)
+        except Exception:
+            pass
+    return r
 
 def bande(texte):
     if not texte or texte.startswith(tuple(b for _, b in BANDES)):   # déjà une bande
@@ -71,7 +129,26 @@ def cadre(texte):
         return texte
     return "<blockquote>" + texte + "</blockquote>"
 
-def send(text, reply_to=None, boutons=None):
+def send(text, reply_to=None, boutons=None, image=True):
+    f = fond(text) if image and text else None
+    try:
+        actif_img = reglages.lire().get("tg_fond_image", True)
+    except Exception:
+        actif_img = True
+    if f and actif_img:
+        try:
+            leg = text if not reglages.lire().get("cadre_couleur", True) or len(text) > 990 else "<blockquote>" + text + "</blockquote>"
+            if len(leg) <= 1024:
+                p = {"chat_id": CHAT, "caption": leg, "parse_mode": "HTML"}
+                if reply_to:
+                    p.update(reply_to_message_id=reply_to, allow_sending_without_reply="true")
+                if boutons:
+                    p["reply_markup"] = json.dumps({"inline_keyboard": [[{"text": t, "url": u}] for t, u in boutons]}, ensure_ascii=False)
+                r = tg_photo(p, *f)
+                if r.get("ok"):
+                    return r
+        except Exception as e:
+            print(f"fond image : {type(e).__name__}", flush=True)   # secours : message texte avec la bande de couleur
     p = {"chat_id": CHAT, "text": cadre(text), "parse_mode": "HTML", "disable_web_page_preview": "true"}
     if reply_to:
         p.update(reply_to_message_id=reply_to, allow_sending_without_reply="true")
@@ -311,7 +388,7 @@ def tableau(journal, now, cfg, etat):
                 etat.update(tableau_corps=corps, tableau_t=now)
                 return
             print("tableau : message introuvable, on en cree un nouveau (" + d[:80] + ")")
-    r = send(texte)
+    r = send(texte, image=False)   # le message épinglé est modifié ensuite : il reste en texte
     mid = ((r or {}).get("result") or {}).get("message_id")
     etat.update(tableau_id=mid, tableau_corps=corps, tableau_t=now)
     try:
