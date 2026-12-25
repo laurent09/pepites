@@ -21,6 +21,7 @@ CLE = os.path.join(PRIVE, "wallet.json")
 ETAT, POSITIONS = os.path.join(PUBLIC, "etat.json"), os.path.join(PUBLIC, "positions.json")
 REMISE = os.path.join(PUBLIC, "remise_1812")
 REMISE_DEMANDE = os.path.join(DEMANDES, "remise_demande")   # ecrit par le site (dossier demandes : le seul où le site peut écrire) (bouton « Remettre à zéro »)
+ROBOTS_SIM = (2, 3)   # 🤖2 🤖3 robots 2 et 3 : simulation seulement (25/12), fichiers etatN.json, positionsN.json, demandes rN_*.json
 TOPX = os.path.join(PUBLIC, "topx_1912")   # marque : achats en cours passes a « tout a x1,6 »   # marque : simulation remise a zero
 RPC = os.environ.get("RPC_URL", "https://api.mainnet-beta.solana.com")
 JUP = "https://lite-api.jup.ag/swap/v1"
@@ -497,7 +498,8 @@ def tour(cle, adresse):
         etat["erreur"] = f"solde : {str(e)[:120]}"
     ouvertes = {p["addr"] for p in positions if p["ouverte"]}
     ventes_main = sorted(glob.glob(os.path.join(DEMANDES, "vendre_*.json")))   # bouton « Vendre » du site
-    demandes = sorted(d for d in glob.glob(os.path.join(DEMANDES, "*.json")) if d not in ventes_main)
+    demandes = sorted(d for d in glob.glob(os.path.join(DEMANDES, "*.json"))
+                      if d not in ventes_main and not os.path.basename(d)[:3] in ("r2_", "r3_"))   # rN_ : pour les robots 2 et 3
     besoin = ouvertes | {lire(d, {}).get("addr") for d in demandes} - {None}
     try:
         prix = marches(besoin) if besoin else {}
@@ -539,6 +541,66 @@ def tour(cle, adresse):
         print(m.replace("<b>", "").replace("</b>", ""), flush=True)
         annoncer(m)
         time.sleep(1)
+    for n in ROBOTS_SIM:
+        try:
+            tour_n(n, cle, adresse)
+        except Exception as e:
+            print(f"robot {n} : {type(e).__name__} {e}", flush=True)
+            fe = os.path.join(PUBLIC, f"etat{n}.json")
+            en = lire(fe, {})
+            en.update(t=time.time(), erreur=f"{type(e).__name__} : {str(e)[:150]}")
+            ecrire(fe, en)
+
+def tour_n(n, cle, adresse):
+    """🤖2 🤖3 Robot n (demande de Laurent du 25/12) : copie une autre stratégie du labo, TOUJOURS en simulation (jamais de vrai argent),
+    avec les mêmes règles que le robot 1 (vrais prix Jupiter, frais, écart max, limites). Pas de message Telegram."""
+    cfg = dict(reglages.lire(), achat_reel=False, achat_actif=True, achat_top=True)
+    ETAT2, POSITIONS2 = os.path.join(PUBLIC, f"etat{n}.json"), os.path.join(PUBLIC, f"positions{n}.json")
+    REMISE2_DEMANDE = os.path.join(DEMANDES, f"remise{n}_demande")
+    etat, positions = lire(ETAT2, {}), lire(POSITIONS2, [])
+    if os.path.exists(REMISE2_DEMANDE):   # 🔄 repart de zéro (nouvelle stratégie ou bouton)
+        t = int(time.time())
+        if positions:
+            ecrire(os.path.join(PUBLIC, f"positions{n}_archive_{t}.json"), positions)
+        positions = []
+        try:
+            os.remove(REMISE2_DEMANDE)
+        except OSError:
+            pass
+        etat.pop("arret_jour", None)
+        etat["remise_t"] = t
+    etat.setdefault("remise_t", int(time.time()))
+    etat.update(t=time.time(), mode="simulation", actif=True, erreur=None)
+    demandes = sorted(glob.glob(os.path.join(DEMANDES, f"r{n}_*.json")))
+    besoin = {p["addr"] for p in positions if p["ouverte"]} | {lire(d, {}).get("addr") for d in demandes} - {None}
+    try:
+        prix = marches(besoin) if besoin else {}
+    except Exception as e:
+        prix, etat["erreur"] = {}, f"prix : {str(e)[:120]}"
+    valeurs_reelles(positions, prix, cfg)
+    surveiller(positions, prix, cfg, cle, adresse)
+    for d in demandes:
+        dem = lire(d, {})
+        try:
+            os.remove(d)
+        except OSError:
+            pass
+        if not dem.get("addr"):
+            continue
+        try:
+            m = acheter(dem, cfg, cle, adresse, positions, etat, prix)
+        except Exception as e:
+            m = f"⚠️ Achat de {dem.get('symbol', '?')} raté : {str(e)[:150]}"
+        etat["decisions"] = ([{"t": time.time(), "symbol": dem.get("symbol"), "source": "labo",
+                               "msg": (m or "ignoré").replace("<b>", "").replace("</b>", "").replace("ROBOT", f"ROBOT {n}")[:200]}]
+                             + (etat.get("decisions") or []))[:20]
+    ecrire(POSITIONS2, positions[-500:])
+    fermees = [p for p in positions if not p["ouverte"]]
+    etat["resultat_jour"] = round(resultat_jour(positions, prix), 6)
+    etat["resultat_total"] = round(sum(p["sol_recu"] - p["mise"] for p in fermees), 6)
+    etat["ouvertes"] = sum(1 for p in positions if p["ouverte"])
+    etat["prix"] = {a: v[0] for a, v in prix.items()}
+    ecrire(ETAT2, etat)
 
 def main():
     cle, adresse = wallet()

@@ -141,8 +141,10 @@ def labo_etat():
     """Le labo : ses stratégies (réglages), la liste des réglages possibles et le point de départ (réglages de la ×1,6)."""
     try:
         import labo
-        rob = labo.robot_strat()
+        rob, robs = labo.robot_strat(), {n: labo.robot_n_strat(n) for n in labo.ROBOTS_SIM}
         return {"strats": labo.strats(), "robot": rob["id"] if rob else "", "robot_nom": labo.PREFIXE + rob["nom"] if rob else "",
+                **{f"robot{n}": r["id"] if r else "" for n, r in robs.items()}, **{f"robot{n}_nom": labo.PREFIXE + r["nom"] if r else "" for n, r in robs.items()},
+                **labo.robot_departs(),
                 "accueil": labo.accueil(), "defauts": labo.defauts(reglages.lire()), "max": labo.MAX_STRATS, "prefixe": labo.PREFIXE,
                 "champs": [{"k": k, "t": t, "ex": ex, "typ": ty, "u": u, "pas": pas, "min": mn, "max": mx, "g": g, "top": top, "plus": pl, "moins": mo}
                            for k, t, ex, ty, u, pas, mn, mx, g, top, pl, mo in labo.CHAMPS]}
@@ -192,6 +194,11 @@ def achat_resume():
     return {"etat": etat, "sol": prix_sol(),
             "fictif": portefeuille(pos, prix, False, c["achat_capital_fictif"]),
             "reel": portefeuille(pos, prix, True, 0)}
+
+def achat_n_resume(n):
+    """🤖2 🤖3 Robot n (simulation seulement)."""
+    etat, pos, c = lire(f"achats/etat{n}.json", None), lire(f"achats/positions{n}.json", []), reglages.lire()
+    return {"etat": etat, "fictif": portefeuille(pos, (etat or {}).get("prix") or {}, False, c["achat_capital_fictif"])}
 
 # Freins contre les essais de mots de passe : 8 echecs en 15 min par adresse => attente
 ECHECS, ECHECS_MAX, ECHECS_FENETRE = {}, 8, 900
@@ -403,7 +410,8 @@ class H(BaseHTTPRequestHandler):
                                       "radar": {k: v for k, v in lire("radar.json", {}).items() if k in ("dernier", "vivants")},
                                       "pumpportal": (lambda p: {"connecte": p.get("connecte"), "erreur": p.get("erreur"), "t": p.get("t"),
                                                                 "migrations_3h": len(p.get("migrations") or {}), "nouveaux_1h": len(p.get("nouveaux") or [])})(lire("pumpportal.json", {})),
-                                      "achat": {"etat": lire("achats/etat.json", None), "positions": lire("achats/positions.json", [])}})
+                                      "achat": {"etat": lire("achats/etat.json", None), "positions": lire("achats/positions.json", [])},
+                                      **{f"achat{n}": {"etat": lire(f"achats/etat{n}.json", None), "positions": lire(f"achats/positions{n}.json", [])} for n in (2, 3)}})
         moi = comptes.session(self.jeton())
         if not moi:
             return self.non_connecte()
@@ -440,6 +448,7 @@ class H(BaseHTTPRequestHandler):
                 "entrainement": entrainement.resultats(journal),
                 "variantes": entrainement.variantes(journal),
                 "achat": achat_resume(),
+                "achat2": achat_n_resume(2), "achat3": achat_n_resume(3),
                 "wtest": wallet_test(),
                 "soldes": entrainement.soldes(journal),
                 "soldes_radar": soldes_radar(),
@@ -584,6 +593,16 @@ class H(BaseHTTPRequestHandler):
                 return self.envoyer(400, {"erreur": "Le robot est en vrai argent : la remise à zéro ne concerne que la simulation."})
             try:
                 with open(os.path.join(DIR, "achats", "demandes", "remise_demande"), "w") as fh:
+                    fh.write(f"{time.time()} {nom}")
+            except OSError as e:
+                return self.envoyer(500, {"erreur": f"Remise à zéro impossible : {e}"})
+            return self.envoyer(200, {"ok": True})
+        if self.path == "/api/robot_n_remise":   # 🤖2 🤖3 le robot 2 ou 3 repart de zéro (simulation seulement)
+            n = int(donnees.get("n") or 0) if str(donnees.get("n") or "").isdigit() else 0
+            if n not in (2, 3):
+                return self.envoyer(400, {"erreur": "Robot inconnu."})
+            try:
+                with open(os.path.join(DIR, "achats", "demandes", f"remise{n}_demande"), "w") as fh:
                     fh.write(f"{time.time()} {nom}")
             except OSError as e:
                 return self.envoyer(500, {"erreur": f"Remise à zéro impossible : {e}"})

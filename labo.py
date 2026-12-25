@@ -142,6 +142,18 @@ def robot_strat():
     conf = _lire(CONF, {})
     return next((x for x in conf.get("strats") or [] if x["id"] == conf.get("robot") and x.get("actif")), None)
 
+def robot_n_strat(n):
+    """🤖2 🤖3 La stratégie du labo que le robot n (2 ou 3, simulation seulement) suit (None = il est arrêté)."""
+    conf = _lire(CONF, {})
+    return next((x for x in conf.get("strats") or [] if x["id"] == conf.get(f"robot{n}") and x.get("actif")), None)
+
+ROBOTS_SIM = (2, 3)
+
+def robot_departs():
+    """Depuis quand chaque robot suit sa stratégie (pour comparer les 2 robots)."""
+    conf = _lire(CONF, {})
+    return {"robot_t": conf.get("robot_t"), **{f"robot{n}_t": conf.get(f"robot{n}_t") for n in ROBOTS_SIM}}
+
 def accueil():
     """Les stratégies épinglées (📌 en haut de la liste et sur l'accueil), par nom de wallet."""
     return _lire(CONF, {}).get("accueil") or []
@@ -200,7 +212,12 @@ def action(a, donnees, c):
             return ss, " ".join(err)
         ss.append({"id": "L" + secrets.token_hex(4), "nom": nom, "cree": time.time(), "actif": True, "regl": regl})
     elif a == "robot" and not donnees.get("id"):
-        conf["robot"] = ""
+        conf["robot"], conf["robot_t"] = "", time.time()
+    elif a == "robot_n" and not donnees.get("id"):   # 🤖2 🤖3 robot 2 ou 3 arrêté
+        n = int(donnees.get("n") or 0)
+        if n not in ROBOTS_SIM:
+            return ss, "Robot inconnu."
+        conf[f"robot{n}"], conf[f"robot{n}_t"] = "", time.time()
     elif a == "epingler":   # 📌 n'importe quelle stratégie (labo ou non) : en haut de la liste et sur l'accueil
         nom, ep = str(donnees.get("nom") or "")[:80], conf.setdefault("accueil", [])
         if not nom:
@@ -232,11 +249,20 @@ def action(a, donnees, c):
             s["modifie"] = time.time()
     elif a == "robot":   # 🤖 le robot d'achat suit cette stratégie (id vide = le 🎯 TOP, comme avant)
         conf["robot"] = s["id"] if s and donnees.get("oui", True) else ""
+        conf["robot_t"] = time.time()
+    elif a == "robot_n":   # 🤖2 🤖3 le robot 2 ou 3 (simulation seulement) suit cette stratégie, à partir de maintenant
+        n = int(donnees.get("n") or 0)
+        if n not in ROBOTS_SIM:
+            return ss, "Robot inconnu."
+        conf[f"robot{n}"], conf[f"robot{n}_t"] = s["id"], time.time()
     elif a == "zero":   # 🔄 la stratégie repart de zéro : le robot efface ses achats fictifs à son prochain passage (ses réglages restent)
         s["zero"] = time.time()
     elif a == "supprimer":
         if conf.get("robot") == s["id"]:
             conf["robot"] = ""
+        for n in ROBOTS_SIM:
+            if conf.get(f"robot{n}") == s["id"]:
+                conf[f"robot{n}"] = ""
         ss.remove(s)
         ar = conf.setdefault("archives", [])   # 💾 on garde ses réglages pour pouvoir la remettre
         ar.append({"nom": s["nom"], "regl": s["regl"], "cree": s.get("cree"), "supprime": time.time()})
@@ -1218,6 +1244,16 @@ def point_2512a(c):
     conf["_point2512a"] = True
     _ecrire(CONF, conf)
 
+def point_2512b(c):
+    """Une seule fois : date de départ du robot 1 sur sa stratégie actuelle (24/12 9h40, oui de Laurent)."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2512b"):
+        return
+    if conf.get("robot") and not conf.get("robot_t"):
+        conf["robot_t"] = datetime(2026, 12, 24, 9, 40, tzinfo=PARIS).timestamp()
+    conf["_point2512b"] = True
+    _ecrire(CONF, conf)
+
 def point_2412f(c):
     """Une seule fois (point du 24/12 14h47) : ⚡ 3-10 min retirée (145 achats, 0,03, jamais gagnante ; le robot ne la suit plus).
     Avec la mise qui suit le wallet, elle s'était remise à acheter avec des miettes."""
@@ -1343,6 +1379,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2412g(c)
         point_2412h(c)
         point_2512a(c)
+        point_2512b(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
@@ -1350,7 +1387,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         return
     d = _lire(FICHIER, {})
     toutes = d.setdefault("pos", {})
-    rob = robot_strat()
+    rob, robs = robot_strat(), {n: robot_n_strat(n) for n in ROBOTS_SIM}
     faits = d.setdefault("zero_fait", {})
     for s in ss:   # 🔄 remise à zéro demandée depuis le site
         if s.get("zero") and s["zero"] > faits.get(s["id"], 0):
@@ -1432,6 +1469,9 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
             entrainement.avancer(j, t["price"], t.get("liq") or 0, now, c, cles=[selection.METHODE])
             if rob and rob["id"] == s["id"]:   # 🤖 le robot d'achat copie cet achat, avec la même revente
                 selection.demande_robot(t, now, regle=j["regle"], strat=s["nom"])
+            for n, rn in robs.items():   # 🤖2 🤖3 les robots 2 et 3 aussi (simulation)
+                if rn and rn["id"] == s["id"]:
+                    selection.demande_robot(t, now, regle=j["regle"], strat=s["nom"], robot_n=n)
             pos.append({"addr": t["addr"], "symbol": t["symbol"], "t": now, "mise": mise, "note": t["note"],
                         "source": NOM_SOURCE[source(t)], "url": t.get("url"), "j": j, "escalier": esc, "sec": sec_inf})
             deja.add(t["addr"])

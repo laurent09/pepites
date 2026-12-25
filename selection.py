@@ -113,14 +113,14 @@ def envoyer(texte, genre="sel"):
     except Exception as e:
         print(f"telegram selection : {type(e).__name__}")
 
-def demande_robot(t, now, esc_x=None, escalier=False, regle=None, strat=None):
+def demande_robot(t, now, esc_x=None, escalier=False, regle=None, strat=None, robot_n=None):
     """Depose une demande pour le robot d'achat (service pepites-achat), marquee « top »
     (ou « labo » quand le robot suit une strategie du labo : sa revente est dans « regle »)."""
     d = os.path.join(reglages.DIR, "achats", "demandes")
     if not os.path.isdir(d):
         return
     try:
-        f = os.path.join(d, f"{int(now)}_top_{t['addr']}.json")
+        f = os.path.join(d, (f"r{robot_n}_{int(now)}_{t['addr']}.json" if robot_n else f"{int(now)}_top_{t['addr']}.json"))   # 🤖2 🤖3 robots 2 et 3 (simulation seulement)
         with open(f + ".tmp", "w") as fh:
             json.dump({"addr": t["addr"], "symbol": t["symbol"], "tag": t.get("tag") or t.get("tag_test"), "t": now,
                        "url": t.get("url"), "source": "labo" if regle else "top", "note": t.get("note"), "prix": t.get("price"), "esc_x": esc_x, "escalier": bool(escalier),
