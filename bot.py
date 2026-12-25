@@ -42,12 +42,31 @@ def tg(method, **params):
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.load(r)
 
+# 🎨 Bande de couleur en tête de chaque message (demande de Laurent du 25/12 : « de la couleur pour tout différencier »).
+# Telegram ne permet pas de choisir la couleur du fond d'un message : le cadre prend toujours la couleur du robot.
+# Alors la 1re ligne est une bande de carrés colorés, différente pour chaque sorte de message.
+BANDES = (("🟡", "🟨" * 10), ("🟢", "🟩" * 10), ("🔵", "🟦" * 10), ("🟣", "🟪" * 10), ("🟤", "🟫" * 10),   # nouvelles alertes : couleur pleine
+          ("🟩🟩", "🟩⬜" * 5), ("🟧🟧", "🟧⬜" * 5), ("🟥🟥", "🟥⬜" * 5),                                # suivi d'une alerte : couleur + blanc
+          ("🛒", "⬛🟦" * 5), ("🟩 🤖", "⬛🟩" * 5), ("🟥 🤖", "⬛🟥" * 5), ("⏭", "⬛⬜" * 5),                 # robot d'achat : noir + couleur
+          ("⚠️", "🟥🟧" * 5), ("⛔", "🟥🟧" * 5),                                                           # problème
+          ("🔬", "🟪⬜" * 5))                                                                              # analyse d'un token
+
+def bande(texte):
+    if not texte or texte.startswith(tuple(b for _, b in BANDES)):   # déjà une bande
+        return texte
+    for debut, b in sorted(BANDES, key=lambda x: -len(x[0])):
+        if texte.startswith(debut):
+            return b + "\n" + texte
+    return texte
+
 def cadre(texte):
     """Met le message dans une citation : Telegram l'affiche dans un cadre colore avec une barre a gauche."""
     try:
         actif = reglages.lire().get("cadre_couleur", True)
     except Exception:
         actif = True
+    if texte and not texte.startswith("<blockquote"):
+        texte = bande(texte)
     if not actif or not texte or len(texte) > 4000 or texte.startswith("<blockquote"):
         return texte
     return "<blockquote>" + texte + "</blockquote>"
