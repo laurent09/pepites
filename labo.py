@@ -1354,6 +1354,19 @@ def point_2512f(c):
     except Exception as e:
         print(f"test cartes : {type(e).__name__}")
 
+def point_2512g(c):
+    """Une seule fois (point du 25/12 14h47) : 💎 30 min ou laisse courir à 1,548 (KEKMAS +140 %) → réglage voisin : tx ≥ 150 $."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2512g"):
+        return
+    n = {x["nom"]: x for x in conf.get("strats") or []}
+    mere, nom = "💎 Tx ≥ 100 $ · 30 min ou laisse courir", "💎 Tx ≥ 150 $ · 30 min ou laisse courir"
+    if mere in n and nom not in n:
+        action("creer", {"nom": nom, "regl": dict(n[mere]["regl"], tx_usd_min=150)}, c)
+    conf = _lire(CONF, {})
+    conf["_point2512g"] = True
+    _ecrire(CONF, conf)
+
 def point_2412f(c):
     """Une seule fois (point du 24/12 14h47) : ⚡ 3-10 min retirée (145 achats, 0,03, jamais gagnante ; le robot ne la suit plus).
     Avec la mise qui suit le wallet, elle s'était remise à acheter avec des miettes."""
@@ -1484,6 +1497,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2512d(c)
         point_2512e(c)
         point_2512f(c)
+        point_2512g(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
