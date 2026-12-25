@@ -1326,6 +1326,34 @@ def point_2512e(c):
     except Exception as e:
         print(f"test fond : {type(e).__name__}")
 
+TESTS_CARTES = [
+    "🟡🟡🟡 <b>TÔT</b> — nouveau token qui démarre\n💎 <b>EXEMPLE</b>   ⭐ <b>88/100</b>\n<i>🧪 Test des images de couleur, pas une vraie alerte.</i>",
+    "🟩🟩 <b>×2 ATTEINT — EXEMPLE</b>\nIl vaut ×2 le prix de l'alerte. 🎉\n<i>🧪 Test.</i>",
+    "🟥🟥 <b>RUG — EXEMPLE</b>\n<i>🧪 Test.</i>",
+    "🛒 🤖 <b>ROBOT · simulation</b> · <b>ACHAT</b>\n💎 <b>EXEMPLE</b>\n🧪 <i>Stratégie « 💎 Transactions ≥ 50 $ » : tout à ×1,5.</i>\n<i>🧪 Test.</i>",
+    "🟩 🤖 <b>ROBOT · simulation</b> · <b>VENTE</b>\n💎 <b>EXEMPLE</b> — tout à <b>×1,5</b> (objectif)\n✅ <b>Terminé : +0,05 SOL</b>\n<i>🧪 Test.</i>",
+    "⏭ 🤖 <b>ROBOT · simulation</b> · <b>EXEMPLE</b> pas acheté : trop tard.\n<i>🧪 Test. Fin des tests.</i>",
+]
+
+def point_2512f(c):
+    """Une seule fois : 3e série de tests (images douces avec le titre en gros, demande de Laurent du 25/12)."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2512f"):
+        return
+    conf["_point2512f"] = True
+    _ecrire(CONF, conf)
+    try:
+        import bot
+        if bot.TOKEN and bot.CHAT:
+            for m in TESTS_CARTES:
+                try:
+                    bot.send(m)
+                except Exception as e:
+                    print(f"test cartes : {type(e).__name__}")
+                time.sleep(1.5)
+    except Exception as e:
+        print(f"test cartes : {type(e).__name__}")
+
 def point_2412f(c):
     """Une seule fois (point du 24/12 14h47) : ⚡ 3-10 min retirée (145 achats, 0,03, jamais gagnante ; le robot ne la suit plus).
     Avec la mise qui suit le wallet, elle s'était remise à acheter avec des miettes."""
@@ -1455,6 +1483,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2512c(c)
         point_2512d(c)
         point_2512e(c)
+        point_2512f(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()

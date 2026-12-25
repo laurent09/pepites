@@ -51,83 +51,105 @@ BANDES = (("🟡", "🟨" * 3), ("🟢", "🟩" * 3), ("🔵", "🟦" * 3), ("�
           ("⚠️", "🟥🟧🟥"), ("⛔", "🟥🟧🟥"),                                                               # problème
           ("🔬", "🟪⬜🟪"))                                                                              # analyse d'un token
 
-# 🖼 Vrai fond de couleur (choix D de Laurent, 25/12) : le message part comme une IMAGE de couleur, avec le texte en dessous
-# (légende : liens et adresse restent copiables). Si l'image ne peut pas partir, ou si le texte est trop long, bande B ci-dessus.
-FONDS = (("🟡", (245, 197, 24), "plein"), ("🟢", (34, 197, 94), "plein"), ("🔵", (59, 130, 246), "plein"),
-         ("🟣", (168, 85, 247), "plein"), ("🟤", (161, 98, 7), "plein"),
-         ("🟩🟩", (22, 163, 74), "suivi"), ("🟧🟧", (249, 115, 22), "suivi"), ("🟥🟥", (220, 38, 38), "suivi"),
-         ("🛒", (59, 130, 246), "robot"), ("🟩 🤖", (22, 163, 74), "robot"), ("🟥 🤖", (220, 38, 38), "robot"),
-         ("⏭", (148, 163, 184), "robot"), ("⚠️", (234, 88, 12), "plein"), ("⛔", (220, 38, 38), "plein"),
-         ("🔬", (168, 85, 247), "suivi"))
+# 🖼 Vrai fond de couleur (choix D de Laurent, 25/12) : le message part comme une IMAGE de couleur douce, avec le texte du message
+# écrit dedans (type, token, résultat), et le message complet en dessous (liens et adresse copiables). Secours : bande B ci-dessus.
+DOUX = {"jaune": (233, 196, 106), "vert": (82, 183, 136), "bleu": (108, 153, 214), "violet": (157, 140, 214),
+        "marron": (176, 137, 104), "orange": (244, 162, 97), "rouge": (224, 122, 95), "gris": (148, 163, 184)}
+FONDS = (("🟡", "jaune", "plein", "TÔT"), ("🟢", "vert", "plein", "LANCÉ"), ("🔵", "bleu", "plein", "RÉVEIL"),
+         ("🟣", "violet", "plein", "GUETTEUR"), ("🟤", "marron", "plein", "TENDANCE"),
+         ("🟩🟩", "vert", "suivi", ""), ("🟧🟧", "orange", "suivi", ""), ("🟥🟥", "rouge", "suivi", ""),
+         ("🛒", "bleu", "robot", "ACHAT"), ("🟩 🤖", "vert", "robot", "VENTE"), ("🟥 🤖", "rouge", "robot", "VENTE"),
+         ("⏭", "gris", "robot", "PAS ACHETÉ"), ("⚠️", "orange", "plein", "ATTENTION"), ("⛔", "rouge", "plein", "LIMITE DU JOUR"),
+         ("🔬", "violet", "suivi", "ANALYSE"))
 
 def fond(texte):
-    for debut, coul, motif in sorted(FONDS, key=lambda x: -len(x[0])):
-        if texte.startswith(debut):
-            return coul, motif
+    for f in sorted(FONDS, key=lambda x: -len(x[0])):
+        if texte.startswith(f[0]):
+            return f
     return None
 
-def png_fond(coul, motif, w=960, h=96):
-    """Image PNG d'une couleur (sans aucune bibliothèque) : plein ; suivi = rayures avec du blanc ; robot = bloc noir à gauche."""
+def _propre(t):
+    """Texte pour la police de pixels : sans balises, sans accents, en majuscules ; les caractères inconnus sont retirés."""
+    import re, unicodedata
+    import police
+    t = re.sub(r"<[^>]+>", "", t).replace("−", "-").replace("—", "-").replace("–", "-").replace("≥", ">=").replace("≤", "<=")
+    t = "".join(ch for ch in unicodedata.normalize("NFD", t) if unicodedata.category(ch) != "Mn").upper()
+    return re.sub(r" +", " ", "".join(ch for ch in t if ch in police.P)).strip(" -·")
+
+def lignes_image(texte, f):
+    """Ce qui est écrit dans l'image : le titre EN GROS au milieu (ROBOT 1, TÔT, RUG…), puis le détail, puis la stratégie."""
+    import re
+    premiere = texte.split("\n", 1)[0]
+    gras = re.findall(r"<b>(.*?)</b>", premiere)
+    tok = re.search(r"💎 <b>(.*?)</b>", texte)
+    tok = tok.group(1) if tok else ""
+    titre, quoi = f[3], ""
+    if f[2] == "robot":   # « ROBOT 1 » en gros, puis ACHAT / VENTE / PAS ACHETÉ et le token
+        m = re.search(r"ROBOT (\d)", premiere)
+        titre, quoi = f"ROBOT {m.group(1) if m else 1}", f[3]
+        if f[0] == "⏭":
+            m = re.search(r"· <b>(.*?)</b> pas acheté", premiere)
+            tok = m.group(1) if m else ""
+    elif f[2] == "suivi" and gras and " — " in gras[-1]:   # « ×2 ATTEINT — SYMBOLE », « RUG — SYMBOLE », « ANALYSE — SYMBOLE »
+        a, tok = gras[-1].split(" — ", 1)
+        titre = titre or a
+    res = re.search(r"Terminé : ([+−-][\d,]+ SOL)", texte) or re.search(r"à <b>(×[\d,]+)</b>", texte) or re.search(r"⭐ <b>(\d+/100)</b>", texte)
+    detail = " · ".join(x for x in (_propre(quoi), _propre(tok), _propre(res.group(1)) if res else "") if x)
+    st = re.search(r"Stratégie « (.*?) »", texte)
+    return _propre(titre), detail, ("STRATEGIE " + _propre(st.group(1))) if st else ""
+
+def png_carte(nom_coul, motif, l1, l2, l3="", w=960, h=200):
+    """Image PNG douce avec 2 lignes de texte (police de pixels), sans aucune bibliothèque."""
     import struct, zlib
-    c, blanc, noir = bytes(coul), bytes((255, 255, 255)), bytes((17, 17, 17))
-    if motif == "suivi":
-        ligne = b"".join((c if (x // 48) % 2 == 0 else bytes(min(255, v + (255 - v) * 3 // 4) for v in coul)) * 48 for x in range(0, w, 48))
-    elif motif == "robot":
-        ligne = noir * (w // 6) + c * (w - w // 6)
+    import police
+    c = DOUX[nom_coul]
+    clair = lambda col, k: tuple(min(255, v + (255 - v) * k // 100) for v in col)
+    if motif == "robot":
+        fond_c, barre, t1, t2 = (43, 50, 62), c, clair(c, 35), (236, 240, 244)
+    elif motif == "suivi":
+        fond_c, barre, t1, t2 = clair(c, 78), c, (40, 44, 52), (70, 76, 86)
     else:
-        ligne = c * w
-    brut = b"".join(b"\x00" + ligne for _ in range(h))
+        lum = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+        fond_c, barre = c, tuple(v * 80 // 100 for v in c)
+        t1 = t2 = (33, 37, 41) if lum > 150 else (255, 255, 255)
+    img = bytearray(bytes(fond_c) * (w * h))
+    for y in range(h):
+        img[y * w * 3:(y * w + 18) * 3] = bytes(barre) * 18
+    def ecrire_txt(txt, y0, k, col):   # centré
+        txt = txt[:(w - 60) // (6 * k)]
+        x0 = (w - (len(txt) * 6 - 1) * k) // 2 + 9
+        for n, ch in enumerate(txt):
+            g = police.P.get(ch)
+            for ry, rang in enumerate(g):
+                for rx, px in enumerate(rang):
+                    if px == "#":
+                        x, y = x0 + (n * 6 + rx) * k, y0 + ry * k
+                        for dy in range(k):
+                            d = ((y + dy) * w + x) * 3
+                            img[d:d + 3 * k] = bytes(col) * k
+    lignes = [(l, k, c_) for l, k, c_ in ((l1, 11, t1), (l2, 5, t2), (l3, 3, t2)) if l]
+    haut = sum(7 * k for _, k, _ in lignes) + 16 * (len(lignes) - 1)
+    y = (h - haut) // 2
+    for l, k, c_ in lignes:
+        ecrire_txt(l, y, k, c_)
+        y += 7 * k + 16
+    brut = b"".join(b"\x00" + bytes(img[y * w * 3:(y + 1) * w * 3]) for y in range(h))
     bloc = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
     return (b"\x89PNG\r\n\x1a\n" + bloc(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
-            + bloc(b"IDAT", zlib.compress(brut, 9)) + bloc(b"IEND", b""))
+            + bloc(b"IDAT", zlib.compress(brut, 6)) + bloc(b"IEND", b""))
 
-def tg_photo(params, coul, motif):
-    """sendPhoto : la 1re fois on envoie l'image, ensuite on réutilise son identifiant Telegram (rien à renvoyer)."""
-    cache_f = os.path.join(DIR, "tg_fonds.json")
-    cle = f"{coul}-{motif}"
-    try:
-        cache = json.load(open(cache_f))
-    except Exception:
-        cache = {}
-    if cache.get(cle):
-        r = tg("sendPhoto", photo=cache[cle], **params)
-    else:
-        limite = "pepites" + secrets.token_hex(8)
-        corps = b""
-        for k, v in params.items():
-            corps += f"--{limite}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n".encode() + str(v).encode() + b"\r\n"
-        corps += (f"--{limite}\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"fond.png\"\r\nContent-Type: image/png\r\n\r\n".encode()
-                  + png_fond(coul, motif) + f"\r\n--{limite}--\r\n".encode())
-        req = urllib.request.Request(f"https://api.telegram.org/bot{TOKEN}/sendPhoto", data=corps,
-                                     headers={"Content-Type": f"multipart/form-data; boundary={limite}"})
-        with urllib.request.urlopen(req, timeout=30) as rep:
-            r = json.load(rep)
-        try:
-            cache[cle] = r["result"]["photo"][-1]["file_id"]
-            ecrire(cache_f, cache)
-        except Exception:
-            pass
-    return r
-
-def bande(texte):
-    if not texte or texte.startswith(tuple(b for _, b in BANDES)):   # déjà une bande
-        return texte
-    for debut, b in sorted(BANDES, key=lambda x: -len(x[0])):
-        if texte.startswith(debut):
-            return b + "\n" + texte
-    return texte
-
-def cadre(texte):
-    """Met le message dans une citation : Telegram l'affiche dans un cadre colore avec une barre a gauche."""
-    try:
-        actif = reglages.lire().get("cadre_couleur", True)
-    except Exception:
-        actif = True
-    if texte and not texte.startswith("<blockquote"):
-        texte = bande(texte)
-    if not actif or not texte or len(texte) > 4000 or texte.startswith("<blockquote"):
-        return texte
-    return "<blockquote>" + texte + "</blockquote>"
+def tg_photo(params, image):
+    """sendPhoto avec l'image fabriquée pour ce message."""
+    limite = "pepites" + secrets.token_hex(8)
+    corps = b""
+    for k, v in params.items():
+        corps += f"--{limite}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n".encode() + str(v).encode() + b"\r\n"
+    corps += (f"--{limite}\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"message.png\"\r\nContent-Type: image/png\r\n\r\n".encode()
+              + image + f"\r\n--{limite}--\r\n".encode())
+    req = urllib.request.Request(f"https://api.telegram.org/bot{TOKEN}/sendPhoto", data=corps,
+                                 headers={"Content-Type": f"multipart/form-data; boundary={limite}"})
+    with urllib.request.urlopen(req, timeout=30) as rep:
+        return json.load(rep)
 
 def send(text, reply_to=None, boutons=None, image=True):
     f = fond(text) if image and text else None
@@ -144,7 +166,7 @@ def send(text, reply_to=None, boutons=None, image=True):
                     p.update(reply_to_message_id=reply_to, allow_sending_without_reply="true")
                 if boutons:
                     p["reply_markup"] = json.dumps({"inline_keyboard": [[{"text": t, "url": u}] for t, u in boutons]}, ensure_ascii=False)
-                r = tg_photo(p, *f)
+                r = tg_photo(p, png_carte(f[1], f[2], *lignes_image(text, f)))
                 if r.get("ok"):
                     return r
         except Exception as e:
