@@ -151,6 +151,26 @@ def tg_photo(params, image):
     with urllib.request.urlopen(req, timeout=30) as rep:
         return json.load(rep)
 
+def bande(texte):
+    if not texte or texte.startswith(tuple(b for _, b in BANDES)):   # déjà une bande
+        return texte
+    for debut, b in sorted(BANDES, key=lambda x: -len(x[0])):
+        if texte.startswith(debut):
+            return b + "\n" + texte
+    return texte
+
+def cadre(texte):
+    """Met le message dans une citation : Telegram l'affiche dans un cadre colore avec une barre a gauche."""
+    try:
+        actif = reglages.lire().get("cadre_couleur", True)
+    except Exception:
+        actif = True
+    if texte and not texte.startswith("<blockquote"):
+        texte = bande(texte)
+    if not actif or not texte or len(texte) > 4000 or texte.startswith("<blockquote"):
+        return texte
+    return "<blockquote>" + texte + "</blockquote>"
+
 def send(text, reply_to=None, boutons=None, image=True):
     f = fond(text) if image and text else None
     try:
