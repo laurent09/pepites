@@ -140,6 +140,7 @@ Créées le 20/12 d'après l'analyse de ~1 300 courbes (voir « Ce qu'on a appri
 - [ ] En attente de Laurent : clé SMTP Brevo (il l'installe lui-même), icône sur l'écran d'accueil.
 
 ## Historique (le plus récent en haut)
+2026-12-25 21:00 · point automatique des 6 h · 24 > 1 (record), meilleure 1,697. ROBOTS même période depuis 10h13 : R1 +0,006 (8), R2 −0,123 (4), R3 −0,129 (4). JELLYBALL : pmax ×1,35 puis rug entre 2 relevés → R2/R3 −97 % alors que le labo compte −12 % : le labo sous-estime les rugs des laisse courir. Rien changé.
 2026-12-25 15:00 · point automatique des 6 h · 108 achats −2,4 %/achat, 21 > 1 (record), meilleure 💎 30 min ou laisse courir 1,548 (KEKMAS +140 % chez les laisse courir, −3 % chez les ×1,5 dont le robot 1). Robots 2/3 : 0 achat depuis 10h13. point_2512g : 💎 Tx ≥ 150 $ · 30 min ou laisse courir. Rien retiré.
 2026-12-25 11:55 · ⚠️ erreur de ma part : en remplaçant la partie images, bot.cadre() et bot.bande() ont été effacés → les messages TEXTE (épinglé, bilans) plantaient (NameError) pendant ~10 min ; les images partaient. Remis, vérifié avec pyflakes (plus aucun nom inconnu) et un test du tableau épinglé.
 2026-12-25 11:40 · Laurent : couleurs moins agressives, image personnalisée par message, « ROBOT 1 en gros au milieu ». bot.png_carte : couleurs douces (DOUX), police de pixels police.py (5×7, sans bibliothèque), titre centré en gros (ROBOT 1 / TÔT / RUG / ×2 ATTEINT…), puis détail (ACHAT · token · résultat), puis la stratégie. Image fabriquée à chaque message (plus de cache). point_2512f : 6 tests.

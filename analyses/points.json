@@ -1,5 +1,169 @@
 [
  {
+  "id": "2512-2047",
+  "date": "25/12/2026 · 20h47",
+  "titre": "Premiers achats des robots 2 et 3 : un piège (JELLYBALL) leur coûte cher ; le labo atteint 1,697",
+  "en_bref": "Les robots 2 et 3 (« laisse courir ») ont fait leurs premiers achats à partir de 19h13. **JELLYBALL s'est effondré d'un coup (rug)** pendant qu'ils le gardaient : −0,100 SOL chacun. Le robot 1 (« tout à ×1,5 ou 5 min ») l'avait revendu avant, à ×1,15. **Depuis 10h13, même période : robot 1 +0,006, robot 2 −0,123, robot 3 −0,129.** Côté labo, la meilleure stratégie fait un nouveau record (1,697) et **24 stratégies sont au-dessus de 1**.",
+  "meteo": "Variable : 36 à 71 sur 100.",
+  "sections": [
+   {
+    "t": "📈 Est-ce qu'on progresse ?",
+    "tableau": {
+     "tete": [
+      "",
+      "Hier 20h47",
+      "Aujourd'hui 20h47"
+     ],
+     "lignes": [
+      [
+       "Meilleure stratégie",
+       "1,198",
+       "**1,697**"
+      ],
+      [
+       "Stratégies au-dessus de 1",
+       "15",
+       "**24**"
+      ],
+      [
+       "Résultat par achat (6 dernières heures)",
+       "−14,8 %",
+       "−9,4 %"
+      ]
+     ]
+    },
+    "p": [
+     "**Oui pour le labo.** Mais les robots montrent une différence importante entre le labo et la réalité (ci-dessous)."
+    ]
+   },
+   {
+    "t": "🤖 Les 3 robots, sur la même période (depuis 10h13)",
+    "tableau": {
+     "tete": [
+      "Robot",
+      "Stratégie",
+      "Résultat"
+     ],
+     "lignes": [
+      [
+       "1",
+       "💎 ≥ 50 $ · tout à ×1,5 ou 5 min",
+       "**+0,006 SOL** (8 achats)"
+      ],
+      [
+       "2",
+       "💎 ≥ 100 $ · 30 min ou laisse courir",
+       "**−0,123 SOL** (4 achats)"
+      ],
+      [
+       "3",
+       "💎 ≥ 100 $ · laisse courir 🔒",
+       "**−0,129 SOL** (4 achats)"
+      ]
+     ]
+    },
+    "p": [
+     "JELLYBALL : monté à ×1,35, puis rug d'un coup (prix divisé par 50 entre deux relevés). Le robot 1 était déjà sorti au bout de 5 min (×1,15). Les robots 2 et 3 attendaient un retour au prix d'achat pour sortir : le rug est arrivé trop vite. wobbles : robot 1 +12 %, robots 2 et 3 stop −25 %."
+    ]
+   },
+   {
+    "t": "🔍 Ce qu'on a appris",
+    "p": [
+     "**Le labo sous-estime les rugs pour les « laisse courir »** : sur JELLYBALL, le labo compte −12 % (il a vu un prix avant la chute), les robots ont perdu −97 % avec les vrais prix. Il faudra plus d'achats pour juger, mais c'est un signal : garder un token longtemps expose aux rugs."
+    ]
+   },
+   {
+    "t": "💾 Les sauvegardes",
+    "liste": [
+     "💾 💎 ≥ 50 $ 1,164 contre 1,148 pour sa mère.",
+     "💾 🛒 1,000 contre 0,298 ; 💾 🧾 0,883 contre 0,426.",
+     "💾 💎 ≥ 200 $ 1,023 contre 1,274."
+    ]
+   },
+   {
+    "t": "📌 Message épinglé",
+    "p": [
+     "TAPP ×5,2 (encore ×4,7), REPL ×4,9 (encore ×2). DSI (×6 ce matin) est retombé à zéro. 📌 +10 %/3 min : REPL +114 % mais DSI −100 %, retombe à 0,399."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "Rien changé dans le labo : on laisse les robots 2 et 3 accumuler des achats avant de conclure."
+    ]
+   },
+   {
+    "t": "📋 Chaque stratégie",
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Solde",
+      "Pourquoi"
+     ],
+     "lignes": [
+      [
+       "💎 Tx ≥ 100 $ · 30 min ou laisse courir",
+       "**1,697**",
+       "Record ; ce soir JELLYBALL −12 %, wobbles −14 % (chiffres du labo)."
+      ],
+      [
+       "💎 ≥ 100 $ · laisse courir 🔒",
+       "1,523",
+       "Mêmes tokens."
+      ],
+      [
+       "💎 ≥ 200 $ · 30 min ou laisse courir",
+       "1,307 (5)",
+       "Peu d'achats."
+      ],
+      [
+       "💎 ≥ 200 $ / ≥ 150 $",
+       "1,274 / 1,237",
+       "MEMEMAS +16 %, wobbles +11 %."
+      ],
+      [
+       "💎 Tx ≥ 100 $ · ×1,5 10 min",
+       "1,225",
+       "MEMEMAS +61 %, wobbles +32 %."
+      ],
+      [
+       "⏱ garde-fou total",
+       "1,199",
+       "3 petits gains."
+      ],
+      [
+       "💎 Transactions ≥ 50 $ 🤖1",
+       "1,148",
+       "SixM −30 %, petits gains ailleurs."
+      ],
+      [
+       "🛒 / 🧾 · tx ≥ 50 $",
+       "1,067",
+       "3 petits gains."
+      ],
+      [
+       "🛒 / 🧾 / 🚀 / 🌙 Acheteurs (originales)",
+       "0,19 à 0,49",
+       "Rugs du soir (Penguin, CHRISTMAS, DOGEMAS −98 %)."
+      ],
+      [
+       "📌 +10 %/3 min",
+       "0,399",
+       "DSI −100 %."
+      ]
+     ]
+    }
+   },
+   {
+    "t": "⏭ La suite",
+    "liste": [
+     "Continuer la comparaison des 3 robots sur plusieurs jours avant toute décision.",
+     "Étudier une sortie plus prudente pour les « laisse courir » (stop plus serré pendant les 5 premières minutes)."
+    ]
+   }
+  ]
+ },
+ {
   "id": "2512-1447",
   "date": "25/12/2026 · 14h47",
   "titre": "Record : 💎 30 min ou laisse courir à 1,548 grâce à KEKMAS (+140 %), 21 stratégies au-dessus de 1",
