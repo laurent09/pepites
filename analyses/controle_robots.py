@@ -18,8 +18,7 @@ for k, n in (("achat", 1), ("achat2", 2), ("achat3", 3)):
         pb.append(f"🤖{n} ne tourne plus depuis {H(e['t'])}")
     w = None
     if n == 1:
-        rn = (LB.get("robot_nom") or "").split("Labo · ")[-1]
-        w = next((x for x in par_nom.values() if x["nom"].endswith(rn)), None) if rn else None
+        w = lab.get(LB.get("robot")) or par_nom.get(LB.get("robot_nom"))
         t0 = max(LB.get("robot_t") or 0, e.get("remise_t") or 0)
     else:
         w = lab.get(LB.get(f"robot{n}"))
