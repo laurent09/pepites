@@ -140,6 +140,7 @@ Créées le 20/12 d'après l'analyse de ~1 300 courbes (voir « Ce qu'on a appri
 - [ ] En attente de Laurent : clé SMTP Brevo (il l'installe lui-même), icône sur l'écran d'accueil.
 
 ## Historique (le plus récent en haut)
+2026-12-26 03:00 · point automatique des 6 h · 254 achats +19,2 %/achat, 32 > 1, meilleure 2,186. Robots depuis 10h13 : R1 +0,147, R2 +0,051, R3 −0,352 (MEMEMAS pmax ×2,86 puis rug, R3 sans vente de la moitié à ×2 : regle robot {stop,recul,x1} sans moitie → à vérifier, pas touché sans oui). point_2612a : retirées 🛒 ≥ 70 % · stop −10 % et 🚀 Acheteurs 70 % · vraies tx · 10 min ; copies de la meilleure : stop 10 %, ≥ 100 k$.
 2026-12-25 21:00 · point automatique des 6 h · 24 > 1 (record), meilleure 1,697. ROBOTS même période depuis 10h13 : R1 +0,006 (8), R2 −0,123 (4), R3 −0,129 (4). JELLYBALL : pmax ×1,35 puis rug entre 2 relevés → R2/R3 −97 % alors que le labo compte −12 % : le labo sous-estime les rugs des laisse courir. Rien changé.
 2026-12-25 15:00 · point automatique des 6 h · 108 achats −2,4 %/achat, 21 > 1 (record), meilleure 💎 30 min ou laisse courir 1,548 (KEKMAS +140 % chez les laisse courir, −3 % chez les ×1,5 dont le robot 1). Robots 2/3 : 0 achat depuis 10h13. point_2512g : 💎 Tx ≥ 150 $ · 30 min ou laisse courir. Rien retiré.
 2026-12-25 11:55 · ⚠️ erreur de ma part : en remplaçant la partie images, bot.cadre() et bot.bande() ont été effacés → les messages TEXTE (épinglé, bilans) plantaient (NameError) pendant ~10 min ; les images partaient. Remis, vérifié avec pyflakes (plus aucun nom inconnu) et un test du tableau épinglé.

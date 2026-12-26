@@ -1354,6 +1354,29 @@ def point_2512f(c):
     except Exception as e:
         print(f"test cartes : {type(e).__name__}")
 
+RETIRES_2612A = ("🛒 Acheteurs ≥ 70 % · stop −10 %", "🚀 Acheteurs 70 % · vraies tx · 10 min")
+LOT_2612A = (("💎 ≥ 100 $ · 30 min ou courir · stop 10 %", "💎 Tx ≥ 100 $ · 30 min ou laisse courir", {"stop": 10}),
+             ("💎 ≥ 100 $ · 30 min ou courir · ≥ 100 k$", "💎 Tx ≥ 100 $ · 30 min ou laisse courir", {"mc_min": 100000}))
+
+def point_2612a(c):
+    """Une seule fois (point du 26/12 2h47) : 2 perdantes jamais gagnantes retirées (≥ 88 achats, plus haut ≤ 1,00),
+    2 copies de la meilleure (2,186) : stop −10 % (contre les pièges vus par les robots), valeur ≥ 100 k$."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2612a"):
+        return
+    garde = {conf.get("robot"), conf.get("robot2"), conf.get("robot3")}
+    for st in list(conf.get("strats") or []):
+        if st["nom"] in RETIRES_2612A and st["id"] not in garde:
+            action("supprimer", {"id": st["id"]}, c)
+    conf = _lire(CONF, {})
+    n = {st["nom"]: st for st in conf.get("strats") or []}
+    for nom, mere, chg in LOT_2612A:
+        if nom not in n and mere in n:
+            action("creer", {"nom": nom, "regl": dict(n[mere]["regl"], **chg)}, c)
+    conf = _lire(CONF, {})
+    conf["_point2612a"] = True
+    _ecrire(CONF, conf)
+
 def point_2512g(c):
     """Une seule fois (point du 25/12 14h47) : 💎 30 min ou laisse courir à 1,548 (KEKMAS +140 %) → réglage voisin : tx ≥ 150 $."""
     conf = _lire(CONF, {})
@@ -1498,6 +1521,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2512e(c)
         point_2512f(c)
         point_2512g(c)
+        point_2612a(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()

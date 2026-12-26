@@ -1,5 +1,179 @@
 [
  {
+  "id": "2612-0247",
+  "date": "26/12/2026 · 02h47",
+  "titre": "Nuit record : la meilleure stratégie passe à 2,186 (+119 %), 32 stratégies au-dessus de 1",
+  "en_bref": "Très bonne nuit (météo jusqu'à 89/100). **JellyStocks +172 %, ZECARD +168 %, DOGEHELP +98 %** chez les « laisse courir ». **254 achats, +19,2 % en moyenne.** 💎 Tx ≥ 100 $ · 30 min ou laisse courir atteint **2,186**. Robot 1 : +0,147 SOL depuis 10h13, robot 2 : +0,051, robot 3 : −0,352 (MEMEMAS : monté à ×2,86 puis piège, sans avoir rien revendu).",
+  "meteo": "Bonne : 46 à 89 sur 100.",
+  "sections": [
+   {
+    "t": "📈 Est-ce qu'on progresse ?",
+    "tableau": {
+     "tete": [
+      "",
+      "Hier 2h47",
+      "Aujourd'hui 2h47"
+     ],
+     "lignes": [
+      [
+       "Meilleure stratégie",
+       "1,312",
+       "**2,186**"
+      ],
+      [
+       "Stratégies au-dessus de 1",
+       "—",
+       "**32**"
+      ],
+      [
+       "Résultat par achat (6 dernières heures)",
+       "positif",
+       "**+19,2 %**"
+      ],
+      [
+       "Robot 1",
+       "+0,17 SOL",
+       "**+0,40 SOL**"
+      ]
+     ]
+    },
+    "p": [
+     "**Oui, très nettement.**"
+    ]
+   },
+   {
+    "t": "🤖 Les 3 robots depuis 10h13 (même période)",
+    "tableau": {
+     "tete": [
+      "Robot",
+      "Revente",
+      "Résultat"
+     ],
+     "lignes": [
+      [
+       "1",
+       "tout à ×1,5 ou 5 min",
+       "**+0,147 SOL**"
+      ],
+      [
+       "2",
+       "30 min ou laisse courir",
+       "**+0,051 SOL**"
+      ],
+      [
+       "3",
+       "laisse courir 🔒",
+       "**−0,352 SOL**"
+      ]
+     ]
+    },
+    "p": [
+     "MEMEMAS : robot 2 l'a revendu à ×1,99 au bout de 30 min (+0,097). Robot 3 l'a gardé : monté à ×2,86 puis piège d'un coup, −0,100. **Le robot 3 n'a pas vendu la moitié à ×2** alors que le labo le fait : à vérifier (je ne change rien sans ton oui)."
+    ]
+   },
+   {
+    "t": "🔍 Ce qu'on a appris",
+    "p": [
+     "Dans le labo, « laisse courir » gagne gros (jusqu'à +172 %). Dans la réalité, le robot 2 (sortie à 30 min) tient, le robot 3 (sans limite de temps) se fait piéger. **La limite de 30 min semble protéger des pièges.**"
+    ]
+   },
+   {
+    "t": "💾 Les sauvegardes",
+    "liste": [
+     "💾 💎 30 min ou laisse courir : 1,318 (4 achats).",
+     "💾 🛒 1,000 contre 0,264 pour sa mère ; 💾 💎 ≥ 200 $ 1,128 contre 1,404."
+    ]
+   },
+   {
+    "t": "📌 Message épinglé",
+    "p": [
+     "TAPP ×6,3 (encore ×4), ZECARD ×3,1 : nos 💎 laisse courir l'ont acheté et revendu à +168 %. DSI et CATMAS sont retombés à zéro."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "**Retirées** (jamais gagnantes, beaucoup d'achats) : 🛒 Acheteurs ≥ 70 % · stop −10 % (121 achats, 0,288) et 🚀 Acheteurs 70 % · vraies tx · 10 min (88 achats, 0,178).",
+     "**Nouvelles** (copies de la meilleure, un seul changement) : stop à −10 % au lieu de −20 % (contre les pièges), et valeur ≥ 100 k$."
+    ]
+   },
+   {
+    "t": "📋 Chaque stratégie",
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Solde",
+      "Pourquoi"
+     ],
+     "lignes": [
+      [
+       "💎 Tx ≥ 100 $ · 30 min ou laisse courir 🤖2",
+       "**2,186**",
+       "JellyStocks +172 %, DOGEHELP +98 %."
+      ],
+      [
+       "💎 Grosses tx ≥ 100 $ · laisse courir 🔒 🤖3",
+       "1,982",
+       "ZECARD +168 %, mais 2027 −99 %."
+      ],
+      [
+       "💎 ≥ 200 $ · laisse courir 🔒",
+       "1,825 (7 achats)",
+       "Mêmes gros coups."
+      ],
+      [
+       "💎 ≥ 200 $ · 30 min ou laisse courir",
+       "1,696",
+       "Idem."
+      ],
+      [
+       "💎 60 min / recul 30 % / ≥ 150 $ / ⏱ courir",
+       "1,41 à 1,56",
+       "Laisse courir : tous les gros coups."
+      ],
+      [
+       "💎 ≥ 200 $ / ≥ 150 $ / ×1,5 10 min",
+       "1,36 à 1,40",
+       "Vendent à ×1,5 : +49 % sur JellyStocks."
+      ],
+      [
+       "💎 Transactions ≥ 50 $ 🤖1",
+       "1,275",
+       "ansem +52 %, JellyStocks +49 %."
+      ],
+      [
+       "Autres 💎, 🛒 / 🧾 · tx ≥ 50 $, 🌐",
+       "1,01 à 1,27",
+       "Petits gains réguliers."
+      ],
+      [
+       "🛒 ≥ 80 %, 🕰 anciennes",
+       "0,42 à 0,82",
+       "Peu d'achats cette nuit."
+      ],
+      [
+       "🛒 / 🧾 Acheteurs ≥ 70 % (originales)",
+       "0,26 à 0,52",
+       "WASHING −97 % ; leurs 💾 gardent les gains."
+      ],
+      [
+       "📌 +10 %/3 min",
+       "0,252",
+       "Trop de stops (PULLEY −37 %)."
+      ]
+     ]
+    }
+   },
+   {
+    "t": "⏭ La suite",
+    "liste": [
+     "Comparer les 3 robots encore plusieurs jours.",
+     "Si le robot 2 continue à faire mieux que le robot 3, la sortie « 30 min » est la bonne pour la réalité."
+    ]
+   }
+  ]
+ },
+ {
   "id": "2512-2047",
   "date": "25/12/2026 · 20h47",
   "titre": "Premiers achats des robots 2 et 3 : un piège (JELLYBALL) leur coûte cher ; le labo atteint 1,697",
