@@ -400,10 +400,19 @@ def surveiller(positions, prix, cfg, cle, adresse):
                 action = (1, "objectif", None)
             elif g.get("moitie") and x >= g["moitie"] and "moitie" not in p["paliers"]:
                 action = (0.5, "moitié", "moitie")
-            elif g.get("temps") and time.time() - p["t"] >= g["temps"]:
-                action = (1, "temps", None)
+            elif g.get("temps") and time.time() - p["t"] >= g["temps"] and not any(k.startswith("x") for k in p["paliers"]):
+                action = (1, "temps", None)   # comme le labo : la durée ne joue plus une fois ×2 atteint (il continue de courir)
+            elif g.get("x1") and p["pmax"] >= g["x1"] * p["px0"] and x <= 1.0:
+                action = (1, "x1", None)   # 🔒 comme le labo : dès ×x1, revendu s'il retombe au prix d'achat
+            elif any(k.startswith("x") for k in p["paliers"]) and px <= (1 - g.get("recul", 0.5)) * p["pmax"]:
+                action = (1, "retombe", None)   # comme le labo : après ×2, le reste est revendu s'il recule depuis son plus haut
             elif time.time() - p["t"] > cfg["sortie_jours"] * 86400:
                 action = (1, "fin du suivi", None)
+            elif not g.get("tout"):   # « laisse courir » comme le labo : la moitié à ×2, puis la moitié du reste à ×5, ×10, ×50, ×100
+                for m in [cfg["sortie_x"]] + [m for m in (5, 10, 50, 100) if m > cfg["sortie_x"]]:
+                    if x >= m and f"x{m:g}" not in p["paliers"]:
+                        action = (0.5, f"palier x{m:g}", f"x{m:g}")
+                        break
         elif x <= 1 - cfg["sortie_chute"] / 100:
             action = (1, "chute", None)
         elif p.get("esc_x") and x >= p["esc_x"]:
