@@ -1381,6 +1381,27 @@ RETIRES_2612B = ("🛒 Acheteurs ≥ 70 % · ×1,3 5 min",)
 LOT_2612B = (("💎 ≥ 100 $ · 30 min/courir · caisse 20 k$", "💎 Tx ≥ 100 $ · 30 min ou laisse courir", {"liq_min": 20000}),
              ("💎 ≥ 100 $ · courir 🔒 · caisse 20 k$", "💎 Grosses tx ≥ 100 $ · laisse courir 🔒", {"liq_min": 20000}))
 
+# 🎲 Demande de Laurent (26/12 17h) : 2 stratégies qui prennent plus de risques, sans toucher aux autres.
+# Même mise (0,1 SOL fictif) que les autres pour comparer honnêtement : le risque vient d'un stop plus large et d'une
+# garde plus longue (pour attraper les gros ×5 à ×20 du message épinglé), avec la protection confirmée « caisse ≥ 15 k$ ».
+LOT_2612D = (("🎲 Risqué · ≥ 100 $ · stop 40 % · 60 min", "💎 Tx ≥ 100 $ · 30 min ou laisse courir",
+              {"stop": 40, "duree_max": 60, "x1": 0, "liq_min": 15000}),
+             ("🎲 Risqué · ≥ 50 $ · courir · stop 35 %", "💎 Transactions ≥ 50 $",
+              {"stop": 35, "tout_x": 0, "moitie_x": 0, "duree_max": 0, "x1": 0, "recul": 35, "liq_min": 15000}))
+
+def point_2612d(c):
+    """Une seule fois : crée les 2 stratégies 🎲 (copies modifiées, les mères ne changent pas). Rien n'est retiré."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2612d"):
+        return
+    n = {st["nom"]: st for st in conf.get("strats") or []}
+    for nom, mere, chg in LOT_2612D:
+        if nom not in n and mere in n:
+            action("creer", {"nom": nom, "regl": dict(n[mere]["regl"], **chg)}, c)
+    conf = _lire(CONF, {})
+    conf["_point2612d"] = True
+    _ecrire(CONF, conf)
+
 RETIRES_2612C = ("🌙 Acheteurs ≥ 60 % · élan · journée", "💾 🌙 Acheteurs ≥ 60 % · élan · journée",
                  "🕰 Repéré âgé · ×1,5 5 min", "💾 🕰 Repéré âgé · ×1,5 5 min")
 LOT_2612C = (("💎 ≥ 100 $ · 30 min/courir · caisse 15 k$", "💎 Tx ≥ 100 $ · 30 min ou laisse courir", {"liq_min": 15000}),
@@ -1574,6 +1595,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2612a(c)
         point_2612b(c)
         point_2612c(c)
+        point_2612d(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
