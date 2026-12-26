@@ -1642,16 +1642,21 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
                         "source": NOM_SOURCE[source(t)], "url": t.get("url"), "j": j, "escalier": esc, "sec": sec_inf})
             deja.add(t["addr"])
     # suivi des achats en cours (un seul appel de prix pour toutes les stratégies du labo)
-    ouv = [p for s in ss for p in toutes.get(s["id"]) or [] if selection.ouverte(p)]
+    ouv = [(s, p) for s in ss for p in toutes.get(s["id"]) or [] if selection.ouverte(p)]
     if ouv:
         try:
-            res = marches({p["addr"] for p in ouv})
+            res = marches({p["addr"] for _, p in ouv})
         except Exception:
             res = None
         if res is not None:
-            for p in ouv:
+            for s, p in ouv:
                 px, liq = res.get(p["addr"]) or (0.0, 0)
-                entrainement.avancer(p["j"], px or 1e-30, liq, now, c, cles=[selection.METHODE])
+                ev = entrainement.avancer(p["j"], px or 1e-30, liq, now, c, cles=[selection.METHODE])
+                nums = ([1] if rob and rob["id"] == s["id"] else []) + [n for n, rn in robs.items() if rn and rn["id"] == s["id"]]
+                for _, quoi, part, pourquoi in ev or []:
+                    if quoi == "vente":   # 🤖 les robots qui suivent cette stratégie vendent pareil, au même moment
+                        for n in nums:
+                            selection.signal_vente_robot(p, part, pourquoi, now, n)
     ids = {s["id"] for s in ss}
     d["pos"] = {k: [p for p in v if selection.ouverte(p) or now - p["t"] < 30 * 86400] for k, v in toutes.items() if k in ids}
     _ecrire(FICHIER, d)

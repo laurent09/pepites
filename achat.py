@@ -282,19 +282,20 @@ def acheter(dem, cfg, cle, adresse, positions, etat, prix):
         return None
     if time.time() - dem.get("t", 0) > DEMANDE_MAX_AGE:
         return f"⏭ {wallet_nom(reel)} · <b>{html.escape(nom)}</b> pas acheté : alerte trop ancienne, pas d'achat en retard."
-    if top and sum(1 for p in positions if p["ouverte"]) >= cfg["achat_max_ouverts"]:
+    exact = not reel and dem.get("source") == "labo"   # 🧪 simulation : il achète EXACTEMENT ce que la stratégie achète (26/12) ; en vrai argent, les protections restent
+    if top and not exact and sum(1 for p in positions if p["ouverte"]) >= cfg["achat_max_ouverts"]:
         return f"⏭ {wallet_nom(reel)} · <b>{html.escape(nom)}</b> pas acheté : déjà {cfg['achat_max_ouverts']} tokens en cours (limite)."
     du_jour = [p for p in positions if jour(p["t"]) == jour()]
-    if len(du_jour) >= cfg["achat_max_jour"]:
+    if not exact and len(du_jour) >= cfg["achat_max_jour"]:
         return f"⏭ {wallet_nom(reel)} · <b>{html.escape(nom)}</b> pas acheté : déjà {len(du_jour)} achats aujourd'hui (limite {cfg['achat_max_jour']})."
-    if resultat_jour(positions, prix) <= -cfg["achat_perte_max_jour"]:
+    if not exact and resultat_jour(positions, prix) <= -cfg["achat_perte_max_jour"]:
         return None   # le message d'arret a deja ete envoye
     mise = cfg["achat_mise_sol"]
     if reel and etat.get("solde") is not None and etat["solde"] < mise + RESERVE:
         return f"⚠️ {wallet_nom(reel)} · <b>{html.escape(nom)}</b> pas acheté : solde insuffisant ({sol(etat['solde'])}), achat annulé. Ajoute des SOL sur le wallet du robot."
     q = devis(SOL, dem["addr"], mise * LAMPORTS, cfg)
     impact = float(q.get("priceImpactPct") or 0) * 100
-    if impact > cfg["achat_impact_max"]:
+    if not exact and impact > cfg["achat_impact_max"]:
         return f"⏭ {wallet_nom(reel)} · <b>{html.escape(nom)}</b> pas acheté : l'achat ferait bouger le prix de {str(round(impact, 1)).replace('.', ',')} % (limite {cfg['achat_impact_max']:g} %)."
     m = marches([dem["addr"]]).get(dem["addr"], (0, 0))
     if not m[0]:
@@ -306,7 +307,7 @@ def acheter(dem, cfg, cle, adresse, positions, etat, prix):
         px_reel = 0
     ref = dem.get("prix") or m[0]
     ecart = (px_reel / ref - 1) * 100 if px_reel and ref else 0
-    if ecart > cfg["achat_ecart_max"]:
+    if not exact and ecart > cfg["achat_ecart_max"]:
         return (f"⏭ {wallet_nom(reel)} · <b>{html.escape(nom)}</b> pas acheté : <b>trop tard</b>, le vrai prix a déjà monté de "
                 f"<b>{ecart:.0f} %</b> depuis qu'il a été choisi (limite {cfg['achat_ecart_max']:g} %). On n'achète pas le haut de la vague.")
     sig = None
@@ -325,7 +326,8 @@ def acheter(dem, cfg, cle, adresse, positions, etat, prix):
                       "liq0": m[1], "pmax": px_reel or m[0], "paliers": [], "ventes": [],
                       "sol_recu": 0.0, "ouverte": True, "sig": sig, "strategie": "top" if top else "alertes",
                       "note": dem.get("note"), "esc_x": dem.get("esc_x"), "escalier": dem.get("escalier", True),
-                      "regle": dem.get("regle"), "strat_nom": dem.get("strat")})
+                      "regle": dem.get("regle"), "strat_nom": dem.get("strat"),
+                      "signaux": dem.get("source") == "labo"})   # 🤖 revend quand sa stratégie revend (26/12)
     lien = f"\n<a href=\"https://solscan.io/tx/{sig}\">Voir la transaction</a>" if sig else ""
     import bot
     return (f"🛒 {wallet_nom(reel)} · <b>ACHAT</b>\n"
@@ -393,6 +395,8 @@ def surveiller(positions, prix, cfg, cle, adresse):
         g = p.get("regle")
         if p.get("liq0") and liq < p["liq0"] * (1 - cfg["sortie_rug"] / 100):
             action = (1, "rug probable", None)
+        elif p.get("signaux"):
+            pass   # 🤖 il vend quand sa stratégie vend (signaux s{n}_), seule sécurité gardée : le rug ci-dessus
         elif g:   # 🧪 stratégie du labo suivie par le robot : sa propre revente (stop, objectif, durée maximum)
             if g.get("stop") and x <= g["stop"]:
                 action = (1, "stop", None)
@@ -449,6 +453,25 @@ def surveiller(positions, prix, cfg, cle, adresse):
             if p["echecs"] in (1, 10, 50):   # pas un message toutes les 20 s
                 messages.append(f"⚠️ Vente de {p['symbol']} ({raison}) ratée : {str(e)[:120]}. "
                                 "Le robot réessaie tout seul toutes les 20 secondes.")
+    return [m for m in messages if m]
+
+def ventes_signaux(fichiers, positions, prix, cfg, cle, adresse):
+    """🤖 Sa stratégie vient de vendre : il vend la même part, tout de suite (26/12)."""
+    messages = []
+    for f in fichiers:
+        dem = lire(f, {})
+        try:
+            os.remove(f)
+        except OSError:
+            pass
+        p = next((p for p in positions if p["ouverte"] and p.get("signaux") and p["addr"] == dem.get("addr")), None)
+        if not p or time.time() - dem.get("t", 0) > 600:
+            continue
+        px = (prix.get(p["addr"]) or [None])[0] or p.get("px_dernier") or p["px0"]
+        try:
+            messages.append(vendre(p, dem.get("part") or 1, f"stratégie : {dem.get('raison') or '?'}", cfg, cle, adresse, px / p["px0"]))
+        except Exception as e:
+            messages.append(f"⚠️ Vente de {p['symbol']} (signal de la stratégie) ratée : {str(e)[:120]}.")
     return [m for m in messages if m]
 
 def vendre_a_la_main(fichiers, positions, prix, cfg, cle, adresse):
@@ -508,7 +531,7 @@ def tour(cle, adresse):
     ouvertes = {p["addr"] for p in positions if p["ouverte"]}
     ventes_main = sorted(glob.glob(os.path.join(DEMANDES, "vendre_*.json")))   # bouton « Vendre » du site
     demandes = sorted(d for d in glob.glob(os.path.join(DEMANDES, "*.json"))
-                      if d not in ventes_main and not os.path.basename(d)[:3] in ("r2_", "r3_"))   # rN_ : pour les robots 2 et 3
+                      if d not in ventes_main and not os.path.basename(d)[:3] in ("r2_", "r3_", "s1_", "s2_", "s3_"))   # rN_ : robots 2 et 3 ; sN_ : signaux de vente
     besoin = ouvertes | {lire(d, {}).get("addr") for d in demandes} - {None}
     try:
         prix = marches(besoin) if besoin else {}
@@ -517,6 +540,7 @@ def tour(cle, adresse):
     valeurs_reelles(positions, prix, cfg)   # 💯 objectif et stop calcules sur le VRAI prix paye et le vrai prix de vente
     messages = surveiller(positions, prix, cfg, cle, adresse)   # les ventes continuent meme si l'achat est coupe
     messages += vendre_a_la_main(ventes_main, positions, prix, cfg, cle, adresse)
+    messages += ventes_signaux(sorted(glob.glob(os.path.join(DEMANDES, "s1_*.json"))), positions, prix, cfg, cle, adresse)
     arret = resultat_jour(positions, prix) <= -cfg["achat_perte_max_jour"]
     if arret and etat.get("arret_jour") != jour():
         etat["arret_jour"] = jour()
@@ -588,6 +612,7 @@ def tour_n(n, cle, adresse):
         prix, etat["erreur"] = {}, f"prix : {str(e)[:120]}"
     valeurs_reelles(positions, prix, cfg)
     surveiller(positions, prix, cfg, cle, adresse)
+    ventes_signaux(sorted(glob.glob(os.path.join(DEMANDES, f"s{n}_*.json"))), positions, prix, cfg, cle, adresse)
     for d in demandes:
         dem = lire(d, {})
         try:

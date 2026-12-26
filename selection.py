@@ -129,6 +129,20 @@ def demande_robot(t, now, esc_x=None, escalier=False, regle=None, strat=None, ro
     except OSError as e:
         print(f"demande robot {t['symbol']} : {e}")
 
+def signal_vente_robot(p, part, raison, now, robot_n):
+    """🤖 La stratégie suivie vient de vendre (part = fraction du reste) : le robot n vend pareil, au même moment (26/12, Laurent :
+    « il faut que le robot suive exactement la stratégie »). Fichier s{n}_<heure>_<adresse>.json lu par pepites-achat."""
+    d = os.path.join(reglages.DIR, "achats", "demandes")
+    if not os.path.isdir(d):
+        return
+    try:
+        f = os.path.join(d, f"s{robot_n}_{int(now * 1000)}_{p['addr']}.json")
+        with open(f + ".tmp", "w") as fh:
+            json.dump({"addr": p["addr"], "symbol": p.get("symbol"), "t": now, "part": part, "raison": raison}, fh)
+        os.replace(f + ".tmp", f)
+    except OSError as e:
+        print(f"signal vente robot {p.get('symbol')} : {e}")
+
 # ---------- 🛡 Anti-rug : le TOP n'achete pas un token dangereux ; on le suit « pour du faux » pour verifier ----------
 # ---------- 🪜 Tokens « escalier » : montee lente et reguliere poussee par un robot (milliers de micro-transactions) ----------
 ESC_1812 = {"hVV7L9hewWBgE8zPvxhkUN6ZKfbhZdn6AaeDrLVpump", "82VtFjY5mkDtG4PKoUDQEzSHXneuFPYEY2hczbtspump",
