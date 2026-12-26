@@ -1381,6 +1381,33 @@ RETIRES_2612B = ("🛒 Acheteurs ≥ 70 % · ×1,3 5 min",)
 LOT_2612B = (("💎 ≥ 100 $ · 30 min/courir · caisse 20 k$", "💎 Tx ≥ 100 $ · 30 min ou laisse courir", {"liq_min": 20000}),
              ("💎 ≥ 100 $ · courir 🔒 · caisse 20 k$", "💎 Grosses tx ≥ 100 $ · laisse courir 🔒", {"liq_min": 20000}))
 
+RETIRES_2612C = ("🌙 Acheteurs ≥ 60 % · élan · journée", "💾 🌙 Acheteurs ≥ 60 % · élan · journée",
+                 "🕰 Repéré âgé · ×1,5 5 min", "💾 🕰 Repéré âgé · ×1,5 5 min")
+LOT_2612C = (("💎 ≥ 100 $ · 30 min/courir · caisse 15 k$", "💎 Tx ≥ 100 $ · 30 min ou laisse courir", {"liq_min": 15000}),
+             ("💎 ≥ 100 $ · courir 🔒 · caisse 15 k$", "💎 Grosses tx ≥ 100 $ · laisse courir 🔒", {"liq_min": 15000}),
+             ("💎 Transactions ≥ 50 $ · caisse 15 k$", "💎 Transactions ≥ 50 $", {"liq_min": 15000}),
+             ("💎 ≥ 200 $ · courir 🔒 · caisse 15 k$", "💎 Tx ≥ 200 $ · laisse courir 🔒", {"liq_min": 15000}))
+
+def point_2612c(c):
+    """Une seule fois (point du 26/12 14h47) : sur 272 tokens achetés par le labo, caisse < 15 k$ → −19,8 % par token
+    (130 tokens, négatif sur les 2 périodes) : copies « caisse ≥ 15 k$ » des 4 meilleures. 2 perdantes jamais gagnantes
+    (plus de 100 achats, jamais au-dessus de 0,97) retirées avec leurs 💾 (elles aussi jamais gagnantes)."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2612c"):
+        return
+    garde = {conf.get("robot"), conf.get("robot2"), conf.get("robot3")}
+    for st in list(conf.get("strats") or []):
+        if st["nom"] in RETIRES_2612C and st["id"] not in garde:
+            action("supprimer", {"id": st["id"]}, c)
+    conf = _lire(CONF, {})
+    n = {st["nom"]: st for st in conf.get("strats") or []}
+    for nom, mere, chg in LOT_2612C:
+        if nom not in n and mere in n:
+            action("creer", {"nom": nom, "regl": dict(n[mere]["regl"], **chg)}, c)
+    conf = _lire(CONF, {})
+    conf["_point2612c"] = True
+    _ecrire(CONF, conf)
+
 def point_2612b(c):
     """Une seule fois (point du 26/12 8h47) : ZEAL (caisse 17 k$) a ruiné toutes les 💎 laisse courir. Sur leurs achats passés,
     caisse ≥ 20 k$ donne +33 %/achat contre +14 % en dessous → 2 copies « caisse ≥ 20 k$ ». 1 perdante jamais gagnante retirée."""
@@ -1546,6 +1573,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2512g(c)
         point_2612a(c)
         point_2612b(c)
+        point_2612c(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()

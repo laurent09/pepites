@@ -1,5 +1,265 @@
 [
  {
+  "id": "2612-1447",
+  "date": "26/12/2026 · 14h47",
+  "titre": "Matinée de pièges (zMeme, gloss) : on apprend une règle solide, éviter les tokens avec moins de 15 k$ de caisse",
+  "en_bref": "Deux nouveaux rugs ce matin : **zMeme** (9h43, 11 stratégies à −98 %) et **gloss** (13h31, −94 %). La meilleure stratégie redescend à **1,522** (record 2,121 cette nuit à 2h41) mais **25 stratégies restent au-dessus de 1**, contre 21 hier. **Découverte confirmée** sur 272 tokens : quand la caisse du token est sous 15 k$, on perd **−19,8 % par token** (130 tokens, négatif sur les 2 périodes). Les 3 pièges de la journée avaient tous moins de 18 k$ de caisse. **4 nouvelles copies « caisse ≥ 15 k$ »** des meilleures stratégies sont installées.",
+  "meteo": "Correcte : 39 à 77 sur 100 (52 maintenant), 73 % des tokens montent.",
+  "sections": [
+   {
+    "t": "📈 Est-ce qu'on progresse ?",
+    "tableau": {
+     "tete": [
+      "",
+      "Hier 14h47",
+      "Aujourd'hui 14h47"
+     ],
+     "lignes": [
+      [
+       "Meilleure stratégie",
+       "1,548",
+       "1,522 (record 2,121 cette nuit)"
+      ],
+      [
+       "Stratégies au-dessus de 1",
+       "21",
+       "**25**"
+      ],
+      [
+       "Résultat par achat (6 dernières heures)",
+       "−2,4 %",
+       "**−19,7 %**"
+      ],
+      [
+       "Résultat par achat (24 h)",
+       "—",
+       "−5,2 %"
+      ]
+     ]
+    },
+    "p": [
+     "**Pas cette fois** : le niveau est le même qu'hier, et on a reperdu ce qu'on avait gagné cette nuit. Il y a plus de stratégies au-dessus de 1, mais 3 rugs en 7 h ont tout repris. La règle de caisse trouvée aujourd'hui vise exactement ces pièges."
+    ]
+   },
+   {
+    "t": "🤖 Les 3 wallets robots (depuis le 25/12 10h13)",
+    "tableau": {
+     "tete": [
+      "Robot",
+      "Stratégie",
+      "Résultat"
+     ],
+     "lignes": [
+      [
+       "1",
+       "💎 Transactions ≥ 50 $",
+       "−0,082 SOL (27 achats)"
+      ],
+      [
+       "2",
+       "💎 Tx ≥ 100 $ · 30 min ou laisse courir",
+       "**+0,155 SOL** (14 achats)"
+      ],
+      [
+       "3",
+       "💎 Grosses tx ≥ 100 $ · laisse courir 🔒",
+       "−0,617 SOL (12 achats)"
+      ]
+     ]
+    },
+    "p": [
+     "Depuis 12h22, les robots copient exactement leur stratégie (mêmes achats, mêmes ventes). Le contrôle horaire est OK. Le robot 2 reste le seul en gain."
+    ]
+   },
+   {
+    "t": "🔍 Ce qui s'est passé (6 dernières heures, 162 achats)",
+    "liste": [
+     "**zMeme** (9h43, 6 min d'âge, caisse 17 k$) : monté à ×1,09, puis rug à ×0,02. 11 stratégies « laisse courir » l'ont pris en plein ; les 16 qui revendaient vite sont sorties à ×1,04-1,09.",
+     "**gloss** (13h31, tout neuf, caisse 12 k$) : rug à ×0,06 chez les 3 stratégies « tx ≥ 200 $ » qui l'ont acheté (−0,15 à −0,16 SOL chacune).",
+     "**ARRAKEEN** (9h44) : stop à ×0,8 pour 31 stratégies, alors que les robots 2 et 3 ont pris un palier ×2 (+0,12 et +0,10 SOL).",
+     "**Accel, COINGEN, DEX, IFRG** : tokens tout neufs à 11-19 k$ de caisse, tous au stop (−22 à −31 %).",
+     "**CAC, WLCCC, HELP, JELLYT** (tokens plus vieux, grosse caisse) : presque à plat, revendus au bout du temps à ×0,93-1,05.",
+     "**SKYNETCAT** (14h47) : acheté à l'instant par 33 stratégies et par les 3 robots, encore en cours."
+    ]
+   },
+   {
+    "t": "🧠 Ce qu'on a appris",
+    "p": [
+     "Tous les tokens achetés par le labo ont été comparés selon leur caisse au moment de l'achat (moyenne par token, pour ne pas compter 30 fois le même) :"
+    ],
+    "tableau": {
+     "tete": [
+      "Caisse du token",
+      "Tokens",
+      "Résultat moyen par token",
+      "Gagnants"
+     ],
+     "lignes": [
+      [
+       "**Moins de 15 k$**",
+       "130",
+       "**−19,8 %**",
+       "36 %"
+      ],
+      [
+       "15 à 20 k$",
+       "42",
+       "+0,8 %",
+       "35 %"
+      ],
+      [
+       "20 à 25 k$",
+       "33",
+       "−7,1 %",
+       "30 %"
+      ],
+      [
+       "Plus de 25 k$",
+       "67",
+       "−8,8 %",
+       "25 %"
+      ]
+     ]
+    }
+   },
+   {
+    "t": "✅ Confirmé",
+    "p": [
+     "Sous 15 k$ de caisse, les résultats sont négatifs **sur les 2 périodes** (−9 % avant hier soir, −23 % depuis), sur **130 tokens différents**. C'est la première règle qui passe notre test (au moins 50 tokens et 2 périodes). Pour les 💎 seules : −21 % sous 15 k$, contre +2 % à +16 % au-dessus."
+    ]
+   },
+   {
+    "t": "💾 Les sauvegardes contre leurs mères",
+    "liste": [
+     "💾 💎 Tx ≥ 100 $ · 30 min ou laisse courir : 1,200 (sa mère 1,522), aucun achat depuis 6 h : le frein la protège.",
+     "💾 💎 Transactions ≥ 50 $ : 1,129 contre 0,901 pour sa mère : **le frein garde +0,23 d'avance**.",
+     "💾 💎 Grosses transactions ≥ 100 $ : 1,091 contre 1,008.",
+     "💾 💎 Grosses tx ≥ 100 $ 🔒 : 1,072 contre 1,401.",
+     "💾 💎 Grosses transactions ≥ 200 $ : 0,982 contre 1,226."
+    ]
+   },
+   {
+    "t": "📌 Gros gains du message épinglé",
+    "p": [
+     "**TAPP** encore ×4,6 (plus haut ×6,3), **NETCHY** ×2,2 (plus haut ×4), **DOUGH** ×4,2 (plus haut ×10), **Qavvi** ×6 (plus haut ×19,6), **MEOWCIA** ×4,5 (plus haut ×14,5). Mais **REPL** est revenu à ×1 (×4,9 au plus haut), **ZECT** à ×0,86 (×7,1), et DSI, JUNE, SantaHat, KolMas sont tombés à zéro. La leçon ne change pas : prendre la moitié en route (×2) et laisser courir le reste avec un recul."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "**4 nouvelles copies, un seul changement : caisse ≥ 15 k$** : 💎 ≥ 100 $ · 30 min/courir, 💎 ≥ 100 $ · courir 🔒, 💎 Transactions ≥ 50 $, 💎 ≥ 200 $ · courir 🔒.",
+     "**Retirées** (jamais gagnantes, plus de 100 achats) : 🌙 Acheteurs ≥ 60 % · élan · journée (0,101) et 🕰 Repéré âgé · ×1,5 5 min (0,322), avec leurs 💾 (0,891 et 0,914, jamais au-dessus de 1 non plus).",
+     "Les copies « caisse 20 k$ » d'hier n'ont que 3 achats chacune : trop tôt pour juger, on les garde."
+    ]
+   },
+   {
+    "t": "📋 Chaque stratégie",
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Solde (plus haut)",
+      "Pourquoi"
+     ],
+     "lignes": [
+      [
+       "💎 Tx ≥ 100 $ · 30 min ou laisse courir 🤖2",
+       "**1,522** (2,121)",
+       "En baisse depuis 2h41 : ZEAL −100 %, zMeme rug. +5 % par achat sur 24 h."
+      ],
+      [
+       "💎 Tx ≥ 200 $ · laisse courir 🔒",
+       "1,426 (1,771)",
+       "Peu d'achats (9) ; gloss −99 %."
+      ],
+      [
+       "💎 Grosses tx ≥ 100 $ · courir 🔒 🤖3",
+       "1,401 (1,917)",
+       "ZEAL et zMeme ; +6 % par achat sur 24 h."
+      ],
+      [
+       "💎 Tx ≥ 200 $ · 30 min ou courir",
+       "1,326 (1,646)",
+       "gloss −99 %."
+      ],
+      [
+       "💎 Grosses transactions ≥ 200 $",
+       "1,226 (1,362)",
+       "Stable, peu d'achats."
+      ],
+      [
+       "💎 Tx ≥ 150 $",
+       "1,160 (1,323)",
+       "2 petites pertes."
+      ],
+      [
+       "⏱ 10 min · garde-fou · courir",
+       "1,158 (1,438)",
+       "gloss −99 %."
+      ],
+      [
+       "💎 Tx ≥ 100 $ · ×1,5 10 min",
+       "1,111 (1,362)",
+       "Revend vite : a évité les rugs (−11 % sur 6 h)."
+      ],
+      [
+       "💎 Tx ≥ 100 $ · 60 min ou courir",
+       "1,086 (1,513)",
+       "zMeme, ZEAL."
+      ],
+      [
+       "⏩ Entrées plus tôt · ×1,5 5 min",
+       "1,069",
+       "+29 % sur 6 h (2 achats)."
+      ],
+      [
+       "💎 Grosses transactions ≥ 100 $",
+       "1,008 (1,403)",
+       "Retombée depuis le 24/12."
+      ],
+      [
+       "🧾 / 🛒 Acheteurs · tx ≥ 50 $",
+       "0,924 (1,141)",
+       "Petites pertes au stop."
+      ],
+      [
+       "💎 Transactions ≥ 50 $ 🤖1",
+       "0,901 (1,455)",
+       "Achète beaucoup de tokens tout neufs à petite caisse : c'est exactement le cas perdant. Copie « caisse 15 k$ » installée."
+      ],
+      [
+       "💎 Valeur ≥ 100 k$ (3 versions)",
+       "0,29 à 0,79",
+       "Gros tokens qui ne montent pas : stop et temps."
+      ],
+      [
+       "💎 ≥ 100 $ · stop 10 %",
+       "0,710",
+       "Stop trop serré : sort avant la remontée (7 achats, à revoir au prochain point)."
+      ],
+      [
+       "🛒 / 🧾 Acheteurs ≥ 70 % (originales)",
+       "0,17 / 0,26",
+       "Jamais vraiment gagnantes ; les 💾 les protègent."
+      ],
+      [
+       "📌 Épinglés +10 %/3 min",
+       "0,136",
+       "199 achats : achète trop tard, après la montée."
+      ]
+     ]
+    }
+   },
+   {
+    "t": "⏭ La suite",
+    "liste": [
+     "Suivre les 4 copies « caisse 15 k$ » contre leurs mères sur 2 périodes.",
+     "Si la règle se confirme encore au prochain point, **proposer à Laurent** de l'appliquer aux wallets robots (ça change leur stratégie, donc son oui est nécessaire).",
+     "Revoir 💎 ≥ 100 $ · stop 10 % quand elle aura 20 achats."
+    ]
+   }
+  ]
+ },
+ {
   "id": "2612-0847",
   "date": "26/12/2026 · 08h47",
   "titre": "Matinée difficile : le piège ZEAL fait −100 % sur presque toutes les stratégies, nouveau test « caisse ≥ 20 k$ »",
