@@ -2,6 +2,8 @@
 Usage : python3 analyses/controle_robots.py lecture.json  → affiche OK ou la liste des écarts."""
 import json, sys, time
 
+EXACT = 1798284120   # 26/12 12h22 Paris : depuis, en simulation, le robot copie exactement (pas de refus) et vend au signal de sa stratégie
+
 d = json.load(open(sys.argv[1]))
 now = d["maintenant"]
 H = lambda t: time.strftime("%d/%m %Hh%M", time.gmtime(t + 3600))
@@ -32,7 +34,7 @@ for k, n in (("achat", 1), ("achat2", 2), ("achat3", 3)):
     refus = {x.get("symbol"): x.get("msg", "") for x in e.get("decisions", []) if "pas acheté" in x.get("msg", "")}
     for l in L:
         if l["symbol"] not in rs:
-            if l["symbol"] in refus:   # refus voulu par une protection du robot (prix trop monté, impact, liquidité…) : normal
+            if l["symbol"] in refus and (l["t"] < EXACT or (d.get("robot_regl") or {}).get("achat_reel") and n == 1):   # refus d'une protection (avant la copie exacte, ou en vrai argent) : normal
                 info.append(f"🤖{n} n'a pas acheté {l['symbol']} ({H(l['t'])}) : {refus[l['symbol']][-90:]}")
             else:
                 pb.append(f"🤖{n} n'a pas acheté {l['symbol']} ({H(l['t'])}) que sa stratégie a acheté — AUCUNE raison notée")
@@ -40,6 +42,13 @@ for k, n in (("achat", 1), ("achat2", 2), ("achat3", 3)):
     for p in R:
         if p["symbol"] not in ls:
             pb.append(f"🤖{n} a acheté {p['symbol']} ({H(p['t'])}) que sa stratégie n'a pas acheté")
+    for p in P:   # 🤖 depuis la copie exacte : il ne doit revendre que sur signal de sa stratégie (ou rug)
+        if p.get("signaux") and p["t"] >= max(t0, fen):
+            for v in p.get("ventes") or []:
+                if not (v["raison"].startswith("stratégie") or v["raison"] in ("rug probable", "manuel")):
+                    pb.append(f"🤖{n} a vendu {p['symbol']} tout seul ({v['raison']}) au lieu d'attendre sa stratégie")
+        elif p["t"] >= EXACT and p["t"] >= fen and not p.get("signaux"):
+            pb.append(f"🤖{n} : {p['symbol']} acheté sans suivre les signaux de vente")
     for p in P:   # positions ouvertes trop longtemps ou revente oubliée
         if p.get("ouverte") and now - p["t"] > 6 * 3600:
             pb.append(f"🤖{n} garde {p['symbol']} ouvert depuis {H(p['t'])}")
