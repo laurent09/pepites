@@ -1377,6 +1377,29 @@ def point_2612a(c):
     conf["_point2612a"] = True
     _ecrire(CONF, conf)
 
+RETIRES_2612B = ("🛒 Acheteurs ≥ 70 % · ×1,3 5 min",)
+LOT_2612B = (("💎 ≥ 100 $ · 30 min/courir · caisse 20 k$", "💎 Tx ≥ 100 $ · 30 min ou laisse courir", {"liq_min": 20000}),
+             ("💎 ≥ 100 $ · courir 🔒 · caisse 20 k$", "💎 Grosses tx ≥ 100 $ · laisse courir 🔒", {"liq_min": 20000}))
+
+def point_2612b(c):
+    """Une seule fois (point du 26/12 8h47) : ZEAL (caisse 17 k$) a ruiné toutes les 💎 laisse courir. Sur leurs achats passés,
+    caisse ≥ 20 k$ donne +33 %/achat contre +14 % en dessous → 2 copies « caisse ≥ 20 k$ ». 1 perdante jamais gagnante retirée."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2612b"):
+        return
+    garde = {conf.get("robot"), conf.get("robot2"), conf.get("robot3")}
+    for st in list(conf.get("strats") or []):
+        if st["nom"] in RETIRES_2612B and st["id"] not in garde:
+            action("supprimer", {"id": st["id"]}, c)
+    conf = _lire(CONF, {})
+    n = {st["nom"]: st for st in conf.get("strats") or []}
+    for nom, mere, chg in LOT_2612B:
+        if nom not in n and mere in n:
+            action("creer", {"nom": nom, "regl": dict(n[mere]["regl"], **chg)}, c)
+    conf = _lire(CONF, {})
+    conf["_point2612b"] = True
+    _ecrire(CONF, conf)
+
 def point_2512g(c):
     """Une seule fois (point du 25/12 14h47) : 💎 30 min ou laisse courir à 1,548 (KEKMAS +140 %) → réglage voisin : tx ≥ 150 $."""
     conf = _lire(CONF, {})
@@ -1522,6 +1545,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2512f(c)
         point_2512g(c)
         point_2612a(c)
+        point_2612b(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()

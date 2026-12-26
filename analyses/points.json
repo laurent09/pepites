@@ -1,5 +1,165 @@
 [
  {
+  "id": "2612-0847",
+  "date": "26/12/2026 · 08h47",
+  "titre": "Matinée difficile : le piège ZEAL fait −100 % sur presque toutes les stratégies, nouveau test « caisse ≥ 20 k$ »",
+  "en_bref": "Après la nuit record, **ZEAL (8h11) s'est effondré à zéro** chez presque toutes les 💎, et korvane (4h11) chez les « tx ≥ 50 $ ». **121 achats, −46 % en moyenne sur 6 h.** La meilleure stratégie redescend de 2,186 à **1,840**, mais reste bien au-dessus d'hier (1,352). Robots depuis le 25/12 10h13 : robot 1 −0,092, **robot 2 +0,137**, robot 3 −0,618.",
+  "meteo": "Bonne : 63 à 89 sur 100 (les pièges arrivent aussi par beau temps).",
+  "sections": [
+   {
+    "t": "📈 Est-ce qu'on progresse ?",
+    "tableau": {
+     "tete": [
+      "",
+      "Hier 8h47",
+      "Aujourd'hui 8h47"
+     ],
+     "lignes": [
+      [
+       "Meilleure stratégie",
+       "1,352",
+       "**1,840**"
+      ],
+      [
+       "Stratégies au-dessus de 1",
+       "18",
+       "**24**"
+      ],
+      [
+       "Résultat par achat (6 dernières heures)",
+       "+1,6 %",
+       "**−46 %**"
+      ]
+     ]
+    },
+    "p": [
+     "**Oui sur 24 h**, mais les 6 dernières heures sont mauvaises à cause de 2 pièges."
+    ]
+   },
+   {
+    "t": "🤖 Les 3 robots (depuis le 25/12 10h13)",
+    "tableau": {
+     "tete": [
+      "Robot",
+      "Stratégie",
+      "Résultat"
+     ],
+     "lignes": [
+      [
+       "1",
+       "💎 ≥ 50 $ · tout à ×1,5",
+       "−0,092 SOL (korvane et ZEAL −0,10 chacun)"
+      ],
+      [
+       "2",
+       "💎 ≥ 100 $ · 30 min ou laisse courir",
+       "**+0,137 SOL**"
+      ],
+      [
+       "3",
+       "💎 Grosses tx ≥ 100 $ · laisse courir 🔒",
+       "−0,618 SOL"
+      ]
+     ]
+    },
+    "p": [
+     "Le robot 2 est le seul en gain : il revend au bout de 30 min et garde les gros coups."
+    ]
+   },
+   {
+    "t": "🔍 Ce qu'on a appris",
+    "p": [
+     "Sur tous les achats passés de 💎 Tx ≥ 100 $ · 30 min ou laisse courir : **caisse ≥ 20 k$ → +33 % par achat (15 achats), caisse < 20 k$ → +14 % (19 achats)**. Même chose pour la 🔒 : +25 % contre +8 %. ZEAL avait 17 k$ de caisse. Ce n'est pas encore confirmé (peu d'achats) : on le teste sur des copies."
+    ]
+   },
+   {
+    "t": "💾 Les sauvegardes",
+    "liste": [
+     "💾 💎 30 min ou laisse courir : 1,236 (sa mère 1,840).",
+     "💾 💎 ≥ 50 $ 1,164 contre 1,017 pour sa mère : le frein a évité korvane et ZEAL.",
+     "💾 🛒 1,000 contre 0,223."
+    ]
+   },
+   {
+    "t": "📌 Message épinglé",
+    "p": [
+     "TAPP toujours à ×4 (×6,3 au plus haut). ZECARD, DSI et CATMAS sont retombés à zéro : vendre en route reste indispensable."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "**Nouvelles** : 💎 ≥ 100 $ · 30 min/courir · caisse 20 k$ et 💎 ≥ 100 $ · courir 🔒 · caisse 20 k$ (copies des 2 meilleures, un seul changement : caisse ≥ 20 k$).",
+     "**Retirée** : 🛒 Acheteurs ≥ 70 % · ×1,3 5 min (124 achats, jamais au-dessus de 1, 0,437)."
+    ]
+   },
+   {
+    "t": "📋 Chaque stratégie",
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Solde (plus haut)",
+      "Pourquoi"
+     ],
+     "lignes": [
+      [
+       "💎 Tx ≥ 100 $ · 30 min ou laisse courir 🤖2",
+       "**1,840** (2,19)",
+       "ZEAL −100 %, STARKT −41 %."
+      ],
+      [
+       "💎 Grosses tx ≥ 100 $ · laisse courir 🔒 🤖3",
+       "1,675 (1,98)",
+       "Mêmes tokens."
+      ],
+      [
+       "💎 ≥ 200 $ · laisse courir / 30 min",
+       "1,52 à 1,64",
+       "ZEAL −100 %."
+      ],
+      [
+       "⏱ courir / 💎 60 min / recul 30 % / ≥ 150 $",
+       "1,27 à 1,33",
+       "ZEAL."
+      ],
+      [
+       "💎 recul 40 %",
+       "1,233",
+       "JellyStocks +202 % compense ZEAL."
+      ],
+      [
+       "💎 Transactions ≥ 50 $ 🤖1",
+       "1,017 (1,55)",
+       "korvane et ZEAL −100 %."
+      ],
+      [
+       "Autres 💎, 🛒 / 🧾 tx ≥ 50 $",
+       "0,93 à 1,26",
+       "ZEAL et STARKT."
+      ],
+      [
+       "Nouvelles d'hier (stop 10 %, ≥ 100 k$)",
+       "0,86 / 0,94",
+       "2-3 achats, trop tôt pour juger."
+      ],
+      [
+       "🛒 / 🧾 / 🕰 / 🌙 anciennes, 📌",
+       "0,14 à 0,80",
+       "Pièges ; leurs 💾 gardent les gains."
+      ]
+     ]
+    }
+   },
+   {
+    "t": "⏭ La suite",
+    "liste": [
+     "Suivre les copies « caisse ≥ 20 k$ » face à leurs mères.",
+     "Si le robot 2 reste devant pendant plusieurs jours, je proposerai à Laurent de passer le robot 1 sur sa stratégie."
+    ]
+   }
+  ]
+ },
+ {
   "id": "2612-0247",
   "date": "26/12/2026 · 02h47",
   "titre": "Nuit record : la meilleure stratégie passe à 2,186 (+119 %), 32 stratégies au-dessus de 1",
