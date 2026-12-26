@@ -50,7 +50,10 @@ for k, n in (("achat", 1), ("achat2", 2), ("achat3", 3)):
         elif p["t"] >= EXACT and p["t"] >= fen and not p.get("signaux"):
             pb.append(f"🤖{n} : {p['symbol']} acheté sans suivre les signaux de vente")
     for p in P:   # positions ouvertes trop longtemps ou revente oubliée
-        if p.get("ouverte") and now - p["t"] > 6 * 3600:
+        strat_ouv = any(l["symbol"] == p["symbol"] and l.get("ouvert") for l in w["lignes"])   # « laisse courir » : la stratégie le garde aussi
+        if p.get("ouverte") and now - p["t"] > 6 * 3600 and strat_ouv:
+            info.append(f"🤖{n} garde {p['symbol']} depuis {H(p['t'])}, comme sa stratégie (laisse courir)")
+        elif p.get("ouverte") and now - p["t"] > 6 * 3600:
             pb.append(f"🤖{n} garde {p['symbol']} ouvert depuis {H(p['t'])}")
     print(f"🤖{n} · {w['nom'].split('Labo · ')[-1]} · 3 h : stratégie {len(L)} achats, robot {len(R)}")
 print(("OK" if not pb else "ÉCARTS :\n" + "\n".join(pb)) + ("\nRefus normaux (protections) :\n" + "\n".join(info) if info else ""))
