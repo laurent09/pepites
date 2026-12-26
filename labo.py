@@ -1384,6 +1384,36 @@ LOT_2612B = (("💎 ≥ 100 $ · 30 min/courir · caisse 20 k$", "💎 Tx ≥ 10
 # 🎲 Demande de Laurent (26/12 17h) : 2 stratégies qui prennent plus de risques, sans toucher aux autres.
 # Même mise (0,1 SOL fictif) que les autres pour comparer honnêtement : le risque vient d'un stop plus large et d'une
 # garde plus longue (pour attraper les gros ×5 à ×20 du message épinglé), avec la protection confirmée « caisse ≥ 15 k$ ».
+# 🎲 Précision de Laurent (26/12 17h30) : « risqué » = acheter des tokens RISQUÉS (tout petits, petite caisse),
+# pas élargir le stop. Les 2 🎲 d'il y a 1 h (0 et 1 achat) sont remplacées. Même mise que les autres.
+# Sur nos données, les tokens à caisse < 15 k$ perdent −20 % par token avec nos sorties habituelles : ici on essaie
+# des sorties faites pour eux (sortir très vite avant le rug, ou prendre la moitié à ×2 et laisser courir le reste).
+RETIRES_2612E = ("🎲 Risqué · ≥ 100 $ · stop 40 % · 60 min", "🎲 Risqué · ≥ 50 $ · courir · stop 35 %")
+LOT_2612E = (("🎲 Petits tokens · ×1,3 en 3 min", "💎 Transactions ≥ 50 $",
+              {"liq_max": 15000, "mc_max": 45000, "achats_min": 75, "tout_x": 1.3, "stop": 15, "duree_max": 3,
+               "garde_fou": False, "x1": 0}),
+             ("🎲 Petits tokens · moitié ×2 · courir", "💎 Transactions ≥ 50 $",
+              {"liq_max": 15000, "tx_usd_min": 100, "tout_x": 0, "moitie_x": 2, "stop": 30, "recul": 30,
+               "duree_max": 20, "garde_fou": False, "x1": 0}))
+
+def point_2612e(c):
+    """Une seule fois : remplace les 2 🎲 « stop large » par 2 🎲 « tokens risqués ». Aucune autre stratégie ne change."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2612e"):
+        return
+    garde = {conf.get("robot"), conf.get("robot2"), conf.get("robot3")}
+    for st in list(conf.get("strats") or []):
+        if st["nom"] in RETIRES_2612E and st["id"] not in garde:
+            action("supprimer", {"id": st["id"]}, c)
+    conf = _lire(CONF, {})
+    n = {st["nom"]: st for st in conf.get("strats") or []}
+    for nom, mere, chg in LOT_2612E:
+        if nom not in n and mere in n:
+            action("creer", {"nom": nom, "regl": dict(n[mere]["regl"], **chg)}, c)
+    conf = _lire(CONF, {})
+    conf["_point2612e"] = True
+    _ecrire(CONF, conf)
+
 LOT_2612D = (("🎲 Risqué · ≥ 100 $ · stop 40 % · 60 min", "💎 Tx ≥ 100 $ · 30 min ou laisse courir",
               {"stop": 40, "duree_max": 60, "x1": 0, "liq_min": 15000}),
              ("🎲 Risqué · ≥ 50 $ · courir · stop 35 %", "💎 Transactions ≥ 50 $",
@@ -1596,6 +1626,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2612b(c)
         point_2612c(c)
         point_2612d(c)
+        point_2612e(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
