@@ -262,6 +262,8 @@ def action(a, donnees, c):
         n = int(donnees.get("n") or 0)
         if n not in ROBOTS_SIM:
             return ss, "Robot inconnu."
+        if conf.get(f"robot{n}") and conf.get(f"robot{n}") != s["id"]:
+            conf[f"robot{n}_ancien"] = conf[f"robot{n}"]   # ses tokens en cours restent revendus par l'ancienne stratégie
         conf[f"robot{n}"], conf[f"robot{n}_t"] = s["id"], time.time()
     elif a == "zero":   # 🔄 la stratégie repart de zéro : le robot efface ses achats fictifs à son prochain passage (ses réglages restent)
         s["zero"] = time.time()
@@ -1407,6 +1409,21 @@ BLAST = {"src_alerte": True, "src_radar": False, "src_nouv": False, "src_precoce
 LOT_2612F = (("🚀 Comme BLASTED · moitié ×2 · courir", dict(BLAST, tout_x=0, moitie_x=0, recul=20, duree_max=60)),
              ("🚀 Comme BLASTED · tout à ×2 · 2 h", dict(BLAST, tout_x=2, moitie_x=0, duree_max=120)))
 
+def point_2612g(c):
+    """Une seule fois — « oui » de Laurent (26/12 20h30) : « mets la nouvelle stratégie sur le robot 3 qui est en déficit ».
+    Le robot 3 (simulation) suit désormais 🚀 Comme BLASTED · moitié ×2 · courir. Pas de remise à zéro (non demandée)."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2612g"):
+        return
+    s = next((x for x in conf.get("strats") or [] if x["nom"] == "🚀 Comme BLASTED · moitié ×2 · courir"), None)
+    if not s:
+        return   # pas encore créée : on réessaie au prochain passage
+    if conf.get("robot3") and conf.get("robot3") != s["id"]:
+        conf["robot3_ancien"] = conf["robot3"]   # CAC (acheté par l'ancienne) reste revendu par l'ancienne stratégie
+    conf["robot3"], conf["robot3_t"] = s["id"], time.time()
+    conf["_point2612g"] = True
+    _ecrire(CONF, conf)
+
 def point_2612f(c):
     """Une seule fois : 2 stratégies 🚀 « Comme BLASTED » sur les vraies alertes. Aucune autre stratégie ne change."""
     conf = _lire(CONF, {})
@@ -1666,6 +1683,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2612d(c)
         point_2612e(c)
         point_2612f(c)
+        point_2612g(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
@@ -1766,6 +1784,9 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
             deja.add(t["addr"])
     # suivi des achats en cours (un seul appel de prix pour toutes les stratégies du labo)
     ouv = [(s, p) for s in ss for p in toutes.get(s["id"]) or [] if selection.ouverte(p)]
+    _cf = _lire(CONF, {})
+    anc = {n: _cf.get(f"robot{n}_ancien") for n in ROBOTS_SIM}
+    anc_t = {n: _cf.get(f"robot{n}_t") for n in ROBOTS_SIM}
     if ouv:
         try:
             res = marches({p["addr"] for _, p in ouv})
@@ -1776,6 +1797,9 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
                 px, liq = res.get(p["addr"]) or (0.0, 0)
                 ev = entrainement.avancer(p["j"], px or 1e-30, liq, now, c, cles=[selection.METHODE])
                 nums = ([1] if rob and rob["id"] == s["id"] else []) + [n for n, rn in robs.items() if rn and rn["id"] == s["id"]]
+                for n in ROBOTS_SIM:   # 🤖 changement de stratégie : les tokens achetés avant restent revendus par l'ancienne
+                    if anc.get(n) == s["id"] and p["t"] < (anc_t.get(n) or 0) and n not in nums:
+                        nums.append(n)
                 for _, quoi, part, pourquoi in ev or []:
                     if quoi == "vente":   # 🤖 les robots qui suivent cette stratégie vendent pareil, au même moment
                         for n in nums:
