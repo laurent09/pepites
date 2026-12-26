@@ -62,6 +62,12 @@ CHAMPS = [
      "n", "%", 5, 0, 95, "🔎 Quels tokens", None, "Attend une chute plus forte avant d'acheter.", "Achète sur une petite baisse."),
     ("achats_min", "Acheteurs : au moins", "Part des achats parmi les échanges de la dernière heure. 60 % = plus d'acheteurs que de vendeurs. 0 = pas de condition.",
      "n", "%", 5, 0, 100, "🔎 Quels tokens", None, "Seulement quand les acheteurs dominent nettement.", "Accepte même quand les vendeurs dominent."),
+    ("achats_max", "Acheteurs : au plus", "Part des achats sur 1 h au plus. Étude BLASTED (26/12) : les alertes qui gagnent ont souvent moins de 62 % d'acheteurs (pas encore la folie). 0 = pas de limite.",
+     "n", "%", 5, 0, 100, "🔎 Quels tokens", None, "Évite les tokens déjà achetés par tout le monde.", "Accepte même les tokens très achetés."),
+    ("rythme_min", "Nouveaux détenteurs par heure : au moins", "Engouement : combien de nouveaux détenteurs par heure (mesuré pour les vraies alertes). 0 = pas de condition.",
+     "n", "/h", 100, 0, 100000, "🔎 Quels tokens", None, "Seulement les tokens où les gens arrivent en masse.", "Accepte les tokens plus calmes."),
+    ("rythme_max", "Nouveaux détenteurs par heure : au plus", "Au-delà, souvent trop tard (la vague est passée). 0 = pas de limite.",
+     "n", "/h", 100, 0, 100000, "🔎 Quels tokens", None, "Évite les emballements trop forts.", "Accepte les emballements."),
     ("age_vu_min", "Déjà âgé quand on le repère : au moins", "L'âge du token au moment où le robot l'a vu pour la première fois. Point du 22/12 2h47 (1 042 achats) : repérés à la naissance (moins de 9 min) = −18 % par achat et 1 rug sur 5 ; repérés à 9 min ou plus = +7,8 % par achat, 2 % de rugs. 0 = pas de condition.",
      "n", "min", 1, 0, 100000, "🔎 Quels tokens", None, "Seulement des tokens repérés plus vieux.", "Accepte les tokens repérés dès leur naissance."),
     ("h_debut", "Heures d'achat : à partir de", "Heure de Paris (0-23) à partir de laquelle elle peut acheter. Avec « jusqu'à », pour éviter le soir. Point du 22/12 8h47 (1 350 achats) : entre 18h et 3h ≈ 190 effondrements ; entre 3h et 15h, 1 seul. 0 et 0 = toute la journée.",
@@ -111,10 +117,12 @@ def defauts(c):
     return {"src_alerte": True, "src_radar": True, "src_nouv": True, "src_precoce": True, "note_min": c["sel_note_min"], "frais_min": 15,
             "securite": True, "antirug_actif": bool(c["antirug_actif"]), "antirug_age_min": c["antirug_age_min"], "antirug_liq": c["antirug_liq"],
             "antirug_seuil": c["antirug_seuil"], "esc_actif": bool(c["esc_actif"]), "tout_x": c["top_x"], "moitie_x": 0,
-            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0, "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0, "h_debut": 0, "h_fin": 0, "x1": 0, "src_epingle": False, "ep_elan": 15, "ep_min": 5, "recul": 0}
+            "stop": c["sortie_chute"], "mise": c["sel_mise"], "max": c["sel_max"], "src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0, "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0, "h_debut": 0, "h_fin": 0, "x1": 0,
+            "achats_max": 0, "rythme_min": 0, "rythme_max": 0, "src_epingle": False, "ep_elan": 15, "ep_min": 5, "recul": 0}
 
 NOUVEAUX = {"src_escalier": False, "duree_max": 0, "esc_propre": False, "garde_fou": False, "age_min": 0, "age_max": 0,
-            "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0, "h_debut": 0, "h_fin": 0, "x1": 0, "src_epingle": False, "ep_elan": 15, "ep_min": 5, "recul": 0}   # champs ajoutés après la création de certaines stratégies
+            "mc_min": 0, "mc_max": 0, "liq_min": 0, "liq_max": 0, "pumpfun_seul": True, "vol_max": 0, "vol_mc_max": 0, "m5p_min": 0, "m5p_max": 0, "achats_min": 0, "reseaux": False, "tx_usd_min": 0, "age_vu_min": 0, "h_debut": 0, "h_fin": 0, "x1": 0,
+            "achats_max": 0, "rythme_min": 0, "rythme_max": 0, "src_epingle": False, "ep_elan": 15, "ep_min": 5, "recul": 0}   # champs ajoutés après la création de certaines stratégies
 
 def _lire(f, defaut):
     try:
@@ -1388,6 +1396,36 @@ LOT_2612B = (("💎 ≥ 100 $ · 30 min/courir · caisse 20 k$", "💎 Tx ≥ 10
 # pas élargir le stop. Les 2 🎲 d'il y a 1 h (0 et 1 achat) sont remplacées. Même mise que les autres.
 # Sur nos données, les tokens à caisse < 15 k$ perdent −20 % par token avec nos sorties habituelles : ici on essaie
 # des sorties faites pour eux (sortir très vite avant le rug, ou prendre la moitié à ×2 et laisser courir le reste).
+# 🚀 Demande de Laurent (26/12 20h) : « crée une stratégie qui attrape les tokens comme BLASTED » (alerte 🟡 à 18h27,
+# 6 min d'âge, +3 896 détenteurs/h, 57 % d'acheteurs ; ×8,5 au plus haut). Sur 290 alertes publiées : toutes = −18 % par token ;
+# détenteurs/h entre 2 500 et 5 000 ET acheteurs < 62 % = +5 à +8 % par token, positif sur les 2 périodes (39-45 tokens : à confirmer).
+# 2 perdantes jamais gagnantes retirées pour faire de la place (🕰 Repéré âgé · vraies tx, 76 achats, et sa 💾, jamais ≥ 1).
+RETIRES_2612F = ("🕰 Repéré âgé · vraies tx", "💾 🕰 Repéré âgé · vraies tx")
+BLAST = {"src_alerte": True, "src_radar": False, "src_nouv": False, "src_precoce": False, "src_escalier": False, "src_epingle": False,
+         "note_min": 0, "frais_min": 15, "securite": False, "antirug_actif": False, "garde_fou": False, "pumpfun_seul": False,
+         "rythme_min": 2500, "rythme_max": 5000, "achats_max": 62, "stop": 30, "mise": 0.1, "max": 5, "x1": 0, "liq_min": 0, "tx_usd_min": 0}
+LOT_2612F = (("🚀 Comme BLASTED · moitié ×2 · courir", dict(BLAST, tout_x=0, moitie_x=0, recul=20, duree_max=60)),
+             ("🚀 Comme BLASTED · tout à ×2 · 2 h", dict(BLAST, tout_x=2, moitie_x=0, duree_max=120)))
+
+def point_2612f(c):
+    """Une seule fois : 2 stratégies 🚀 « Comme BLASTED » sur les vraies alertes. Aucune autre stratégie ne change."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2612f"):
+        return
+    garde = {conf.get("robot"), conf.get("robot2"), conf.get("robot3")}
+    for st in list(conf.get("strats") or []):
+        if st["nom"] in RETIRES_2612F and st["id"] not in garde:
+            action("supprimer", {"id": st["id"]}, c)
+    conf = _lire(CONF, {})
+    n = {st["nom"]: st for st in conf.get("strats") or []}
+    base = n.get("💎 Transactions ≥ 50 $")
+    for nom, regl in LOT_2612F:
+        if nom not in n and base:
+            action("creer", {"nom": nom, "regl": dict(base["regl"], **regl)}, c)
+    conf = _lire(CONF, {})
+    conf["_point2612f"] = True
+    _ecrire(CONF, conf)
+
 RETIRES_2612E = ("🎲 Risqué · ≥ 100 $ · stop 40 % · 60 min", "🎲 Risqué · ≥ 50 $ · courir · stop 35 %")
 LOT_2612E = (("🎲 Petits tokens · ×1,3 en 3 min", "💎 Transactions ≥ 50 $",
               {"liq_max": 15000, "mc_max": 45000, "achats_min": 75, "tout_x": 1.3, "stop": 15, "duree_max": 3,
@@ -1627,6 +1665,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2612c(c)
         point_2612d(c)
         point_2612e(c)
+        point_2612f(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()
@@ -1667,6 +1706,9 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
                         and (not R.get("m5p_min") or (t.get("m5p") or 0) >= R["m5p_min"])
                         and (not R.get("m5p_max") or (t.get("m5p") or 0) <= -R["m5p_max"])
                         and (not R.get("achats_min") or 100 * (t.get("h1b") or 0) >= R["achats_min"] * max((t.get("h1b") or 0) + (t.get("h1s") or 0), 1))
+                        and (not R.get("achats_max") or 100 * (t.get("h1b") or 0) <= R["achats_max"] * max((t.get("h1b") or 0) + (t.get("h1s") or 0), 1))
+                        and (not R.get("rythme_min") or (t.get("det_rythme") or 0) >= R["rythme_min"])
+                        and (not R.get("rythme_max") or (t.get("det_rythme") or 0) <= R["rythme_max"])
                         and (not R.get("reseaux") or bool(t.get("socials") or t.get("site")))
                         and (not R.get("tx_usd_min") or (t.get("vol") or 0) >= R["tx_usd_min"] * max((t.get("b") or 0) + (t.get("s") or 0), 1))
                         and (not R.get("age_vu_min") or (t.get("age_h") or 0) * 60 - (now - vus.get(t["addr"], now)) / 60 >= R["age_vu_min"])),
@@ -1782,6 +1824,10 @@ def textes(s, c):
         achete += f" En baisse d'au moins {R['m5p_max']:g} % sur 5 min (rebond)."
     if R.get("achats_min"):
         achete += f" Au moins {R['achats_min']:g} % d'acheteurs sur 1 h."
+    if R.get("achats_max"):
+        achete += f" Au plus {R['achats_max']:g} % d'acheteurs sur 1 h."
+    if R.get("rythme_min") or R.get("rythme_max"):
+        achete += f" Entre {R.get('rythme_min') or 0:g} et {R['rythme_max']:g} nouveaux détenteurs par heure." if R.get("rythme_max") else f" Au moins {R['rythme_min']:g} nouveaux détenteurs par heure."
     if R.get("reseaux"):
         achete += " Avec réseaux sociaux ou site."
     if R.get("age_vu_min"):
