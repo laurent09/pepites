@@ -412,7 +412,7 @@ class H(BaseHTTPRequestHandler):
                                       "pumpportal": (lambda p: {"connecte": p.get("connecte"), "erreur": p.get("erreur"), "t": p.get("t"),
                                                                 "migrations_3h": len(p.get("migrations") or {}), "nouveaux_1h": len(p.get("nouveaux") or [])})(lire("pumpportal.json", {})),
                                       "achat": {"etat": lire("achats/etat.json", None), "positions": lire("achats/positions.json", [])},
-                                      **{f"achat{n}": {"etat": lire(f"achats/etat{n}.json", None), "positions": lire(f"achats/positions{n}.json", [])} for n in (2, 3)}})
+                                      **{f"achat{n}": {"etat": lire(f"achats/etat{n}.json", None), "positions": lire(f"achats/positions{n}.json", [])} for n in (2, 3, 4)}})
         moi = comptes.session(self.jeton())
         if not moi:
             return self.non_connecte()
@@ -434,7 +434,7 @@ class H(BaseHTTPRequestHandler):
             except (OSError, ValueError):
                 return self.envoyer(200, {"points": [], "regles": None})
         if self.path == "/api/direct":   # ⚡ presque en direct (27/12) : juste les robots, toutes les 5 s
-            return self.envoyer(200, {"maintenant": time.time(), "achat": achat_resume(), "achat2": achat_n_resume(2), "achat3": achat_n_resume(3),
+            return self.envoyer(200, {"maintenant": time.time(), "achat": achat_resume(), "achat2": achat_n_resume(2), "achat3": achat_n_resume(3), "achat4": achat_n_resume(4),
                                       "passage": (lire("passages.json", []) or [None])[-1]})
         if self.path == "/api/etat":
             journal = lire("journal.json", [])
@@ -452,7 +452,7 @@ class H(BaseHTTPRequestHandler):
                 "entrainement": entrainement.resultats(journal),
                 "variantes": entrainement.variantes(journal),
                 "achat": achat_resume(),
-                "achat2": achat_n_resume(2), "achat3": achat_n_resume(3),
+                "achat2": achat_n_resume(2), "achat3": achat_n_resume(3), "achat4": achat_n_resume(4),
                 "wtest": wallet_test(),
                 "soldes": entrainement.soldes(journal),
                 "soldes_radar": soldes_radar(),
@@ -603,7 +603,7 @@ class H(BaseHTTPRequestHandler):
             return self.envoyer(200, {"ok": True})
         if self.path == "/api/robot_n_remise":   # 🤖2 🤖3 le robot 2 ou 3 repart de zéro (simulation seulement)
             n = int(donnees.get("n") or 0) if str(donnees.get("n") or "").isdigit() else 0
-            if n not in (2, 3):
+            if n not in (2, 3, 4):
                 return self.envoyer(400, {"erreur": "Robot inconnu."})
             try:
                 with open(os.path.join(DIR, "achats", "demandes", f"remise{n}_demande"), "w") as fh:

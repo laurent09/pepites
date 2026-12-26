@@ -147,7 +147,7 @@ main{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 .w{border-radius:22px;padding:13px 14px 9px;color:#fff;display:flex;flex-direction:column;gap:1px;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;min-width:0;transition:transform .12s}
 .w .wk{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}.w .wv{font-size:26px;font-weight:800;letter-spacing:-.7px;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .w .ws{font-size:11.5px;font-weight:600;opacity:.88}.w .wn{font-size:11.5px;font-weight:600;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.w.r1{background:linear-gradient(155deg,#2F7BFF,#5B4BFF)}.w.r2{background:linear-gradient(155deg,#B44CFF,#FF3D7F)}.w.r3{background:linear-gradient(155deg,#FFA41B,#FF4D3D)}.w.dk{background:var(--card)}.w.dk .ws,.w.dk .wn{color:var(--mut);opacity:1}
+.w.r1{background:linear-gradient(155deg,#2F7BFF,#5B4BFF)}.w.r2{background:linear-gradient(155deg,#B44CFF,#FF3D7F)}.w.r3{background:linear-gradient(155deg,#FFA41B,#FF4D3D)}.w.r4{background:linear-gradient(155deg,#20C66F,#0E8F86)}.w.dk{background:var(--card)}.w.dk .ws,.w.dk .wn{color:var(--mut);opacity:1}
 .w.vide{background:var(--card);border:1.5px dashed #3A3A3C;box-shadow:none;justify-content:center;align-items:center;text-align:center;color:var(--mut)}
 .ban{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:20px;padding:12px 14px;margin-bottom:12px;cursor:pointer}.ban .bi{width:44px;height:44px;border-radius:13px;background:linear-gradient(155deg,#FF2D55,#FF9F0A);display:grid;place-items:center;flex:none}
 .ban .bk{font-size:11.5px;font-weight:700;color:var(--mut);letter-spacing:.3px}.ban .bt{font-size:15px;font-weight:700;line-height:1.3;margin-top:1px}
@@ -340,13 +340,13 @@ const lanceTxt=w=>`🕒 ${w.labo_zero?'repartie de zéro':'lancée'} le ${dateT(
 const bilanW=w=>{const f=(w.lignes||[]).filter(l=>!l.ouvert);return {g:w.gagnants!=null?w.gagnants:f.filter(l=>l.resultat>0).length,p:w.perdants!=null?w.perdants:f.filter(l=>!(l.resultat>0)).length,o:w.ouverts!=null?w.ouverts:(w.lignes||[]).filter(l=>l.ouvert).length}};
 const departRobot=()=>{const t=((D.achat||{}).etat||{}).remise_t,rt=LBX().robot_t;return (rt?'🧭 sur cette stratégie depuis le '+dateT(rt)+' · ':'')+(t?'🔄 compté depuis le '+dateT(t):'compté depuis le '+dateDep())};
 /* 🤖2 🤖3 robots 2 et 3 : simulation seulement, chacun sa stratégie, pour comparer (25/12) */
-const ROBN=[2,3];
+const ROBN=[2,3,4];
 const DUO=v=>eurTaux()?`${EUR(v,1)} <span style="font-size:.55em;opacity:.75;font-weight:700">${SOLf(v,1)}</span>`:SOLf(v,1);
 const ES=v=>eurTaux()?`${EUR(v,1)} · ${SOLf(v,1)}`:SOLf(v,1);
 const robDe=w=>{const LB=LBX(),r=[];if(w.nom===robotNom())r.push(1);ROBN.forEach(n=>{if(LB['robot'+n]&&w.labo===LB['robot'+n])r.push(n)});return r};
 const robTag=w=>robDe(w).map(n=>'🤖'+n).join(' ');
 /* ===== 🎨 Nouvel accueil (27/12) : direct, total des robots, widgets de couleur ===== */
-const RCOL={1:'#2F7BFF',2:'#B44CFF',3:'#FF8A1F'};const nomC=n=>NOM(n).replace(/^🧪\s*Labo\s*·\s*/,'');
+const RCOL={1:'#2F7BFF',2:'#B44CFF',3:'#FF8A1F',4:'#20B26B'};const nomC=n=>NOM(n).replace(/^🧪\s*Labo\s*·\s*/,'');
 const ICO={robot:'<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16h5"/><circle cx="12" cy="3.5" r="1"/>',
  sun:'<circle cx="9" cy="9" r="3.5"/><path d="M9 2.5v1.5M3.5 9H2M4.4 4.4l1 1M13.6 4.4l-1 1"/><path d="M8 20h9a4 4 0 0 0 .5-8 5 5 0 0 0-9.5 1.5A3.3 3.3 0 0 0 8 20z"/>',
  brain:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h1V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3h-1V4z"/>',
@@ -387,7 +387,7 @@ function majDirect(){const z=$('#majD');if(z){const s=Math.round((Date.now()-DT)
 setInterval(majDirect,1000);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hper]');if(b){hPer=b.dataset.hper;rHero()}const c=e.target.closest('[data-hsel]');if(c){hSel=+c.dataset.hsel;rHero()}});
 async function direct(){if(document.hidden||!D)return;const h=(location.hash||'#accueil').slice(1).split('/')[0]||'accueil';if(h!=='accueil'&&h!=='robot')return;
- try{const x=await api('/api/direct');D.achat=x.achat;D.achat2=x.achat2;D.achat3=x.achat3;D.maintenant=x.maintenant;
+ try{const x=await api('/api/direct');D.achat=x.achat;D.achat2=x.achat2;D.achat3=x.achat3;D.achat4=x.achat4;D.maintenant=x.maintenant;
   if(x.passage&&D.passages&&(!D.passages[0]||x.passage.t>D.passages[0].t))D.passages.unshift(x.passage);DT=Date.now();
   if(h==='robot'){if(!$('#voile').classList.contains('on')&&!document.activeElement.closest('input,select'))try{rRobot()}catch(e){}}else rHero()}catch(e){}}
 setInterval(direct,5000);

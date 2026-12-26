@@ -155,7 +155,7 @@ def robot_n_strat(n):
     conf = _lire(CONF, {})
     return next((x for x in conf.get("strats") or [] if x["id"] == conf.get(f"robot{n}") and x.get("actif")), None)
 
-ROBOTS_SIM = (2, 3)
+ROBOTS_SIM = (2, 3, 4)   # 🤖4 ajouté le 26/12 (demande de Laurent)
 
 def robot_departs():
     """Depuis quand chaque robot suit sa stratégie (pour comparer les 2 robots)."""
@@ -1422,6 +1422,26 @@ LOT_2612I = (("⚡ Petits tokens · ×1,5 en 5 min", "💎 Transactions ≥ 50 $
               {"tx_usd_min": 0, "liq_max": 15000, "mc_max": 45000, "tout_x": 1.5, "stop": 20, "duree_max": 5}),
              ("💎 ≥ 100 $ · courir · caisse < 15 k$", "💎 Tx ≥ 100 $ · 30 min ou laisse courir", {"liq_max": 15000}))
 
+def point_2612j(c):
+    """Une seule fois — demandes de Laurent du 26/12 22h30 :
+    « crée un quatrième robot » (après ma proposition 💎 Tx ≥ 200 $ · laisse courir 🔒, robot 1 laissé comme il est)
+    et « remets à zéro le robot 3 exactement quand on a changé sa stratégie » (20h34)."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2612j"):
+        return
+    s = next((x for x in conf.get("strats") or [] if x["nom"] == "💎 Tx ≥ 200 $ · laisse courir 🔒"), None)
+    if s and not conf.get("robot4"):
+        conf["robot4"], conf["robot4_t"] = s["id"], time.time()
+    if conf.get("robot3_t"):
+        try:
+            with open(os.path.join(reglages.DIR, "achats", "demandes", "remise3_demande"), "w") as fh:
+                fh.write(f"{conf['robot3_t']} point_2612j")
+        except OSError:
+            return   # on réessaie au prochain passage
+        conf.pop("robot3_ancien", None)   # plus de tokens de l'ancienne stratégie à revendre
+    conf["_point2612j"] = True
+    _ecrire(CONF, conf)
+
 def point_2612i(c):
     """Une seule fois (point du 26/12 20h47) : voir ci-dessus. Aucune stratégie gagnante ne change."""
     conf = _lire(CONF, {})
@@ -1721,6 +1741,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2612f(c)
         point_2612g(c)
         point_2612i(c)
+        point_2612j(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()

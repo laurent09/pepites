@@ -21,7 +21,7 @@ CLE = os.path.join(PRIVE, "wallet.json")
 ETAT, POSITIONS = os.path.join(PUBLIC, "etat.json"), os.path.join(PUBLIC, "positions.json")
 REMISE = os.path.join(PUBLIC, "remise_1812")
 REMISE_DEMANDE = os.path.join(DEMANDES, "remise_demande")   # ecrit par le site (dossier demandes : le seul où le site peut écrire) (bouton « Remettre à zéro »)
-ROBOTS_SIM = (2, 3)   # 🤖2 🤖3 robots 2 et 3 : simulation seulement (25/12), fichiers etatN.json, positionsN.json, demandes rN_*.json
+ROBOTS_SIM = (2, 3, 4)   # 🤖4 ajouté le 26/12 ; 🤖2 🤖3 robots 2 et 3 : simulation seulement (25/12), fichiers etatN.json, positionsN.json, demandes rN_*.json
 TOPX = os.path.join(PUBLIC, "topx_1912")   # marque : achats en cours passes a « tout a x1,6 »   # marque : simulation remise a zero
 RPC = os.environ.get("RPC_URL", "https://api.mainnet-beta.solana.com")
 JUP = "https://lite-api.jup.ag/swap/v1"
@@ -593,9 +593,14 @@ def tour_n(n, cle, adresse):
     etat, positions = lire(ETAT2, {}), lire(POSITIONS2, [])
     if os.path.exists(REMISE2_DEMANDE):   # 🔄 repart de zéro (nouvelle stratégie ou bouton)
         t = int(time.time())
+        try:   # le fichier commence par l'heure de la demande : on repart de CE moment-là (achats faits après gardés)
+            with open(REMISE2_DEMANDE) as fh:
+                t = int(float(fh.read().split()[0]))
+        except (OSError, ValueError, IndexError):
+            pass
         if positions:
-            ecrire(os.path.join(PUBLIC, f"positions{n}_archive_{t}.json"), positions)
-        positions = []
+            ecrire(os.path.join(PUBLIC, f"positions{n}_archive_{int(time.time())}.json"), positions)
+        positions = [p for p in positions if p["t"] >= t]
         try:
             os.remove(REMISE2_DEMANDE)
         except OSError:

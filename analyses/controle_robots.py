@@ -11,7 +11,7 @@ lab = {w["labo"]: w for w in d["classement"] if w.get("labo")}
 par_nom = {w["nom"]: w for w in d["classement"] if w.get("labo")}
 LB = d.get("labo") or {}
 pb, info = [], []
-for k, n in (("achat", 1), ("achat2", 2), ("achat3", 3)):
+for k, n in (("achat", 1), ("achat2", 2), ("achat3", 3), ("achat4", 4)):
     A = d.get(k) or {}
     e, P = A.get("etat") or {}, A.get("positions") or []
     if e.get("erreur"):
