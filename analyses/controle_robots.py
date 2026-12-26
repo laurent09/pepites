@@ -8,7 +8,7 @@ H = lambda t: time.strftime("%d/%m %Hh%M", time.gmtime(t + 3600))
 lab = {w["labo"]: w for w in d["classement"] if w.get("labo")}
 par_nom = {w["nom"]: w for w in d["classement"] if w.get("labo")}
 LB = d.get("labo") or {}
-pb = []
+pb, info = [], []
 for k, n in (("achat", 1), ("achat2", 2), ("achat3", 3)):
     A = d.get(k) or {}
     e, P = A.get("etat") or {}, A.get("positions") or []
@@ -32,8 +32,10 @@ for k, n in (("achat", 1), ("achat2", 2), ("achat3", 3)):
     refus = {x.get("symbol"): x.get("msg", "") for x in e.get("decisions", []) if "pas acheté" in x.get("msg", "")}
     for l in L:
         if l["symbol"] not in rs:
-            pb.append(f"🤖{n} n'a pas acheté {l['symbol']} ({H(l['t'])}) que sa stratégie a acheté"
-                      + (f" — raison : {refus[l['symbol']][-90:]}" if l["symbol"] in refus else " — AUCUNE raison notée"))
+            if l["symbol"] in refus:   # refus voulu par une protection du robot (prix trop monté, impact, liquidité…) : normal
+                info.append(f"🤖{n} n'a pas acheté {l['symbol']} ({H(l['t'])}) : {refus[l['symbol']][-90:]}")
+            else:
+                pb.append(f"🤖{n} n'a pas acheté {l['symbol']} ({H(l['t'])}) que sa stratégie a acheté — AUCUNE raison notée")
     ls = {l["symbol"] for l in w["lignes"] if l["t"] >= t0 - 120}
     for p in R:
         if p["symbol"] not in ls:
@@ -42,4 +44,4 @@ for k, n in (("achat", 1), ("achat2", 2), ("achat3", 3)):
         if p.get("ouverte") and now - p["t"] > 6 * 3600:
             pb.append(f"🤖{n} garde {p['symbol']} ouvert depuis {H(p['t'])}")
     print(f"🤖{n} · {w['nom'].split('Labo · ')[-1]} · 3 h : stratégie {len(L)} achats, robot {len(R)}")
-print("OK" if not pb else "ÉCARTS :\n" + "\n".join(pb))
+print(("OK" if not pb else "ÉCARTS :\n" + "\n".join(pb)) + ("\nRefus normaux (protections) :\n" + "\n".join(info) if info else ""))
