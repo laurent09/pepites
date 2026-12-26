@@ -1409,6 +1409,42 @@ BLAST = {"src_alerte": True, "src_radar": False, "src_nouv": False, "src_precoce
 LOT_2612F = (("🚀 Comme BLASTED · moitié ×2 · courir", dict(BLAST, tout_x=0, moitie_x=0, recul=20, duree_max=60)),
              ("🚀 Comme BLASTED · tout à ×2 · 2 h", dict(BLAST, tout_x=2, moitie_x=0, duree_max=120)))
 
+# Point du 26/12 20h47.
+# 1) Les 2 🎲 n'achetaient rien : elles gardaient « transactions ≥ 50/100 $ » de leur mère, or les petits tokens ont des
+#    transactions de ~20 $ (MAGICCAT, GOT, OSEIBO : 11 k$ de caisse, ×1,5 à ×7 ensuite). On enlève ce filtre (et le
+#    « moitié ×2 » en double de la 2ᵉ, la revente « laisse courir » le fait déjà).
+# 2) 2 perdantes jamais gagnantes (≥ 84 achats, jamais au-dessus de 1,05) retirées avec leurs 💾 (jamais gagnantes non plus).
+# 3) 2 tests nouveaux sur les petits tokens qui ont marché ce soir (ZANT, MAGICCAT…), avec le garde-fou.
+MODIF_2612I = (("🎲 Petits tokens · ×1,3 en 3 min", {"tx_usd_min": 0, "achats_min": 60}),
+               ("🎲 Petits tokens · moitié ×2 · courir", {"tx_usd_min": 0, "moitie_x": 0}))
+RETIRES_2612I = ("🕰 Repéré âgé · caisse ≥ 15 k$", "💾 🕰 Repéré âgé · caisse ≥ 15 k$", "🧾 Acheteurs ≥ 70 %", "💾 🧾 Acheteurs ≥ 70 %")
+LOT_2612I = (("⚡ Petits tokens · ×1,5 en 5 min", "💎 Transactions ≥ 50 $",
+              {"tx_usd_min": 0, "liq_max": 15000, "mc_max": 45000, "tout_x": 1.5, "stop": 20, "duree_max": 5}),
+             ("💎 ≥ 100 $ · courir · caisse < 15 k$", "💎 Tx ≥ 100 $ · 30 min ou laisse courir", {"liq_max": 15000}))
+
+def point_2612i(c):
+    """Une seule fois (point du 26/12 20h47) : voir ci-dessus. Aucune stratégie gagnante ne change."""
+    conf = _lire(CONF, {})
+    if conf.get("_point2612i"):
+        return
+    garde = {conf.get("robot"), conf.get("robot2"), conf.get("robot3")}
+    n = {st["nom"]: st for st in conf.get("strats") or []}
+    for nom, chg in MODIF_2612I:
+        if nom in n and n[nom]["id"] not in garde:
+            action("modifier", {"id": n[nom]["id"], "regl": dict(n[nom]["regl"], **chg)}, c)
+    conf = _lire(CONF, {})
+    for st in list(conf.get("strats") or []):
+        if st["nom"] in RETIRES_2612I and st["id"] not in garde:
+            action("supprimer", {"id": st["id"]}, c)
+    conf = _lire(CONF, {})
+    n = {st["nom"]: st for st in conf.get("strats") or []}
+    for nom, mere, chg in LOT_2612I:
+        if nom not in n and mere in n:
+            action("creer", {"nom": nom, "regl": dict(n[mere]["regl"], **chg)}, c)
+    conf = _lire(CONF, {})
+    conf["_point2612i"] = True
+    _ecrire(CONF, conf)
+
 def point_2612g(c):
     """Une seule fois — « oui » de Laurent (26/12 20h30) : « mets la nouvelle stratégie sur le robot 3 qui est en déficit ».
     Le robot 3 (simulation) suit désormais 🚀 Comme BLASTED · moitié ×2 · courir. Pas de remise à zéro (non demandée)."""
@@ -1684,6 +1720,7 @@ def passage(tous, dsel, now, c, vus, marches, journal=None):
         point_2612e(c)
         point_2612f(c)
         point_2612g(c)
+        point_2612i(c)
     except OSError as e:
         print(f"labo graine : {e}")
     ss = strats()

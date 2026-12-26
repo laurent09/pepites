@@ -1,5 +1,204 @@
 [
  {
+  "id": "2612-2047",
+  "date": "26/12/2026 · 20h47",
+  "titre": "ZANT ×4 relance tout : 28 stratégies au-dessus de 1, le wallet robot 2 à +0,39 SOL",
+  "en_bref": "Bon après-midi : **ZANT** (19h31) a fait **×4** chez les stratégies « laisse courir ». Le wallet robot 2 et l'ancienne stratégie du robot 3 ont gagné **+0,32 SOL chacun** dessus. **28 stratégies sont au-dessus de 1** (24 hier soir) et la meilleure est à **1,907**, contre 1,697 hier soir. Sur 6 h, le résultat moyen par achat remonte à **−1,3 %** (−19,7 % ce matin). À la demande de Laurent, le **robot 3 suit maintenant 🚀 Comme BLASTED** depuis 20h34.",
+  "meteo": "Bonne : 50 à 71 sur 100 (66 maintenant), 80 % des tokens montent.",
+  "sections": [
+   {
+    "t": "📈 Est-ce qu'on progresse ?",
+    "tableau": {
+     "tete": [
+      "",
+      "Hier 20h47",
+      "Aujourd'hui 20h47"
+     ],
+     "lignes": [
+      [
+       "Meilleure stratégie",
+       "1,697",
+       "**1,907**"
+      ],
+      [
+       "Stratégies au-dessus de 1",
+       "24",
+       "**28**"
+      ],
+      [
+       "Résultat par achat (6 dernières heures)",
+       "−9,4 %",
+       "**−1,3 %**"
+      ],
+      [
+       "Résultat par achat (24 h)",
+       "—",
+       "−3,3 %"
+      ]
+     ]
+    },
+    "p": [
+     "**Oui.** Toutes les mesures sont meilleures qu'hier soir. Ce sont les 💎 « laisse courir » qui font la différence : elles gardent les tokens qui explosent."
+    ]
+   },
+   {
+    "t": "🤖 Les 3 wallets robots (depuis le 25/12 10h13)",
+    "tableau": {
+     "tete": [
+      "Robot",
+      "Stratégie",
+      "Résultat"
+     ],
+     "lignes": [
+      [
+       "1",
+       "💎 Transactions ≥ 50 $",
+       "−0,120 SOL (36 achats)"
+      ],
+      [
+       "2",
+       "💎 Tx ≥ 100 $ · 30 min ou laisse courir",
+       "**+0,389 SOL** (17 achats)"
+      ],
+      [
+       "3",
+       "💎 Grosses tx ≥ 100 $ 🔒, puis 🚀 Comme BLASTED depuis 20h34",
+       "−0,482 SOL (16 achats)"
+      ]
+     ]
+    },
+    "p": [
+     "ZANT : +0,315 SOL pour le robot 2, +0,316 pour le robot 3. Le robot 1 l'a revendu tout de suite (×1,5 ou 5 min), à −0,007. Les tokens que le robot 3 avait déjà sont revendus par son ancienne stratégie."
+    ]
+   },
+   {
+    "t": "🔍 Ce qui s'est passé (6 dernières heures, 239 achats)",
+    "liste": [
+     "**ZANT** (19h31, caisse 16 k$) : moitié vendue à ×2, puis le reste a couru jusqu'à ×4 : **+146 % en moyenne** sur 24 stratégies.",
+     "**MAGICCAT, OSEIBO, GOT, SEX** : tout petits tokens (11 à 12 k$ de caisse), tous revendus à ×1,4-1,6 par les stratégies rapides.",
+     "**TELEPAD** (20h28) : acheté par 38 stratégies, +29 % en moyenne, 17 encore en cours.",
+     "**CAC** : rug à zéro (alors qu'il avait 131 k$ de caisse et 8 h d'âge). **2027** (15h14) : stop à ×0,75 pour 33 stratégies.",
+     "**RatGPT, Rocketman, degen** : rugs de tout petits tokens (10-11 k$ de caisse)."
+    ]
+   },
+   {
+    "t": "🧠 Ce qu'on a appris",
+    "p": [
+     "La règle « caisse < 15 k$ = perte » est **moins nette ce soir** : sur les 6 dernières heures, les tokens à moins de 15 k$ ont fait −7,9 % par token (25 tokens), contre −13,2 % au-dessus (12 tokens). Sur les 3 périodes, les petites caisses perdent plus dans 2 cas sur 3. On garde les copies « caisse 15 k$ » en test, mais ce n'est **plus une règle confirmée**.",
+     "Les tout petits tokens ont des transactions minuscules (environ 20 $) : c'est pour ça que les 2 stratégies 🎲 n'achetaient rien. C'est corrigé."
+    ]
+   },
+   {
+    "t": "💾 Les sauvegardes contre leurs mères",
+    "liste": [
+     "💾 💎 Tx ≥ 100 $ · 30 min ou courir : 1,200 contre **1,904** pour sa mère. Le frein l'a empêchée d'acheter ZANT : la mère fait mieux.",
+     "💾 💎 Transactions ≥ 50 $ : **1,129** contre 0,892 pour sa mère : le frein garde l'avance.",
+     "💾 💎 Grosses tx 🔒 : 1,072 contre **1,627**.",
+     "Copies « caisse 15 k$ » (depuis 14h47) : +0,29 contre +0,38 pour leur mère sur la même période (ZANT avait plus de 15 k$, mais d'autres gains sont passés à côté)."
+    ]
+   },
+   {
+    "t": "📌 Gros gains du message épinglé",
+    "p": [
+     "**BLASTED** : jusqu'à ×8,5, encore ×1,7. **TAPP** : encore ×3,5 (×6,3 au plus haut). **REPL** retombé à ×0,73, DSI et ZECARD à zéro. Les 2 nouvelles 🚀 Comme BLASTED attendent une alerte du même genre (aucune depuis 20h)."
+    ]
+   },
+   {
+    "t": "🛠 Ce qui a changé",
+    "liste": [
+     "**Robot 3 → 🚀 Comme BLASTED · moitié ×2 · courir** (oui de Laurent). Pas de remise à zéro.",
+     "**🎲 Petits tokens** (×1,3 3 min et moitié ×2 · courir) : filtre « transactions ≥ 50/100 $ » enlevé, parce qu'il bloquait tout.",
+     "**Nouvelles** : ⚡ Petits tokens · ×1,5 en 5 min (caisse < 15 k$, valeur < 45 k$, garde-fou) et 💎 ≥ 100 $ · courir · caisse < 15 k$ (pour mesurer les petites caisses avec la meilleure revente).",
+     "**Retirées** (jamais gagnantes) : 🕰 Repéré âgé · caisse ≥ 15 k$ (84 achats, 0,632) et 🧾 Acheteurs ≥ 70 % (151 achats, 0,180), avec leurs 💾."
+    ]
+   },
+   {
+    "t": "📋 Chaque stratégie",
+    "tableau": {
+     "tete": [
+      "Stratégie",
+      "Solde (plus haut)",
+      "Pourquoi"
+     ],
+     "lignes": [
+      [
+       "💎 Tx ≥ 200 $ · courir 🔒",
+       "**1,907**",
+       "ZANT ×4 (+292 %)."
+      ],
+      [
+       "💎 Tx ≥ 100 $ · 30 min ou courir 🤖2",
+       "**1,904** (2,121)",
+       "ZANT ; remonte depuis ce matin."
+      ],
+      [
+       "💎 Tx ≥ 200 $ · 30 min ou courir",
+       "1,773",
+       "ZANT."
+      ],
+      [
+       "💎 Grosses tx ≥ 100 $ · courir 🔒",
+       "1,627 (1,917)",
+       "ZANT, TELEPAD en cours."
+      ],
+      [
+       "💎 Tx ≥ 150 $ · 30 min ou courir",
+       "1,434",
+       "ZANT."
+      ],
+      [
+       "💎 Tx ≥ 100 $ · 60 min ou courir",
+       "1,359 (1,513)",
+       "ZANT."
+      ],
+      [
+       "💎 ≥ 100 $ · recul 30 % / recul 40",
+       "1,339 / 1,205",
+       "Ont revendu ZANT trop tôt, et le stop sur 2027."
+      ],
+      [
+       "Copies « caisse 15 k$ » (3)",
+       "1,26 à 1,30",
+       "Démarrées à 14h47, déjà au-dessus de 1."
+      ],
+      [
+       "💎 Grosses transactions ≥ 200 $",
+       "1,259",
+       "Stable."
+      ],
+      [
+       "💎 Tx ≥ 100 $ · ×1,5 10 min",
+       "1,118",
+       "Revend trop vite pour profiter de ZANT."
+      ],
+      [
+       "💎 Transactions ≥ 50 $ 🤖1",
+       "0,892 (1,384)",
+       "Petits gains, petites pertes : tout à ×1,5 ou 5 min ne profite jamais des gros coups."
+      ],
+      [
+       "🛒 Acheteurs ≥ 70 % / 📌 Épinglés",
+       "0,118 / 0,104",
+       "Toujours perdantes ; les 💾 les protègent."
+      ],
+      [
+       "🎲 / 🚀 (nouvelles)",
+       "0,970",
+       "0 achat : 🎲 corrigées, 🚀 attendent une alerte du bon genre."
+      ]
+     ]
+    }
+   },
+   {
+    "t": "⏭ La suite",
+    "liste": [
+     "Suivre le robot 3 sur 🚀 Comme BLASTED, et les 🎲 / ⚡ sur les petits tokens.",
+     "Le robot 2 reste le meilleur. Si le robot 1 reste en perte, **proposer à Laurent** de le mettre sur une 💎 « laisse courir »."
+    ]
+   }
+  ]
+ },
+ {
   "id": "2612-1447",
   "date": "26/12/2026 · 14h47",
   "titre": "Matinée de pièges (zMeme, gloss) : on apprend une règle solide, éviter les tokens avec moins de 15 k$ de caisse",
