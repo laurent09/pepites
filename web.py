@@ -433,6 +433,9 @@ class H(BaseHTTPRequestHandler):
                 return self.envoyer(200, {"points": pts, "regles": reg})
             except (OSError, ValueError):
                 return self.envoyer(200, {"points": [], "regles": None})
+        if self.path == "/api/direct":   # ⚡ presque en direct (27/12) : juste les robots, toutes les 5 s
+            return self.envoyer(200, {"maintenant": time.time(), "achat": achat_resume(), "achat2": achat_n_resume(2), "achat3": achat_n_resume(3),
+                                      "passage": (lire("passages.json", []) or [None])[-1]})
         if self.path == "/api/etat":
             journal = lire("journal.json", [])
             return self.envoyer(200, {
